@@ -210,12 +210,12 @@ export default function BusinessSignup() {
             <span className="text-miun-text-secondary text-sm">Para Negócios</span>
           </div>
           
-          <h1 className="text-5xl md:text-7xl font-bold text-white mb-8 tracking-tight heading-text">
-            Faça seu negócio ser <span className="gradient-text">descoberto</span>
+          <h1 className="text-5xl md:text-7xl font-bold text-white mb-4 tracking-tight heading-text">
+            Faça seu negócio
           </h1>
           
           <p className="text-4xl md:text-5xl gradient-text font-semibold mb-8 animate-fade-up heading-text">
-            Tudo em um só lugar
+            Ser descoberto
           </p>
           
           <p className="text-xl md:text-2xl text-miun-text-secondary mb-16 max-w-4xl mx-auto leading-relaxed">
