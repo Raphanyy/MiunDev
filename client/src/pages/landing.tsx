@@ -92,7 +92,7 @@ export default function Landing() {
           <div className="flex justify-between items-center h-20">
             <div className="flex items-center">
               <div className="relative">
-                <h1 className="text-3xl font-bold text-white tracking-tight">Miun</h1>
+                <h1 className="text-3xl font-bold text-white tracking-tight miun-brand">Miun</h1>
                 <div className="absolute -top-1 -right-1 w-2 h-2 bg-orange-500 rounded-full animate-pulse"></div>
               </div>
             </div>
@@ -128,7 +128,7 @@ export default function Landing() {
             <span className="text-miun-text-secondary text-sm">Seu Hub de Conexões e Experiências Reais</span>
           </div>
           
-          <h1 className="text-6xl md:text-8xl font-bold text-white mb-8 tracking-tight">
+          <h1 className="text-6xl md:text-8xl font-bold text-white mb-8 tracking-tight miun-brand">
             <span className="inline-block animate-fade-in">M</span>
             <span className="inline-block animate-fade-in animation-delay-100">i</span>
             <span className="inline-block animate-fade-in animation-delay-200">u</span>
@@ -199,7 +199,7 @@ export default function Landing() {
             </div>
             
             <h2 className="text-4xl md:text-6xl font-bold mb-8 tracking-tight">
-              Por que escolher a <span className="gradient-text">Miun</span>?
+              Por que escolher a <span className="gradient-text miun-brand">Miun</span>?
             </h2>
             <p className="text-xl md:text-2xl text-miun-text-secondary max-w-4xl mx-auto leading-relaxed">Uma plataforma completa e intuitiva que revoluciona a forma como você descobre e se conecta com estabelecimentos locais, serviços ou experiências únicas.</p>
           </div>
@@ -411,7 +411,7 @@ export default function Landing() {
             <div className="md:col-span-2">
               <div className="flex items-center mb-6">
                 <div className="relative">
-                  <h4 className="text-3xl font-bold text-white tracking-tight">Miun</h4>
+                  <h4 className="text-3xl font-bold text-white tracking-tight miun-brand">Miun</h4>
                   <div className="absolute -top-1 -right-1 w-2 h-2 bg-orange-500 rounded-full animate-pulse"></div>
                 </div>
               </div>

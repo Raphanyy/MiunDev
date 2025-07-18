@@ -16,7 +16,7 @@ export function Navbar() {
           {/* Logo */}
           <Link href="/app">
             <div className="flex items-center cursor-pointer">
-              <h1 className="text-2xl font-bold text-white">Miun</h1>
+              <h1 className="text-2xl font-bold text-white miun-brand">Miun</h1>
             </div>
           </Link>
 

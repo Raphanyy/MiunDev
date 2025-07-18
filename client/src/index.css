@@ -32,6 +32,9 @@
   --miun-text-secondary: hsl(0, 0%, 65%);
   --miun-orange: hsl(15, 100%, 61%);
   --miun-pink: hsl(342, 98%, 61%);
+  
+  /* Miun brand font */
+  --font-miun: 'Varela Round', sans-serif;
 }
 
 .dark {
@@ -73,6 +76,12 @@
   
   .gradient-bg {
     @apply bg-gradient-to-r from-[#FF5E3A] to-[#FD2062];
+  }
+  
+  .miun-brand {
+    font-family: var(--font-miun);
+    font-weight: 400;
+    letter-spacing: -0.02em;
   }
   
   .premium-gradient {

@@ -172,7 +172,7 @@ export default function BusinessSignup() {
           <div className="flex justify-between items-center h-20">
             <div className="flex items-center">
               <button onClick={() => setLocation('/')} className="relative">
-                <h1 className="text-3xl font-bold text-white tracking-tight">Miun</h1>
+                <h1 className="text-3xl font-bold text-white tracking-tight miun-brand">Miun</h1>
                 <div className="absolute -top-1 -right-1 w-2 h-2 bg-orange-500 rounded-full animate-pulse"></div>
               </button>
             </div>
@@ -265,7 +265,7 @@ export default function BusinessSignup() {
             </div>
             
             <h2 className="text-4xl md:text-6xl font-bold mb-8 tracking-tight">
-              Por que escolher a <span className="gradient-text">Miun</span>?
+              Por que escolher a <span className="gradient-text miun-brand">Miun</span>?
             </h2>
             <p className="text-xl md:text-2xl text-miun-text-secondary max-w-4xl mx-auto leading-relaxed">
               Oferecemos todas as ferramentas necessárias para fazer seu negócio crescer e se destacar no mercado local.
