@@ -214,7 +214,7 @@ export default function BusinessSignup() {
             Faça seu negócio
           </h1>
           
-          <p className="text-4xl md:text-5xl gradient-text font-semibold mb-8 animate-fade-up heading-text">
+          <p className="text-5xl md:text-7xl gradient-text font-bold mb-8 animate-fade-up heading-text tracking-tight">
             Ser descoberto
           </p>
           
