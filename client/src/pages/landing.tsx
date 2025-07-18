@@ -157,6 +157,7 @@ export default function Landing() {
             <Button 
               size="lg"
               variant="outline"
+              onClick={() => setLocation('/business')}
               className="border-miun-border/50 text-white hover:bg-miun-card/50 backdrop-blur-sm text-lg px-10 py-6 transition-all duration-300 hover:scale-105"
             >
               <Globe className="mr-2 w-5 h-5" />
@@ -376,9 +377,10 @@ export default function Landing() {
             <Button 
               size="lg"
               variant="outline"
+              onClick={() => setLocation('/business')}
               className="border-miun-border/50 text-white hover:bg-miun-card/50 backdrop-blur-sm text-xl px-12 py-6 transition-all duration-300 hover:scale-105"
             >
-              Saiba Mais
+              Para Negócios
             </Button>
           </div>
 

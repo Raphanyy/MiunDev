@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
 import Landing from "@/pages/landing";
+import BusinessSignup from "@/pages/business-signup";
 import Home from "@/pages/home";
 import Search from "@/pages/search";
 import Favorites from "@/pages/favorites";
@@ -15,6 +16,7 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={Landing} />
+      <Route path="/business" component={BusinessSignup} />
       <Route path="/app" component={Home} />
       <Route path="/app/search" component={Search} />
       <Route path="/app/favorites" component={Favorites} />
