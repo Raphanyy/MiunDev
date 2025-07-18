@@ -17,9 +17,6 @@ export function Navbar() {
           <Link href="/">
             <div className="flex items-center cursor-pointer">
               <h1 className="text-2xl font-bold text-white">Miun</h1>
-              <span className="ml-2 text-sm text-miun-text-secondary hidden sm:block">
-                Tudo em um só lugar
-              </span>
             </div>
           </Link>
 
