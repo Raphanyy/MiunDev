@@ -214,6 +214,10 @@ export default function BusinessSignup() {
             Faça seu negócio ser <span className="gradient-text">descoberto</span>
           </h1>
           
+          <p className="text-4xl md:text-5xl gradient-text font-semibold mb-8 animate-fade-up heading-text">
+            Tudo em um só lugar
+          </p>
+          
           <p className="text-xl md:text-2xl text-miun-text-secondary mb-16 max-w-4xl mx-auto leading-relaxed">
             Conecte-se com milhares de clientes em potencial e faça seu negócio crescer com a plataforma líder em descoberta local.
           </p>

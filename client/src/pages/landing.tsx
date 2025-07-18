@@ -128,14 +128,14 @@ export default function Landing() {
             <span className="text-miun-text-secondary text-sm">Seu Hub de Conexões e Experiências Reais</span>
           </div>
           
-          <h1 className="text-6xl md:text-8xl font-bold text-white mb-8 tracking-tight miun-brand">
+          <h1 className="text-5xl md:text-7xl font-bold text-white mb-8 tracking-tight miun-brand">
             <span className="inline-block animate-fade-in">M</span>
             <span className="inline-block animate-fade-in animation-delay-100">i</span>
             <span className="inline-block animate-fade-in animation-delay-200">u</span>
             <span className="inline-block animate-fade-in animation-delay-300">n</span>
           </h1>
           
-          <p className="text-3xl md:text-4xl gradient-text font-semibold mb-8 animate-fade-up heading-text">
+          <p className="text-4xl md:text-5xl gradient-text font-semibold mb-8 animate-fade-up heading-text">
             Tudo em um só lugar
           </p>
           
