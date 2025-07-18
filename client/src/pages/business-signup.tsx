@@ -128,9 +128,9 @@ export default function BusinessSignup() {
       features: [
         { icon: Camera, text: '5 fotos do negócio' },
         { icon: FileText, text: 'Descrição completa' },
-        { icon: Sparkles, text: 'Destaque fixo em "Melhores Experiências"' },
+        { icon: Sparkles, text: 'Seja recomendado' },
         { icon: Award, text: 'Selo Exclusivo Miun' },
-        { icon: CalendarIcon, text: 'Contato direto, agendamento e reservas' },
+        { icon: CalendarIcon, text: 'Contato direto' },
         { icon: Link, text: 'Links personalizados' },
         { icon: Megaphone, text: 'Campanhas de promoção' }
       ],
