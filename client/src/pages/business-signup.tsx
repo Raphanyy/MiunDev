@@ -521,6 +521,69 @@ export default function BusinessSignup() {
           </Card>
         </div>
       </section>
+
+      {/* Premium Footer */}
+      <footer className="relative bg-gradient-to-br from-miun-black via-miun-dark to-miun-black border-t border-miun-border/50 py-20 px-4 sm:px-6 lg:px-8 overflow-hidden">
+        {/* Background Elements */}
+        <div className="absolute inset-0 bg-gradient-to-t from-miun-black/50 to-transparent"></div>
+        <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-orange-500/50 to-transparent"></div>
+        
+        <div className="relative max-w-7xl mx-auto">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-12">
+            <div className="md:col-span-2">
+              <div className="flex items-center mb-6">
+                <div className="relative">
+                  <h4 className="text-3xl font-bold text-white tracking-tight miun-brand">Miun</h4>
+                  <div className="absolute -top-1 -right-1 w-2 h-2 bg-orange-500 rounded-full animate-pulse"></div>
+                </div>
+              </div>
+              <p className="text-miun-text-secondary text-lg mb-8 max-w-md leading-relaxed">
+                Conectando você aos melhores estabelecimentos da sua região com tecnologia de ponta e design premium.
+              </p>
+              <div className="flex space-x-6">
+                <a href="#" className="text-miun-text-secondary hover:text-orange-500 transition-all duration-300 hover:scale-110 flex items-center gap-2">
+                  📸 Instagram
+                </a>
+                <a href="#" className="text-miun-text-secondary hover:text-orange-500 transition-all duration-300 hover:scale-110 flex items-center gap-2">
+                  📘 Facebook
+                </a>
+              </div>
+            </div>
+            
+            <div>
+              <h4 className="text-xl font-semibold text-white mb-6">Produto</h4>
+              <ul className="space-y-3 text-miun-text-secondary">
+                <li><a href="#" className="hover:text-orange-500 transition-all duration-300 hover:translate-x-1 inline-block">Funcionalidades</a></li>
+                <li><a href="#" className="hover:text-orange-500 transition-all duration-300 hover:translate-x-1 inline-block">Preços</a></li>
+                <li><a href="#" className="hover:text-orange-500 transition-all duration-300 hover:translate-x-1 inline-block">Para Negócios</a></li>
+                <li><a href="#" className="hover:text-orange-500 transition-all duration-300 hover:translate-x-1 inline-block">API</a></li>
+              </ul>
+            </div>
+            
+            <div>
+              <h4 className="text-xl font-semibold text-white mb-6">Suporte</h4>
+              <ul className="space-y-3 text-miun-text-secondary">
+                <li><a href="#" className="hover:text-orange-500 transition-all duration-300 hover:translate-x-1 inline-block">Central de Ajuda</a></li>
+                <li><a href="#" className="hover:text-orange-500 transition-all duration-300 hover:translate-x-1 inline-block">Contato</a></li>
+                <li><a href="#" className="hover:text-orange-500 transition-all duration-300 hover:translate-x-1 inline-block">Status</a></li>
+                <li><a href="#" className="hover:text-orange-500 transition-all duration-300 hover:translate-x-1 inline-block">Comunidade</a></li>
+              </ul>
+            </div>
+          </div>
+          
+          <div className="border-t border-miun-border/50 mt-16 pt-12 flex flex-col md:flex-row justify-between items-center gap-6">
+            <div className="flex flex-wrap gap-6 text-miun-text-secondary text-sm">
+              <a href="#" className="hover:text-orange-500 transition-colors">Termos de Uso</a>
+              <a href="#" className="hover:text-orange-500 transition-colors">Privacidade</a>
+              <a href="#" className="hover:text-orange-500 transition-colors">Cookies</a>
+              <a href="#" className="hover:text-orange-500 transition-colors">LGPD</a>
+            </div>
+            <div className="text-miun-text-secondary text-sm">
+              <p>&copy; 2024 Miun. Todos os direitos reservados.</p>
+            </div>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }
