@@ -18,7 +18,15 @@ import {
   Globe,
   Phone,
   Mail,
-  Building
+  Building,
+  Camera,
+  FileText,
+  Search,
+  MessageCircle,
+  Sparkles,
+  Crown,
+  Link,
+  Calendar as CalendarIcon
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -80,45 +88,54 @@ export default function BusinessSignup() {
 
   const plans = [
     {
-      name: 'Essencial',
-      price: 'Grátis',
-      description: 'Perfeito para começar',
+      name: 'Básico',
+      price: 'R$ 29,90',
+      period: '/mês',
+      description: 'Quero estar presente, mas gastar pouco',
+      icon: Building,
+      color: 'from-blue-500 to-blue-600',
       features: [
-        'Perfil básico do negócio',
-        'Até 5 fotos',
-        'Horários de funcionamento',
-        'Avaliações de clientes',
-        'Suporte por email'
+        { icon: Camera, text: '1 foto do negócio' },
+        { icon: FileText, text: 'Descrição básica' },
+        { icon: Search, text: 'Aparece nas buscas gerais' },
+        { icon: Star, text: 'Avaliações de clientes' },
+        { icon: MapPin, text: 'Endereço e horários' }
       ],
-      cta: 'Começar Grátis',
+      cta: 'Começar Básico',
       popular: false
     },
     {
       name: 'Profissional',
-      price: 'R$ 49/mês',
-      description: 'Para negócios em crescimento',
+      price: 'R$ 79,90',
+      period: '/mês',
+      description: 'Quero visibilidade e gerar mais visitas',
+      icon: TrendingUp,
+      color: 'from-orange-500 to-pink-500',
       features: [
-        'Tudo do plano Essencial',
-        'Fotos e vídeos ilimitados',
-        'Analytics detalhados',
-        'Promoções destacadas',
-        'Chat direto com clientes',
-        'Suporte prioritário'
+        { icon: Camera, text: 'Até 3 fotos' },
+        { icon: FileText, text: 'Descrição completa' },
+        { icon: MessageCircle, text: 'Botão de contato direto' },
+        { icon: Target, text: 'Destaque nas categorias' },
+        { icon: Megaphone, text: 'Anúncios de promoções' }
       ],
       cta: 'Escolher Profissional',
       popular: true
     },
     {
       name: 'Premium',
-      price: 'R$ 99/mês',
-      description: 'Máximo desempenho',
+      price: 'R$ 149,90',
+      period: '/mês',
+      description: 'Quero ser a referência número 1',
+      icon: Crown,
+      color: 'from-purple-500 to-indigo-600',
       features: [
-        'Tudo do plano Profissional',
-        'Posição premium nos resultados',
-        'Campanhas de marketing automáticas',
-        'API personalizada',
-        'Gerente de conta dedicado',
-        'Treinamento personalizado'
+        { icon: Camera, text: '5 fotos do negócio' },
+        { icon: FileText, text: 'Descrição completa' },
+        { icon: Sparkles, text: 'Destaque fixo em "Melhores Experiências"' },
+        { icon: Award, text: 'Selo Exclusivo Miun' },
+        { icon: CalendarIcon, text: 'Contato direto, agendamento e reservas' },
+        { icon: Link, text: 'Links personalizados' },
+        { icon: Megaphone, text: 'Campanhas de promoção' }
       ],
       cta: 'Escolher Premium',
       popular: false
@@ -286,37 +303,60 @@ export default function BusinessSignup() {
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             {plans.map((plan, index) => (
-              <Card key={index} className={`premium-feature-card relative ${plan.popular ? 'ring-2 ring-orange-500' : ''}`}>
+              <Card key={index} className={`premium-feature-card relative ${plan.popular ? 'ring-2 ring-orange-500 scale-105' : ''}`}>
                 {plan.popular && (
                   <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
-                    <div className="premium-gradient px-4 py-1 rounded-full text-white text-sm font-medium">
+                    <div className="premium-gradient px-6 py-2 rounded-full text-white text-sm font-medium shadow-lg">
+                      <Star className="w-4 h-4 mr-1 inline" />
                       Mais Popular
                     </div>
                   </div>
                 )}
                 
-                <CardHeader className="text-center">
-                  <CardTitle className="text-2xl text-white mb-2">{plan.name}</CardTitle>
-                  <div className="text-4xl font-bold gradient-text mb-2">{plan.price}</div>
-                  <p className="text-miun-text-secondary">{plan.description}</p>
+                <CardHeader className="text-center pb-6">
+                  <div className="flex justify-center mb-4">
+                    <div className={`w-16 h-16 rounded-2xl bg-gradient-to-r ${plan.color} flex items-center justify-center shadow-lg`}>
+                      <plan.icon className="w-8 h-8 text-white" />
+                    </div>
+                  </div>
+                  
+                  <CardTitle className="text-2xl text-white mb-3">{plan.name}</CardTitle>
+                  
+                  <div className="flex items-baseline justify-center mb-3">
+                    <span className="text-4xl font-bold gradient-text">{plan.price}</span>
+                    <span className="text-miun-text-secondary ml-1">{plan.period}</span>
+                  </div>
+                  
+                  <p className="text-miun-text-secondary italic text-lg leading-relaxed px-4">
+                    "{plan.description}"
+                  </p>
                 </CardHeader>
                 
                 <CardContent className="space-y-6">
-                  <ul className="space-y-3">
+                  <ul className="space-y-4">
                     {plan.features.map((feature, featureIndex) => (
-                      <li key={featureIndex} className="flex items-center gap-3">
-                        <Check className="w-5 h-5 text-green-500 flex-shrink-0" />
-                        <span className="text-miun-text-secondary">{feature}</span>
+                      <li key={featureIndex} className="flex items-start gap-3 group">
+                        <div className="w-6 h-6 rounded-full bg-green-500/20 flex items-center justify-center flex-shrink-0 mt-0.5 group-hover:bg-green-500/30 transition-colors">
+                          <feature.icon className="w-4 h-4 text-green-500" />
+                        </div>
+                        <span className="text-miun-text-secondary group-hover:text-white transition-colors">
+                          {feature.text}
+                        </span>
                       </li>
                     ))}
                   </ul>
                   
                   <Button 
-                    className={`w-full text-lg py-6 ${plan.popular ? 'premium-gradient' : 'border border-miun-border text-white hover:bg-miun-card'}`}
+                    className={`w-full text-lg py-6 transition-all duration-300 hover:scale-105 ${
+                      plan.popular 
+                        ? 'premium-gradient hover:shadow-xl hover:shadow-orange-500/25' 
+                        : 'border border-miun-border text-white hover:bg-miun-card hover:border-orange-500'
+                    }`}
                     variant={plan.popular ? 'default' : 'outline'}
                     onClick={() => document.getElementById('cadastro')?.scrollIntoView({ behavior: 'smooth' })}
                   >
                     {plan.cta}
+                    <ArrowRight className="ml-2 w-5 h-5" />
                   </Button>
                 </CardContent>
               </Card>
