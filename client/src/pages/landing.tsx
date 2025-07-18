@@ -390,7 +390,7 @@ export default function Landing() {
           <div className="flex flex-wrap justify-center gap-8 text-miun-text-secondary text-sm">
             <div className="flex items-center gap-2">
               <Check className="w-4 h-4 text-green-500" />
-              <span>Sem compromisso</span>
+              <span>Explore Novos Locais</span>
             </div>
             <div className="flex items-center gap-2">
               <Check className="w-4 h-4 text-green-500" />
