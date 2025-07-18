@@ -394,7 +394,7 @@ export default function Landing() {
             </div>
             <div className="flex items-center gap-2">
               <Check className="w-4 h-4 text-green-500" />
-              <span>Cancele quando quiser</span>
+              <span>Descubra Novos Roteiros</span>
             </div>
             <div className="flex items-center gap-2">
               <Check className="w-4 h-4 text-green-500" />
