@@ -42,7 +42,7 @@ export default function Search() {
   };
 
   const handleBusinessClick = (businessId: number) => {
-    setLocation(`/business/${businessId}`);
+    setLocation(`/app/business/${businessId}`);
   };
 
   const handleToggleFavorite = (businessId: number) => {

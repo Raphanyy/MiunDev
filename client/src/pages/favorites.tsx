@@ -16,7 +16,7 @@ export default function Favorites() {
   });
 
   const handleBusinessClick = (businessId: number) => {
-    setLocation(`/business/${businessId}`);
+    setLocation(`/app/business/${businessId}`);
   };
 
   const handleToggleFavorite = (businessId: number) => {
@@ -88,7 +88,7 @@ export default function Favorites() {
                 Explore estabelecimentos e adicione-os aos seus favoritos para encontrá-los facilmente depois.
               </p>
               <Button
-                onClick={() => setLocation('/search')}
+                onClick={() => setLocation('/app/search')}
                 className="gradient-bg text-white hover:opacity-90"
               >
                 Descobrir estabelecimentos

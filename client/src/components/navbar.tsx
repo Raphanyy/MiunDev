@@ -14,7 +14,7 @@ export function Navbar() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
           {/* Logo */}
-          <Link href="/">
+          <Link href="/app">
             <div className="flex items-center cursor-pointer">
               <h1 className="text-2xl font-bold text-white">Miun</h1>
             </div>
@@ -22,30 +22,30 @@ export function Navbar() {
 
           {/* Desktop Navigation */}
           <nav className="hidden md:flex space-x-8">
-            <Link href="/">
+            <Link href="/app">
               <a className={`transition-colors ${
-                location === '/' ? 'text-white' : 'text-miun-text-secondary hover:text-orange-500'
+                location === '/app' ? 'text-white' : 'text-miun-text-secondary hover:text-orange-500'
               }`}>
                 Início
               </a>
             </Link>
-            <Link href="/search">
+            <Link href="/app/search">
               <a className={`transition-colors ${
-                location === '/search' ? 'text-white' : 'text-miun-text-secondary hover:text-orange-500'
+                location === '/app/search' ? 'text-white' : 'text-miun-text-secondary hover:text-orange-500'
               }`}>
                 Buscar
               </a>
             </Link>
-            <Link href="/favorites">
+            <Link href="/app/favorites">
               <a className={`transition-colors ${
-                location === '/favorites' ? 'text-white' : 'text-miun-text-secondary hover:text-orange-500'
+                location === '/app/favorites' ? 'text-white' : 'text-miun-text-secondary hover:text-orange-500'
               }`}>
                 Favoritos
               </a>
             </Link>
-            <Link href="/profile">
+            <Link href="/app/profile">
               <a className={`transition-colors ${
-                location === '/profile' ? 'text-white' : 'text-miun-text-secondary hover:text-orange-500'
+                location === '/app/profile' ? 'text-white' : 'text-miun-text-secondary hover:text-orange-500'
               }`}>
                 Perfil
               </a>
@@ -62,7 +62,7 @@ export function Navbar() {
               <Bell className="h-5 w-5" />
               <span className="absolute -top-1 -right-1 w-3 h-3 bg-orange-500 rounded-full"></span>
             </Button>
-            <Link href="/profile">
+            <Link href="/app/profile">
               <Button
                 variant="ghost"
                 size="icon"

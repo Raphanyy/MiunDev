@@ -52,16 +52,16 @@ export default function Home() {
   });
 
   const handleSearch = (query: string) => {
-    setLocation(`/search?q=${encodeURIComponent(query)}`);
+    setLocation(`/app/search?q=${encodeURIComponent(query)}`);
   };
 
   const handleCategoryClick = (categorySlug: string) => {
     setSelectedCategory(categorySlug);
-    setLocation(`/search?category=${categorySlug}`);
+    setLocation(`/app/search?category=${categorySlug}`);
   };
 
   const handleBusinessClick = (businessId: number) => {
-    setLocation(`/business/${businessId}`);
+    setLocation(`/app/business/${businessId}`);
   };
 
   const handleToggleFavorite = (businessId: number) => {
@@ -118,7 +118,7 @@ export default function Home() {
           <div className="flex justify-between items-center mb-8">
             <h3 className="text-2xl font-bold">Destaques próximos a você</h3>
             <button
-              onClick={() => setLocation('/search')}
+              onClick={() => setLocation('/app/search')}
               className="text-orange-500 hover:underline"
             >
               Ver todos
