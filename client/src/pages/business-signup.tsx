@@ -196,7 +196,6 @@ export default function BusinessSignup() {
           </div>
         </div>
       </header>
-
       {/* Hero Section */}
       <section className="relative py-32 px-4 sm:px-6 lg:px-8 overflow-hidden">
         {/* Background Elements */}
@@ -207,7 +206,7 @@ export default function BusinessSignup() {
         <div className="relative max-w-6xl mx-auto text-center">
           <div className="mb-8 inline-flex items-center gap-2 px-4 py-2 bg-miun-card/50 backdrop-blur-sm rounded-full border border-miun-border/50">
             <Building className="w-4 h-4 text-orange-500" />
-            <span className="text-miun-text-secondary text-sm">Para Negócios</span>
+            <span className="text-miun-text-secondary text-sm">Miun, aqui você é visto e lembrado !</span>
           </div>
           
           <h1 className="text-5xl md:text-7xl font-bold text-white mb-4 tracking-tight heading-text">
@@ -258,7 +257,6 @@ export default function BusinessSignup() {
           </div>
         </div>
       </section>
-
       {/* Benefits Section */}
       <section className="relative py-32 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-miun-black to-miun-dark">
         <div className="relative max-w-7xl mx-auto">
@@ -293,7 +291,6 @@ export default function BusinessSignup() {
           </div>
         </div>
       </section>
-
       {/* Plans Section */}
       <section id="planos" className="relative py-32 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-miun-black via-miun-dark/50 to-miun-black overflow-hidden">
         {/* Background Effects */}
@@ -408,7 +405,6 @@ export default function BusinessSignup() {
           </div>
         </div>
       </section>
-
       {/* Signup Form Section */}
       <section id="cadastro" className="relative py-32 px-4 sm:px-6 lg:px-8 bg-gradient-to-r from-miun-dark via-miun-black to-miun-dark">
         <div className="relative max-w-4xl mx-auto">
