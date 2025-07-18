@@ -1,0 +1,100 @@
+Nome do Projeto:
+Miun
+
+Slogan : " Tudo em um só lugar "
+
+🎯 Objetivo do Produto:
+Desenvolver um WebApp responsivo e leve que conecta usuários a negócios locais de diversas categorias como comida, lazer, saúde, hotéis, etc. O foco é entregar uma interface moderna, minimalista, intuitiva e sofisticada. O visual deve manter a identidade da Miun, com base no degradê institucional (roxo, rosa, laranja), mas priorizando telas internas com branco e muito espaço em branco, seguindo o padrão Airbnb / Notion.
+
+🖥️ Funcionalidades do MVP:
+Core:
+Tela inicial com categorias (Comida, Lazer, Mercados, etc.).
+
+Busca por local ou palavra-chave.
+
+Geolocalização para exibir estabelecimentos próximos.
+
+Favoritar locais.
+
+Perfil de usuário com histórico e favoritos.
+
+Perfil de empresa com seus estabelecimentos.
+
+Secundárias:
+Sistema de notificações (novidades e promoções).
+
+Microinterações (animações suaves, feedbacks visuais claros).
+
+Integração básica com mapas (Google Maps embed).
+
+📐 Design & UI Guideline:
+🎨 Cores:
+Elemento	Cor
+Fundo Principal (interno)	Branco #FFFFFF
+Texto Principal	Preto #121212
+Texto Secundário	Cinza #6E6E6E
+Acentos (botões, ícones ativos)	Roxo #7C3AED, Rosa #FD2062, Laranja #FF5E3A (inspirado no degradê institucional)
+Borda dos cards	Cinza claro #E5E5E5
+
+🔤 Tipografia:
+Fonte: Inter, SF Pro, Manrope, ou Space Grotesk
+
+Hierarquia:
+
+Títulos: 20px Bold
+
+Subtítulos: 16px Medium
+
+Texto auxiliar: 14px Regular ou Light
+
+Line-height confortável (140% a 160%)
+
+Tracking normal
+
+📱 Componentes Visuais:
+Navbar Superior:
+Ícones pequenos, outline preto.
+
+Fundo branco puro.
+
+Badge de notificação em vermelho suave.
+
+Bottom Navigation (Mobile First):
+Ícones minimalistas, pretos/cinza escuro.
+
+Ícone ativo com acento colorido.
+
+Texto pequeno e claro.
+
+Cards de Categorias:
+Fundo branco puro.
+
+Borda leve #E5E5E5.
+
+Cantos arredondados 8px a 12px.
+
+Ícone no topo, texto centralizado abaixo.
+
+Espaçamento interno amplo (padding 16px+).
+
+Microanimações no hover (scale 2% ou shadow leve).
+
+🔥 Boas Práticas Visuais:
+✅ Muito espaço em branco (não compactar elementos).
+✅ Ícones minimalistas, outline.
+✅ Animações suaves (fade, scale leve).
+✅ Priorizar clareza, legibilidade e navegação fácil.
+
+🛑 O que evitar:
+❌ Gradientes exagerados nas telas internas.
+❌ Sombras fortes e cores vibrantes em excesso.
+❌ Tipografia pesada ou muito bold em tudo.
+❌ Poluição visual e excesso de informação.
+
+📌 Resumo Visual Esperado:
+Home institucional / Splash screen: Degradê Miun (rosa, roxo, laranja)
+
+Telas internas: Fundo branco, espaços claros, toques sutis do degradê.
+
+Navegação leve, moderna, inspirada no design do Airbnb, Notion e Revolut.
+
