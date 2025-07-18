@@ -319,10 +319,9 @@ export default function BusinessSignup() {
                 
                 <Card className={`premium-feature-card relative h-full group ${plan.popular ? 'ring-1 ring-orange-500/40 shadow-xl shadow-orange-500/10' : ''}`}>
                   {plan.popular && (
-                    <div className="absolute -top-3 left-1/2 transform -translate-x-1/2 z-10">
-                      <div className="premium-gradient px-4 py-1.5 rounded-full text-white text-sm font-medium shadow-lg">
-                        <Star className="w-4 h-4 mr-1 inline fill-current" />
-                        Mais Popular
+                    <div className="absolute top-4 right-4 z-10">
+                      <div className="premium-gradient px-3 py-1 rounded-md text-white text-xs font-medium shadow-lg">
+                        Recomendado
                       </div>
                     </div>
                   )}
