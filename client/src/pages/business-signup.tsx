@@ -210,7 +210,7 @@ export default function BusinessSignup() {
             <span className="text-miun-text-secondary text-sm">Para Negócios</span>
           </div>
           
-          <h1 className="text-5xl md:text-7xl font-bold text-white mb-8 tracking-tight">
+          <h1 className="text-5xl md:text-7xl font-bold text-white mb-8 tracking-tight heading-text">
             Faça seu negócio ser <span className="gradient-text">descoberto</span>
           </h1>
           
@@ -264,7 +264,7 @@ export default function BusinessSignup() {
               <span className="text-miun-text-secondary text-sm">Vantagens Exclusivas</span>
             </div>
             
-            <h2 className="text-4xl md:text-6xl font-bold mb-8 tracking-tight">
+            <h2 className="text-4xl md:text-6xl font-bold mb-8 tracking-tight heading-text">
               Por que escolher a <span className="gradient-text miun-brand">Miun</span>?
             </h2>
             <p className="text-xl md:text-2xl text-miun-text-secondary max-w-4xl mx-auto leading-relaxed">
@@ -305,7 +305,7 @@ export default function BusinessSignup() {
               <span className="text-miun-text-secondary text-sm">Planos Premium</span>
             </div>
             
-            <h2 className="text-4xl md:text-6xl font-bold mb-8 tracking-tight">
+            <h2 className="text-4xl md:text-6xl font-bold mb-8 tracking-tight heading-text">
               Escolha seu <span className="gradient-text">plano</span>
             </h2>
             <p className="text-xl md:text-2xl text-miun-text-secondary max-w-4xl mx-auto leading-relaxed">
@@ -409,7 +409,7 @@ export default function BusinessSignup() {
       <section id="cadastro" className="relative py-32 px-4 sm:px-6 lg:px-8 bg-gradient-to-r from-miun-dark via-miun-black to-miun-dark">
         <div className="relative max-w-4xl mx-auto">
           <div className="text-center mb-12">
-            <h2 className="text-4xl md:text-5xl font-bold mb-6 tracking-tight">
+            <h2 className="text-4xl md:text-5xl font-bold mb-6 tracking-tight heading-text">
               Precisa de um plano <span className="gradient-text">exclusivo</span>?
             </h2>
             <p className="text-xl text-miun-text-secondary">

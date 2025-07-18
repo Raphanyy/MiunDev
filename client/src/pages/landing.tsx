@@ -135,7 +135,7 @@ export default function Landing() {
             <span className="inline-block animate-fade-in animation-delay-300">n</span>
           </h1>
           
-          <p className="text-3xl md:text-4xl gradient-text font-semibold mb-8 animate-fade-up">
+          <p className="text-3xl md:text-4xl gradient-text font-semibold mb-8 animate-fade-up heading-text">
             Tudo em um só lugar
           </p>
           
@@ -198,7 +198,7 @@ export default function Landing() {
               <span className="text-miun-text-secondary text-sm">Recursos Premium</span>
             </div>
             
-            <h2 className="text-4xl md:text-6xl font-bold mb-8 tracking-tight">
+            <h2 className="text-4xl md:text-6xl font-bold mb-8 tracking-tight heading-text">
               Por que escolher a <span className="gradient-text miun-brand">Miun</span>?
             </h2>
             <p className="text-xl md:text-2xl text-miun-text-secondary max-w-4xl mx-auto leading-relaxed">Uma plataforma completa e intuitiva que revoluciona a forma como você descobre e se conecta com estabelecimentos locais, serviços ou experiências únicas.</p>
