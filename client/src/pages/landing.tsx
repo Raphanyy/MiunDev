@@ -108,11 +108,10 @@ export default function Landing() {
           </div>
         </div>
       </header>
-
       {/* Hero Section */}
       <section className="py-20 px-4 sm:px-6 lg:px-8">
         <div className="max-w-4xl mx-auto text-center">
-          <h1 className="text-5xl md:text-7xl font-bold text-white mb-6">
+          <h1 className="md:text-7xl font-bold text-white mb-6 text-[50px]">
             Miun
           </h1>
           <p className="text-2xl md:text-3xl gradient-text font-semibold mb-8">
@@ -154,7 +153,6 @@ export default function Landing() {
           </div>
         </div>
       </section>
-
       {/* Features Section */}
       <section className="py-20 px-4 sm:px-6 lg:px-8 bg-miun-dark">
         <div className="max-w-7xl mx-auto">
@@ -185,7 +183,6 @@ export default function Landing() {
           </div>
         </div>
       </section>
-
       {/* Benefits Section */}
       <section className="py-20 px-4 sm:px-6 lg:px-8">
         <div className="max-w-6xl mx-auto">
@@ -289,7 +286,6 @@ export default function Landing() {
           </div>
         </div>
       </section>
-
       {/* CTA Section */}
       <section className="py-20 px-4 sm:px-6 lg:px-8 bg-miun-dark">
         <div className="max-w-4xl mx-auto text-center">
@@ -323,7 +319,6 @@ export default function Landing() {
           </p>
         </div>
       </section>
-
       {/* Footer */}
       <footer className="bg-miun-black border-t border-miun-border py-12 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto">
