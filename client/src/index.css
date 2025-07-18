@@ -1,0 +1,119 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: hsl(0, 0%, 0%);
+  --foreground: hsl(0, 0%, 100%);
+  --muted: hsl(0, 0%, 10%);
+  --muted-foreground: hsl(0, 0%, 64%);
+  --popover: hsl(0, 0%, 6%);
+  --popover-foreground: hsl(0, 0%, 100%);
+  --card: hsl(0, 0%, 10%);
+  --card-foreground: hsl(0, 0%, 100%);
+  --border: hsl(0, 0%, 15%);
+  --input: hsl(0, 0%, 15%);
+  --primary: hsl(15, 100%, 61%);
+  --primary-foreground: hsl(0, 0%, 100%);
+  --secondary: hsl(0, 0%, 15%);
+  --secondary-foreground: hsl(0, 0%, 100%);
+  --accent: hsl(0, 0%, 15%);
+  --accent-foreground: hsl(0, 0%, 100%);
+  --destructive: hsl(0, 84%, 60%);
+  --destructive-foreground: hsl(0, 0%, 100%);
+  --ring: hsl(15, 100%, 61%);
+  --radius: 0.75rem;
+  
+  /* Custom Miun colors */
+  --miun-black: hsl(0, 0%, 0%);
+  --miun-dark: hsl(0, 0%, 4%);
+  --miun-card: hsl(0, 0%, 10%);
+  --miun-border: hsl(0, 0%, 15%);
+  --miun-text-secondary: hsl(0, 0%, 65%);
+  --miun-orange: hsl(15, 100%, 61%);
+  --miun-pink: hsl(342, 98%, 61%);
+}
+
+.dark {
+  --background: hsl(0, 0%, 0%);
+  --foreground: hsl(0, 0%, 100%);
+  --muted: hsl(0, 0%, 10%);
+  --muted-foreground: hsl(0, 0%, 64%);
+  --popover: hsl(0, 0%, 6%);
+  --popover-foreground: hsl(0, 0%, 100%);
+  --card: hsl(0, 0%, 10%);
+  --card-foreground: hsl(0, 0%, 100%);
+  --border: hsl(0, 0%, 15%);
+  --input: hsl(0, 0%, 15%);
+  --primary: hsl(15, 100%, 61%);
+  --primary-foreground: hsl(0, 0%, 100%);
+  --secondary: hsl(0, 0%, 15%);
+  --secondary-foreground: hsl(0, 0%, 100%);
+  --accent: hsl(0, 0%, 15%);
+  --accent-foreground: hsl(0, 0%, 100%);
+  --destructive: hsl(0, 84%, 60%);
+  --destructive-foreground: hsl(0, 0%, 100%);
+  --ring: hsl(15, 100%, 61%);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply font-sans antialiased bg-background text-foreground;
+  }
+}
+
+@layer components {
+  .gradient-text {
+    @apply bg-gradient-to-r from-[#FF5E3A] to-[#FD2062] bg-clip-text text-transparent;
+  }
+  
+  .gradient-bg {
+    @apply bg-gradient-to-r from-[#FF5E3A] to-[#FD2062];
+  }
+  
+  .card-hover {
+    @apply transition-all duration-300 ease-out hover:scale-[1.02] hover:shadow-lg hover:shadow-orange-500/20;
+  }
+  
+  .business-card {
+    @apply bg-card border border-border transition-all duration-300 ease-out hover:border-orange-500 hover:shadow-lg hover:shadow-orange-500/15;
+  }
+  
+  .category-card {
+    @apply bg-transparent border border-border rounded-2xl p-4 text-center transition-all duration-200 ease-out hover:border-orange-500 hover:bg-orange-500/5 cursor-pointer;
+  }
+  
+  .category-icon {
+    @apply w-6 h-6 text-white transition-colors duration-200 group-hover:text-orange-500;
+  }
+}
+
+@layer utilities {
+  .text-miun-text-secondary {
+    color: var(--miun-text-secondary);
+  }
+  
+  .bg-miun-black {
+    background-color: var(--miun-black);
+  }
+  
+  .bg-miun-dark {
+    background-color: var(--miun-dark);
+  }
+  
+  .bg-miun-card {
+    background-color: var(--miun-card);
+  }
+  
+  .border-miun-border {
+    border-color: var(--miun-border);
+  }
+  
+  .text-miun-orange {
+    color: var(--miun-orange);
+  }
+}

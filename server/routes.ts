@@ -1,0 +1,183 @@
+import type { Express } from "express";
+import { createServer, type Server } from "http";
+import { storage } from "./storage";
+import { insertBusinessSchema, insertCategorySchema, insertFavoriteSchema, insertReviewSchema } from "@shared/schema";
+
+export async function registerRoutes(app: Express): Promise<Server> {
+  // Categories
+  app.get("/api/categories", async (req, res) => {
+    try {
+      const categories = await storage.getCategories();
+      res.json(categories);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch categories" });
+    }
+  });
+
+  // Businesses
+  app.get("/api/businesses", async (req, res) => {
+    try {
+      const businesses = await storage.getBusinesses();
+      res.json(businesses);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch businesses" });
+    }
+  });
+
+  app.get("/api/businesses/featured", async (req, res) => {
+    try {
+      const businesses = await storage.getFeaturedBusinesses();
+      res.json(businesses);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch featured businesses" });
+    }
+  });
+
+  app.get("/api/businesses/search", async (req, res) => {
+    try {
+      const { q, category, priceRange, sortBy } = req.query;
+      const categoryRecord = category ? await storage.getCategoryBySlug(category as string) : undefined;
+      const businesses = await storage.searchBusinesses(
+        q as string || "",
+        categoryRecord?.id
+      );
+      res.json(businesses);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to search businesses" });
+    }
+  });
+
+  app.get("/api/businesses/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ message: "Invalid business ID" });
+      }
+      
+      const business = await storage.getBusiness(id);
+      if (!business) {
+        return res.status(404).json({ message: "Business not found" });
+      }
+      
+      res.json(business);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch business" });
+    }
+  });
+
+  app.post("/api/businesses", async (req, res) => {
+    try {
+      const validatedData = insertBusinessSchema.parse(req.body);
+      const business = await storage.createBusiness(validatedData);
+      res.status(201).json(business);
+    } catch (error) {
+      res.status(400).json({ message: "Invalid business data" });
+    }
+  });
+
+  // Reviews
+  app.get("/api/businesses/:id/reviews", async (req, res) => {
+    try {
+      const businessId = parseInt(req.params.id);
+      if (isNaN(businessId)) {
+        return res.status(400).json({ message: "Invalid business ID" });
+      }
+      
+      const reviews = await storage.getBusinessReviews(businessId);
+      res.json(reviews);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch reviews" });
+    }
+  });
+
+  app.post("/api/reviews", async (req, res) => {
+    try {
+      const validatedData = insertReviewSchema.parse(req.body);
+      const review = await storage.createReview(validatedData);
+      res.status(201).json(review);
+    } catch (error) {
+      res.status(400).json({ message: "Invalid review data" });
+    }
+  });
+
+  // Favorites
+  app.get("/api/favorites", async (req, res) => {
+    try {
+      // For demo purposes, using user ID 1
+      const userId = 1;
+      const favorites = await storage.getUserFavorites(userId);
+      res.json(favorites.map(business => ({ ...business, isFavorited: true })));
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch favorites" });
+    }
+  });
+
+  app.post("/api/favorites", async (req, res) => {
+    try {
+      const validatedData = insertFavoriteSchema.parse(req.body);
+      const favorite = await storage.addFavorite(validatedData);
+      res.status(201).json(favorite);
+    } catch (error) {
+      res.status(400).json({ message: "Invalid favorite data" });
+    }
+  });
+
+  app.delete("/api/favorites/:businessId", async (req, res) => {
+    try {
+      const businessId = parseInt(req.params.businessId);
+      const userId = 1; // Demo user ID
+      
+      if (isNaN(businessId)) {
+        return res.status(400).json({ message: "Invalid business ID" });
+      }
+      
+      await storage.removeFavorite(userId, businessId);
+      res.status(204).send();
+    } catch (error) {
+      res.status(500).json({ message: "Failed to remove favorite" });
+    }
+  });
+
+  // User Profile (Demo)
+  app.get("/api/user/profile", async (req, res) => {
+    try {
+      // For demo purposes, return user with ID 1
+      const user = await storage.getUser(1);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      res.json(user);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch user profile" });
+    }
+  });
+
+  // User Stats (Demo)
+  app.get("/api/user/stats", async (req, res) => {
+    try {
+      const userId = 1; // Demo user ID
+      const favorites = await storage.getUserFavorites(userId);
+      const stats = {
+        totalFavorites: favorites.length,
+        totalReviews: 0, // Would count user's reviews
+        averageRating: 0, // Would calculate user's average rating given
+      };
+      res.json(stats);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch user stats" });
+    }
+  });
+
+  // General Stats
+  app.get("/api/stats", async (req, res) => {
+    try {
+      const stats = await storage.getStats();
+      res.json(stats);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch stats" });
+    }
+  });
+
+  const httpServer = createServer(app);
+  return httpServer;
+}
