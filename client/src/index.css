@@ -100,7 +100,7 @@
   }
   
   .premium-feature-card {
-    @apply bg-miun-card backdrop-blur-sm border border-miun-border rounded-3xl p-8 transition-all duration-500 ease-out hover:border-orange-500 hover:shadow-2xl hover:shadow-orange-500/20 hover:scale-[1.02] hover:-translate-y-1;
+    @apply bg-miun-card backdrop-blur-sm border border-miun-border rounded-2xl p-6 transition-all duration-300 ease-out hover:border-orange-500/50 hover:shadow-lg hover:shadow-orange-500/10;
     background-color: rgba(255, 255, 255, 0.05);
     position: relative;
     overflow: hidden;

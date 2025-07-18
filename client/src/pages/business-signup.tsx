@@ -91,7 +91,6 @@ export default function BusinessSignup() {
       name: 'Básico',
       price: 'R$ 29,90',
       period: '/mês',
-      description: 'Quero estar presente, mas gastar pouco',
       icon: Building,
       color: 'from-blue-500 to-blue-600',
       features: [
@@ -108,7 +107,6 @@ export default function BusinessSignup() {
       name: 'Profissional',
       price: 'R$ 79,90',
       period: '/mês',
-      description: 'Quero visibilidade e gerar mais visitas',
       icon: TrendingUp,
       color: 'from-orange-500 to-pink-500',
       features: [
@@ -125,7 +123,6 @@ export default function BusinessSignup() {
       name: 'Premium',
       price: 'R$ 149,90',
       period: '/mês',
-      description: 'Quero ser a referência número 1',
       icon: Crown,
       color: 'from-purple-500 to-indigo-600',
       features: [
@@ -312,53 +309,47 @@ export default function BusinessSignup() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 lg:gap-12">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
             {plans.map((plan, index) => (
-              <div key={index} className={`relative transform transition-all duration-500 ${plan.popular ? 'lg:scale-110 lg:z-10' : ''}`} style={{ animationDelay: `${index * 0.2}s` }}>
-                {/* Glow Effect for Popular Plan */}
+              <div key={index} className={`relative transform transition-all duration-500 ${plan.popular ? 'lg:scale-105 lg:z-10' : ''}`}>
+                {/* Subtle glow for Popular Plan */}
                 {plan.popular && (
-                  <div className="absolute -inset-4 bg-gradient-to-r from-orange-500/20 to-pink-500/20 rounded-3xl blur-2xl animate-pulse"></div>
+                  <div className="absolute -inset-2 bg-gradient-to-r from-orange-500/10 to-pink-500/10 rounded-2xl blur-xl"></div>
                 )}
                 
-                <Card className={`premium-feature-card relative h-full group ${plan.popular ? 'ring-2 ring-orange-500/50 shadow-2xl shadow-orange-500/20' : ''}`}>
+                <Card className={`premium-feature-card relative h-full group ${plan.popular ? 'ring-1 ring-orange-500/40 shadow-xl shadow-orange-500/10' : ''}`}>
                   {plan.popular && (
-                    <div className="absolute -top-6 left-1/2 transform -translate-x-1/2 z-10">
-                      <div className="premium-gradient px-8 py-3 rounded-full text-white font-medium shadow-xl animate-bounce">
-                        <Star className="w-5 h-5 mr-2 inline fill-current" />
+                    <div className="absolute -top-3 left-1/2 transform -translate-x-1/2 z-10">
+                      <div className="premium-gradient px-4 py-1.5 rounded-full text-white text-sm font-medium shadow-lg">
+                        <Star className="w-4 h-4 mr-1 inline fill-current" />
                         Mais Popular
                       </div>
                     </div>
                   )}
                   
-                  <CardHeader className="text-center pb-8 pt-8">
-                    <div className="flex justify-center mb-6">
-                      <div className={`w-20 h-20 rounded-3xl bg-gradient-to-r ${plan.color} flex items-center justify-center shadow-2xl transform hover:scale-110 transition-all duration-300 hover:rotate-3`}>
-                        <plan.icon className="w-10 h-10 text-white" />
+                  <CardHeader className="text-center pb-6 pt-6">
+                    <div className="flex justify-center mb-4">
+                      <div className={`w-12 h-12 rounded-xl bg-gradient-to-r ${plan.color} flex items-center justify-center shadow-lg transform hover:scale-110 transition-all duration-300`}>
+                        <plan.icon className="w-6 h-6 text-white" />
                       </div>
                     </div>
                     
-                    <CardTitle className="text-3xl text-white mb-4 font-bold group-hover:gradient-text transition-all duration-300">{plan.name}</CardTitle>
+                    <CardTitle className="text-2xl text-white mb-3 font-bold">{plan.name}</CardTitle>
                     
-                    <div className="flex items-baseline justify-center mb-6">
-                      <span className="text-5xl font-bold gradient-text group-hover:scale-110 transition-transform duration-300">{plan.price}</span>
-                      <span className="text-miun-text-secondary ml-2 text-lg">{plan.period}</span>
-                    </div>
-                    
-                    <div className="bg-miun-card/30 backdrop-blur-sm rounded-2xl p-4 mx-2 border border-miun-border/30 group-hover:border-orange-500/30 transition-all duration-300">
-                      <p className="text-miun-text-secondary italic text-lg leading-relaxed group-hover:text-white transition-colors duration-300">
-                        "{plan.description}"
-                      </p>
+                    <div className="flex items-baseline justify-center mb-4">
+                      <span className="text-4xl font-bold gradient-text">{plan.price}</span>
+                      <span className="text-miun-text-secondary ml-1 text-base">{plan.period}</span>
                     </div>
                   </CardHeader>
                   
-                  <CardContent className="space-y-6 pb-8">
-                    <div className="space-y-4">
+                  <CardContent className="space-y-4 pb-6">
+                    <div className="space-y-3">
                       {plan.features.map((feature, featureIndex) => (
-                        <div key={featureIndex} className="flex items-start gap-4 group/feature p-3 rounded-xl hover:bg-miun-card/20 transition-all duration-300 hover:translate-x-2">
-                          <div className="w-8 h-8 rounded-full bg-green-500/20 flex items-center justify-center flex-shrink-0 mt-0.5 group-hover/feature:bg-green-500/30 transition-all duration-300 group-hover/feature:scale-110">
-                            <feature.icon className="w-5 h-5 text-green-500" />
+                        <div key={featureIndex} className="flex items-start gap-3 group/feature">
+                          <div className="w-5 h-5 rounded-full bg-green-500/20 flex items-center justify-center flex-shrink-0 mt-0.5">
+                            <feature.icon className="w-3 h-3 text-green-500" />
                           </div>
-                          <span className="text-miun-text-secondary group-hover/feature:text-white transition-colors text-lg">
+                          <span className="text-miun-text-secondary text-sm">
                             {feature.text}
                           </span>
                         </div>
@@ -367,18 +358,16 @@ export default function BusinessSignup() {
                     
                     <div className="pt-4">
                       <Button 
-                        className={`w-full text-xl py-8 transition-all duration-300 hover:scale-105 font-semibold relative overflow-hidden ${
+                        className={`w-full text-base py-6 transition-all duration-300 hover:scale-[1.02] font-medium ${
                           plan.popular 
-                            ? 'premium-gradient hover:shadow-2xl hover:shadow-orange-500/30 ring-2 ring-orange-500/30' 
-                            : 'border-2 border-miun-border text-white hover:bg-miun-card hover:border-orange-500/50 hover:shadow-xl'
+                            ? 'premium-gradient hover:shadow-xl hover:shadow-orange-500/20' 
+                            : 'border border-miun-border text-white hover:bg-miun-card hover:border-orange-500/50'
                         }`}
                         variant={plan.popular ? 'default' : 'outline'}
                         onClick={() => document.getElementById('cadastro')?.scrollIntoView({ behavior: 'smooth' })}
                       >
-                        <span className="relative z-10 flex items-center justify-center">
-                          {plan.cta}
-                          <ArrowRight className="ml-3 w-6 h-6 transition-transform duration-300 group-hover:translate-x-1" />
-                        </span>
+                        {plan.cta}
+                        <ArrowRight className="ml-2 w-4 h-4" />
                       </Button>
                     </div>
                   </CardContent>
