@@ -125,7 +125,7 @@ export default function Landing() {
         <div className="relative max-w-5xl mx-auto text-center">
           <div className="mb-8 inline-flex items-center gap-2 px-4 py-2 bg-miun-card/50 backdrop-blur-sm rounded-full border border-miun-border/50">
             <Sparkles className="w-4 h-4 text-orange-500" />
-            <span className="text-miun-text-secondary text-sm">Plataforma Premium</span>
+            <span className="text-miun-text-secondary text-sm">Seu Hub de Conexões e Experiências Reais</span>
           </div>
           
           <h1 className="text-6xl md:text-8xl font-bold text-white mb-8 tracking-tight">
