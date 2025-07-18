@@ -200,10 +200,7 @@ export default function Landing() {
             <h2 className="text-4xl md:text-6xl font-bold mb-8 tracking-tight">
               Por que escolher a <span className="gradient-text">Miun</span>?
             </h2>
-            <p className="text-xl md:text-2xl text-miun-text-secondary max-w-4xl mx-auto leading-relaxed">
-              Uma plataforma completa e intuitiva que revoluciona a forma como você 
-              descobre e se conecta com estabelecimentos locais.
-            </p>
+            <p className="text-xl md:text-2xl text-miun-text-secondary max-w-4xl mx-auto leading-relaxed">Uma plataforma completa e intuitiva que revoluciona a forma como você descobre e se conecta com estabelecimentos locais, serviços ou experiências únicas.</p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
