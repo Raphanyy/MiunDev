@@ -98,7 +98,9 @@ export default function BusinessSignup() {
         { icon: FileText, text: 'Descrição básica' },
         { icon: Search, text: 'Aparece nas buscas gerais' },
         { icon: Star, text: 'Avaliações de clientes' },
-        { icon: MapPin, text: 'Endereço e horários' }
+        { icon: MapPin, text: 'Endereço e horários' },
+        { icon: BarChart3, text: 'Exposição básica' },
+        { icon: Globe, text: 'Alcance local' }
       ],
       cta: 'Começar Básico',
       popular: false
@@ -114,7 +116,9 @@ export default function BusinessSignup() {
         { icon: FileText, text: 'Descrição completa' },
         { icon: MessageCircle, text: 'Botão de contato direto' },
         { icon: Target, text: 'Destaque nas categorias' },
-        { icon: Megaphone, text: 'Anúncios de promoções' }
+        { icon: Megaphone, text: 'Anúncios de promoções' },
+        { icon: TrendingUp, text: 'Exposição alta' },
+        { icon: Users, text: 'Maior alcance' }
       ],
       cta: 'Escolher Profissional',
       popular: true
