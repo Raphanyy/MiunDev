@@ -72,7 +72,6 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-miun-black text-white pb-16 md:pb-0">
       <Navbar />
-
       {/* Hero Section */}
       <section className="py-12 px-4 sm:px-6 lg:px-8">
         <div className="max-w-4xl mx-auto text-center">
@@ -91,7 +90,6 @@ export default function Home() {
           />
         </div>
       </section>
-
       {/* Categories Section */}
       <section className="py-12 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto">
@@ -114,7 +112,6 @@ export default function Home() {
           </div>
         </div>
       </section>
-
       {/* Featured Businesses */}
       <section className="py-12 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto">
@@ -148,7 +145,6 @@ export default function Home() {
           )}
         </div>
       </section>
-
       {/* Quick Stats */}
       {stats && (
         <section className="py-12 px-4 sm:px-6 lg:px-8">
@@ -182,16 +178,13 @@ export default function Home() {
           </div>
         </section>
       )}
-
       {/* Footer */}
       <footer className="bg-miun-dark border-t border-miun-border py-12 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
             <div>
               <h4 className="text-lg font-semibold text-white mb-4">Miun</h4>
-              <p className="text-miun-text-secondary text-sm">
-                Conectando você aos melhores estabelecimentos da sua região.
-              </p>
+              <p className="text-miun-text-secondary text-sm">Tudo em um só lugar.</p>
             </div>
             <div>
               <h4 className="text-lg font-semibold text-white mb-4">Categorias</h4>
@@ -278,7 +271,6 @@ export default function Home() {
           </div>
         </div>
       </footer>
-
       <BottomNavigation />
     </div>
   );
