@@ -406,10 +406,10 @@ export default function BusinessSignup() {
         <div className="relative max-w-4xl mx-auto">
           <div className="text-center mb-12">
             <h2 className="text-4xl md:text-5xl font-bold mb-6 tracking-tight">
-              Cadastre seu <span className="gradient-text">negócio</span>
+              Precisa de um plano <span className="gradient-text">exclusivo</span>?
             </h2>
             <p className="text-xl text-miun-text-secondary">
-              Preencha os dados abaixo e comece a receber novos clientes hoje mesmo.
+              Fale com nosso time para descobrir como podemos mudar a visibilidade do seu negócio
             </p>
           </div>
 
@@ -419,23 +419,10 @@ export default function BusinessSignup() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div>
                     <label className="block text-white font-medium mb-2">
-                      Nome do Negócio *
+                      Nome Completo *
                     </label>
                     <Input
-                      placeholder="Ex: Restaurante do João"
-                      value={formData.businessName}
-                      onChange={(e) => setFormData({...formData, businessName: e.target.value})}
-                      className="bg-miun-card border-miun-border text-white"
-                      required
-                    />
-                  </div>
-                  
-                  <div>
-                    <label className="block text-white font-medium mb-2">
-                      Nome do Proprietário *
-                    </label>
-                    <Input
-                      placeholder="Seu nome completo"
+                      placeholder="Digite seu nome completo"
                       value={formData.ownerName}
                       onChange={(e) => setFormData({...formData, ownerName: e.target.value})}
                       className="bg-miun-card border-miun-border text-white"
@@ -472,30 +459,12 @@ export default function BusinessSignup() {
                   
                   <div>
                     <label className="block text-white font-medium mb-2">
-                      Categoria *
-                    </label>
-                    <Select value={formData.category} onValueChange={(value) => setFormData({...formData, category: value})}>
-                      <SelectTrigger className="bg-miun-card border-miun-border text-white">
-                        <SelectValue placeholder="Selecione a categoria" />
-                      </SelectTrigger>
-                      <SelectContent className="bg-miun-card border-miun-border">
-                        {categories.map((category) => (
-                          <SelectItem key={category} value={category}>
-                            {category}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  
-                  <div>
-                    <label className="block text-white font-medium mb-2">
-                      Endereço *
+                      Nome do Negócio *
                     </label>
                     <Input
-                      placeholder="Rua, número, bairro, cidade"
-                      value={formData.address}
-                      onChange={(e) => setFormData({...formData, address: e.target.value})}
+                      placeholder="Nome do seu negócio"
+                      value={formData.businessName}
+                      onChange={(e) => setFormData({...formData, businessName: e.target.value})}
                       className="bg-miun-card border-miun-border text-white"
                       required
                     />
@@ -504,10 +473,28 @@ export default function BusinessSignup() {
                 
                 <div>
                   <label className="block text-white font-medium mb-2">
-                    Descrição do Negócio
+                    Categoria do Negócio *
+                  </label>
+                  <Select value={formData.category} onValueChange={(value) => setFormData({...formData, category: value})}>
+                    <SelectTrigger className="bg-miun-card border-miun-border text-white">
+                      <SelectValue placeholder="Selecione a categoria" />
+                    </SelectTrigger>
+                    <SelectContent className="bg-miun-card border-miun-border">
+                      {categories.map((category) => (
+                        <SelectItem key={category} value={category}>
+                          {category}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                
+                <div>
+                  <label className="block text-white font-medium mb-2">
+                    Mensagem
                   </label>
                   <Textarea
-                    placeholder="Conte-nos mais sobre seu negócio, produtos e serviços..."
+                    placeholder="Conte-nos sobre seu negócio e seus objetivos de visibilidade..."
                     value={formData.description}
                     onChange={(e) => setFormData({...formData, description: e.target.value})}
                     className="bg-miun-card border-miun-border text-white min-h-[120px]"
@@ -518,8 +505,7 @@ export default function BusinessSignup() {
                   type="submit"
                   className="w-full premium-gradient text-white text-lg py-6 hover:shadow-xl hover:shadow-orange-500/25 transition-all duration-300"
                 >
-                  <Zap className="mr-2 w-5 h-5" />
-                  Cadastrar Meu Negócio
+                  Falar Com Vendas
                   <ArrowRight className="ml-2 w-5 h-5" />
                 </Button>
                 
