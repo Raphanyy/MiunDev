@@ -364,9 +364,7 @@ export default function Landing() {
           <h2 className="text-4xl md:text-6xl font-bold mb-8 tracking-tight">
             Pronto para <span className="gradient-text">começar</span>?
           </h2>
-          <p className="text-xl md:text-2xl text-miun-text-secondary mb-12 max-w-4xl mx-auto leading-relaxed">
-            Junte-se a milhares de usuários que já descobriram a melhor forma de explorar sua cidade.
-          </p>
+          <p className="text-xl md:text-2xl text-miun-text-secondary mb-12 max-w-4xl mx-auto leading-relaxed">Junte-se a milhares de usuários que já descobriram a melhor forma de explorar</p>
           
           <div className="flex flex-col sm:flex-row gap-6 justify-center mb-10">
             <Button 
