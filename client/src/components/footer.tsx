@@ -9,10 +9,7 @@ export function Footer() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
             {/* Brand Section */}
             <div className="lg:col-span-1">
-              <div className="flex items-center gap-2 mb-6">
-                <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-orange-500 to-pink-500 flex items-center justify-center">
-                  <span className="text-white font-bold text-lg">M</span>
-                </div>
+              <div className="mb-6">
                 <span className="text-2xl font-bold gradient-text">Miun</span>
               </div>
               <p className="text-miun-text-secondary mb-6 leading-relaxed">
