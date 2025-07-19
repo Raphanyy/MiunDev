@@ -7,8 +7,6 @@ export function Navbar() {
   const [location] = useLocation();
   const isMobile = useIsMobile();
 
-  if (isMobile) return null; // Use bottom navigation on mobile
-
   return (
     <header className="bg-miun-dark border-b border-miun-border sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -44,8 +42,8 @@ export function Navbar() {
             </Link>
           </nav>
 
-          {/* Right Side Icons */}
-          <div className="flex items-center space-x-4">
+          {/* Right Side Icons - Only show on desktop */}
+          <div className="hidden md:flex items-center space-x-4">
             <Button
               variant="ghost"
               size="icon"
@@ -63,6 +61,18 @@ export function Navbar() {
                 <User className="h-5 w-5" />
               </Button>
             </Link>
+          </div>
+
+          {/* Mobile Right Side - Just notifications */}
+          <div className="flex md:hidden items-center space-x-2">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="relative text-miun-text-secondary hover:text-orange-500"
+            >
+              <Bell className="h-4 w-4" />
+              <span className="absolute -top-1 -right-1 w-2 h-2 bg-orange-500 rounded-full"></span>
+            </Button>
           </div>
         </div>
       </div>
