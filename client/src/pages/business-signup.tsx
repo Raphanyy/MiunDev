@@ -229,7 +229,7 @@ export default function BusinessSignup() {
                 onClick={() => setLocation('/app')}
                 className="text-miun-text-secondary hover:text-white transition-all duration-200 hover:scale-105"
               >
-                Já tenho conta
+                Entrar no App
               </Button>
               <Button 
                 onClick={() => setLocation('/')}
