@@ -557,7 +557,11 @@ export default function Profile() {
                         {userPreferences.map((category) => (
                           <div
                             key={category.id}
-                            className="px-3 py-2 bg-gradient-to-r from-miun-orange to-miun-pink text-black text-sm font-medium rounded-full shadow-sm"
+                            className="px-4 py-2 bg-gradient-to-r from-miun-orange to-miun-pink text-white text-sm font-semibold rounded-full shadow-lg border border-miun-orange/20 hover:shadow-xl transition-all duration-300"
+                            style={{
+                              background: 'linear-gradient(135deg, #FF5E3A 0%, #FD2062 100%)',
+                              boxShadow: '0 4px 15px rgba(255, 94, 58, 0.3)'
+                            }}
                           >
                             {category.name}
                           </div>
