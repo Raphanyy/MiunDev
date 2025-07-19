@@ -1,0 +1,49 @@
+🍽️ 1. COMIDA — 5 subcategorias
+Subcategoria	O que inclui
+Restaurantes	Churrascarias, comida brasileira, japonesa, italiana
+Bares e Pubs	Cervejarias, choperias, bares temáticos
+Cafeterias	Cafés, confeitarias, docerias, brunch
+Sorveterias / Açaí	Sorvetes, gelatos, açaís
+Delivery / Fast-Food	Hamburguerias, pizzarias, lanches rápidos
+
+🎡 2. LAZER — 5 subcategorias
+Subcategoria	O que inclui
+Academias / Fitness	Academias, crossfit, pilates
+Parques / Praças	Praças, parques, espaços públicos
+Cinemas / Teatros	Cinemas, teatros, casas de cultura
+Eventos Locais	Feiras, exposições, festivais
+Atividades Outdoor	Trilhas, esportes, passeios, kart
+
+🛒 3. MERCADOS — 6 subcategorias
+Subcategoria	O que inclui
+Supermercados	Supermercados, atacados, grandes redes
+Açougues / Hortifruti	Açougues, hortifrutis, mercados pequenos
+Padarias / Confeitarias	Padarias, confeitarias, panificadoras
+Petshops	Lojas de pet, clínicas veterinárias
+Papelarias / Livrarias	Material escolar, livrarias
+Lojas de utilidades	Bazar, 1,99, utilidades do lar
+
+🏨 4. HOTÉIS / HOSPEDAGEM — 4 subcategorias
+Subcategoria	O que inclui
+Hotéis	Hotéis tradicionais, rede hoteleira
+Pousadas	Pousadas de charme, pousadas familiares
+Resorts / Fazendas	Resorts, hotéis fazenda
+Hostels / Airbnb	Hostels, Airbnb, hospedagens alternativas
+
+❤️ 5. SAÚDE & BEM-ESTAR — 6 subcategorias
+Subcategoria	O que inclui
+Clínicas Estéticas	Estética facial, corporal, harmonização
+Barbearias / Salões	Salões de beleza, barbearias
+Clínicas Médicas	Consultórios, clínicas, exames
+Academias / Yoga / Pilates	Pilates, yoga, funcional
+Farmácias / Manipulação	Drogarias, farmácias, manipulação
+Psicologia / Terapias	Psicólogos, terapias alternativas
+
+🛠️ 6. SERVIÇOS LOCAIS — 6 subcategorias
+Subcategoria	O que inclui
+Lavanderias / Passadoria	Lavanderias, passadoria
+Chaveiros / Serralheria	Chaveiros, pequenos reparos metálicos
+Eletricistas / Hidráulica	Serviços de manutenção residencial
+Auto Center / Mecânica	Borracharias, oficinas, auto center
+Gráficas / Copiadoras	Impressões, gráficas rápidas
+Consultoria / Profissionais	Contadores, advogados, serviços B2B

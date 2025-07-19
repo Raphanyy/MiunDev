@@ -13,9 +13,10 @@ import { BottomNavigation } from '@/components/bottom-navigation';
 import { SearchBar } from '@/components/search-bar';
 import { CategoryCard } from '@/components/category-card';
 import { BusinessCard } from '@/components/business-card';
+import { SubcategoryModal } from '@/components/subcategory-modal';
 import { useGeolocation } from '@/hooks/use-geolocation';
 import { useLocation } from 'wouter';
-import { Business, Category } from '@shared/schema';
+import { Business, Category, Subcategory } from '@shared/schema';
 
 const categoryIcons = {
   comida: UtensilsCrossed,
@@ -30,6 +31,10 @@ export default function Home() {
   const [, setLocation] = useLocation();
   const { location: userLocation, getCurrentLocation } = useGeolocation();
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [subcategoryModal, setSubcategoryModal] = useState<{
+    isOpen: boolean;
+    category: Category | null;
+  }>({ isOpen: false, category: null });
 
   // Fetch categories
   const { data: categories = [] } = useQuery<Category[]>({
@@ -56,8 +61,14 @@ export default function Home() {
   };
 
   const handleCategoryClick = (categorySlug: string) => {
-    setSelectedCategory(categorySlug);
-    setLocation(`/app/search?category=${categorySlug}`);
+    const category = categories.find(cat => cat.slug === categorySlug);
+    if (category) {
+      setSubcategoryModal({ isOpen: true, category });
+    }
+  };
+
+  const handleSubcategorySelect = (subcategory: Subcategory) => {
+    setLocation(`/app/search?subcategory=${subcategory.slug}`);
   };
 
   const handleBusinessClick = (businessId: number) => {
@@ -595,6 +606,16 @@ export default function Home() {
         </div>
       </footer>
       <BottomNavigation />
+
+      {/* Subcategory Modal */}
+      {subcategoryModal.category && (
+        <SubcategoryModal
+          category={subcategoryModal.category}
+          isOpen={subcategoryModal.isOpen}
+          onClose={() => setSubcategoryModal({ isOpen: false, category: null })}
+          onSubcategorySelect={handleSubcategorySelect}
+        />
+      )}
     </div>
   );
 }
