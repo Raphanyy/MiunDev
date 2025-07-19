@@ -617,13 +617,41 @@
     margin: 2px;
     position: relative;
     z-index: 1;
+    overflow: hidden;
   }
 
   .carousel-card:hover {
-    border-color: currentColor;
-    outline: none;
-    z-index: 50 !important; /* Force card above all backgrounds */
+    z-index: 50 !important;
     position: relative;
+  }
+
+  /* Rotating border glow effect */
+  .carousel-card::before {
+    content: '';
+    position: absolute;
+    top: -2px;
+    left: -2px;
+    right: -2px;
+    bottom: -2px;
+    background: conic-gradient(from 0deg, transparent, var(--border-color, #FF5E3A), transparent);
+    border-radius: 18px;
+    opacity: 0;
+    z-index: -1;
+    transition: opacity 0.3s ease;
+  }
+
+  .carousel-card:hover::before {
+    opacity: 1;
+    animation: rotateBorder 2s linear infinite;
+  }
+
+  @keyframes rotateBorder {
+    0% {
+      transform: rotate(0deg);
+    }
+    100% {
+      transform: rotate(360deg);
+    }
   }
 
   /* Ensure carousel container doesn't clip hover effects */
