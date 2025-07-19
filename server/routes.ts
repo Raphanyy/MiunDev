@@ -3,7 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-import { insertBusinessSchema, insertCategorySchema, insertSubcategorySchema, insertFavoriteSchema, insertReviewSchema, registerSchema, loginSchema, profileCompletionSchema } from "@shared/schema";
+import { insertBusinessSchema, insertCategorySchema, insertSubcategorySchema, insertFavoriteSchema, insertReviewSchema, registerSchema, loginSchema } from "@shared/schema";
 
 const JWT_SECRET = process.env.JWT_SECRET || "dev-secret-key";
 
@@ -31,11 +31,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const validatedData = registerSchema.parse(req.body);
       
-      // Verificar se email já existe
-      const existingUser = await storage.getUserByEmail(validatedData.email);
+      // Verificar se username já existe
+      const existingUser = await storage.getUserByUsername(validatedData.username);
       if (existingUser) {
         return res.status(400).json({ 
-          message: "Este e-mail já está cadastrado" 
+          message: "Este nome de usuário já está em uso" 
         });
       }
 
@@ -44,15 +44,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Criar usuário
       const newUser = await storage.createUser({
-        firstName: validatedData.firstName,
-        lastName: validatedData.lastName,
-        email: validatedData.email,
+        username: validatedData.username,
         password: hashedPassword,
       });
 
       // Gerar token
       const token = jwt.sign(
-        { userId: newUser.id, email: newUser.email },
+        { userId: newUser.id, username: newUser.username },
         JWT_SECRET,
         { expiresIn: '24h' }
       );
@@ -62,10 +60,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         token,
         user: {
           id: newUser.id,
-          firstName: newUser.firstName,
-          lastName: newUser.lastName,
-          email: newUser.email,
-          profileCompleted: newUser.profileCompleted,
+          username: newUser.username,
         }
       });
     } catch (error: any) {
@@ -90,10 +85,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const validatedData = loginSchema.parse(req.body);
       
       // Buscar usuário
-      const user = await storage.getUserByEmail(validatedData.email);
+      const user = await storage.getUserByUsername(validatedData.username);
       if (!user) {
         return res.status(401).json({ 
-          message: "E-mail ou senha incorretos" 
+          message: "Nome de usuário ou senha incorretos" 
         });
       }
 
@@ -101,13 +96,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const isValidPassword = await bcrypt.compare(validatedData.password, user.password);
       if (!isValidPassword) {
         return res.status(401).json({ 
-          message: "E-mail ou senha incorretos" 
+          message: "Nome de usuário ou senha incorretos" 
         });
       }
 
       // Gerar token
       const token = jwt.sign(
-        { userId: user.id, email: user.email },
+        { userId: user.id, username: user.username },
         JWT_SECRET,
         { expiresIn: '24h' }
       );
@@ -117,10 +112,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         token,
         user: {
           id: user.id,
-          firstName: user.firstName,
-          lastName: user.lastName,
-          email: user.email,
-          profileCompleted: user.profileCompleted,
+          username: user.username,
         }
       });
     } catch (error: any) {
@@ -149,17 +141,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       res.json({
         id: user.id,
-        firstName: user.firstName,
-        lastName: user.lastName,
-        email: user.email,
-        profileCompleted: user.profileCompleted,
-        phone: user.phone,
-        dateOfBirth: user.dateOfBirth,
-        city: user.city,
-        state: user.state,
-        interests: user.interests,
-        profileImageUrl: user.profileImageUrl,
-        bio: user.bio,
+        username: user.username,
       });
     } catch (error) {
       console.error("Get user error:", error);
@@ -167,47 +149,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Complete profile route
-  app.post("/api/auth/complete-profile", authenticateToken, async (req: any, res) => {
-    try {
-      const validatedData = profileCompletionSchema.parse(req.body);
-      
-      const updatedUser = await storage.updateUserProfile(req.user.userId, {
-        ...validatedData,
-        profileCompleted: true,
-      });
 
-      res.json({
-        message: "Perfil completado com sucesso",
-        user: {
-          id: updatedUser.id,
-          firstName: updatedUser.firstName,
-          lastName: updatedUser.lastName,
-          email: updatedUser.email,
-          profileCompleted: updatedUser.profileCompleted,
-          phone: updatedUser.phone,
-          dateOfBirth: updatedUser.dateOfBirth,
-          city: updatedUser.city,
-          state: updatedUser.state,
-          interests: updatedUser.interests,
-          bio: updatedUser.bio,
-        }
-      });
-    } catch (error: any) {
-      if (error.errors) {
-        return res.status(400).json({
-          message: "Dados inválidos",
-          errors: error.errors.map((err: any) => ({
-            field: err.path.join('.'),
-            message: err.message
-          }))
-        });
-      }
-      
-      console.error("Complete profile error:", error);
-      res.status(500).json({ message: "Erro interno do servidor" });
-    }
-  });
 
   // Categories
   app.get("/api/categories", async (req, res) => {

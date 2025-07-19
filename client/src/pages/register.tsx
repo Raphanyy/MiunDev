@@ -2,9 +2,8 @@ import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
-
 import { z } from 'zod';
-import { Eye, EyeOff, User, Mail, Lock, ArrowLeft } from 'lucide-react';
+import { Eye, EyeOff, User, Lock, ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -12,28 +11,18 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { useToast } from '@/hooks/use-toast';
 import { apiRequest, queryClient } from '@/lib/queryClient';
 
-// Schema de registro
+// Schema de registro simplificado
 const registerSchema = z.object({
-  firstName: z.string().min(1, "Nome é obrigatório"),
-  lastName: z.string().min(1, "Sobrenome é obrigatório"),
-  email: z.string().email("E-mail inválido"),
+  username: z.string().min(1, "Nome de usuário é obrigatório"),
   password: z.string()
     .min(8, "A senha deve ter pelo menos 8 caracteres")
-    .regex(/[A-Z]/, "A senha deve conter pelo menos 1 letra maiúscula")
-    .regex(/\d/, "A senha deve conter pelo menos 1 número")
     .regex(/[!@#$%^&*(),.?":{}|<>]/, "A senha deve conter pelo menos 1 caractere especial"),
-  confirmPassword: z.string().min(1, "Confirmação de senha é obrigatória"),
-}).refine((data) => data.password === data.confirmPassword, {
-  message: "As senhas não coincidem",
-  path: ["confirmPassword"],
 });
 
 type RegisterForm = z.infer<typeof registerSchema>;
 
 export default function Register() {
   const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-
   const { toast } = useToast();
 
   // Smooth scroll effect when component mounts
@@ -49,11 +38,8 @@ export default function Register() {
   const registerForm = useForm<RegisterForm>({
     resolver: zodResolver(registerSchema),
     defaultValues: {
-      firstName: "",
-      lastName: "",
-      email: "",
+      username: "",
       password: "",
-      confirmPassword: "",
     },
   });
 
@@ -67,261 +53,146 @@ export default function Register() {
       
       toast({
         title: "Conta criada com sucesso!",
-        description: `Bem-vindo(a) ao Miun, ${data.user.firstName}!`,
+        description: `Bem-vindo(a) ao Miun, ${data.user.username}!`,
       });
       
-      console.log('Registration success - profileCompleted:', data.user.profileCompleted);
-      
-      // Invalidar cache para forçar refetch - o Router cuidará do redirecionamento
+      // Invalidar cache e redirecionar para home
       queryClient.invalidateQueries({ queryKey: ['/api/auth/me'] });
+      window.location.href = '/';
     },
     onError: (error: any) => {
-      if (error.errors) {
-        error.errors.forEach((err: any) => {
-          if (err.field === 'email') {
-            registerForm.setError('email', { message: err.message });
-          } else if (err.field === 'password') {
-            registerForm.setError('password', { message: err.message });
-          }
+      const errorMessage = error.message || "Erro ao criar conta";
+      
+      if (errorMessage.includes("nome de usuário já está em uso")) {
+        registerForm.setError('username', {
+          type: 'manual',
+          message: 'Este nome de usuário já está em uso'
         });
       } else {
         toast({
-          title: "Erro no cadastro",
-          description: error.message || "Erro interno do servidor",
+          title: "Erro ao criar conta",
+          description: errorMessage,
           variant: "destructive",
         });
       }
     },
   });
 
-  const onRegisterSubmit = (data: RegisterForm) => {
+  const onSubmit = async (data: RegisterForm) => {
     registerMutation.mutate(data);
   };
 
+  const handleBackClick = () => {
+    window.location.href = '/';
+  };
+
   return (
-    <div className="min-h-screen bg-black relative overflow-hidden">
-      {/* Background gradients */}
-      <div className="absolute inset-0">
-        <div className="absolute top-20 left-20 w-96 h-96 bg-orange-500/10 rounded-full blur-3xl"></div>
-        <div className="absolute bottom-20 right-20 w-96 h-96 bg-pink-500/10 rounded-full blur-3xl"></div>
-        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-orange-500/5 rounded-full blur-2xl"></div>
-      </div>
-
-      {/* Content */}
-      <div className="relative z-10 min-h-screen flex items-center justify-center p-4">
-        <div className="w-full max-w-md">
-          {/* Back button */}
-          <Button
-            variant="ghost"
-            className="mb-6 text-miun-text-secondary hover:text-white"
-            onClick={() => setLocation('/')}
-          >
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            Voltar
-          </Button>
-
-          {/* Logo */}
-          <div className="text-center mb-8">
-            <div className="mb-4">
-              <span className="text-3xl font-bold gradient-text">Miun</span>
+    <div className="min-h-screen bg-gradient-to-br from-black via-gray-900 to-black flex items-center justify-center p-4">
+      {/* Background effects */}
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(255,94,58,0.1),transparent_50%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_20%,rgba(253,32,98,0.1),transparent_50%)]" />
+      
+      <Card className="w-full max-w-md relative backdrop-blur-sm bg-black/60 border-gray-800 shadow-2xl">
+        <CardHeader className="space-y-1 text-center">
+          <div className="flex items-center justify-between mb-4">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleBackClick}
+              className="text-gray-400 hover:text-white hover:bg-gray-800 p-2"
+            >
+              <ArrowLeft className="h-4 w-4" />
+            </Button>
+            <div className="text-2xl font-bold bg-gradient-to-r from-orange-500 to-pink-500 bg-clip-text text-transparent">
+              Miun
             </div>
-            <p className="text-miun-text-secondary">
-              Crie sua conta gratuita
+            <div className="w-8"></div>
+          </div>
+          <CardTitle className="text-2xl font-bold text-white">Criar Conta</CardTitle>
+          <CardDescription className="text-gray-400">
+            Junte-se ao Miun e descubra negócios locais incríveis
+          </CardDescription>
+        </CardHeader>
+        
+        <CardContent className="space-y-6">
+          <Form {...registerForm}>
+            <form onSubmit={registerForm.handleSubmit(onSubmit)} className="space-y-4">
+              <FormField
+                control={registerForm.control}
+                name="username"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="text-white">Nome de Usuário</FormLabel>
+                    <FormControl>
+                      <div className="relative">
+                        <User className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+                        <Input
+                          {...field}
+                          type="text"
+                          placeholder="Escolha um nome de usuário"
+                          className="pl-10 bg-gray-900/50 border-gray-700 text-white placeholder-gray-400 focus:border-orange-500"
+                        />
+                      </div>
+                    </FormControl>
+                    <FormMessage className="text-red-400" />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={registerForm.control}
+                name="password"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="text-white">Senha</FormLabel>
+                    <FormControl>
+                      <div className="relative">
+                        <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+                        <Input
+                          {...field}
+                          type={showPassword ? "text" : "password"}
+                          placeholder="Mínimo 8 caracteres com 1 especial"
+                          className="pl-10 pr-10 bg-gray-900/50 border-gray-700 text-white placeholder-gray-400 focus:border-orange-500"
+                        />
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-white p-0 h-auto"
+                          onClick={() => setShowPassword(!showPassword)}
+                        >
+                          {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                        </Button>
+                      </div>
+                    </FormControl>
+                    <FormMessage className="text-red-400" />
+                  </FormItem>
+                )}
+              />
+
+              <Button
+                type="submit"
+                className="w-full bg-gradient-to-r from-orange-500 to-pink-500 hover:from-orange-600 hover:to-pink-600 text-white font-semibold py-3 rounded-lg transition-all duration-200 transform hover:scale-[1.02]"
+                disabled={registerMutation.isPending}
+              >
+                {registerMutation.isPending ? "Criando conta..." : "Criar Conta"}
+              </Button>
+            </form>
+          </Form>
+
+          <div className="text-center">
+            <p className="text-gray-400 text-sm">
+              Já tem uma conta?{' '}
+              <a 
+                href="/auth" 
+                className="text-orange-500 hover:text-orange-400 font-medium hover:underline"
+              >
+                Faça login
+              </a>
             </p>
           </div>
-
-          <Card className="bg-miun-card/30 backdrop-blur-xl border-miun-border/20">
-            <CardHeader className="text-center">
-              <CardTitle className="text-white text-xl">
-                Criar Conta
-              </CardTitle>
-              <CardDescription className="text-miun-text-secondary">
-                Junte-se à nossa comunidade de descobridores locais
-              </CardDescription>
-            </CardHeader>
-
-            <CardContent className="space-y-6">
-              <Form {...registerForm}>
-                <form onSubmit={registerForm.handleSubmit(onRegisterSubmit)} className="space-y-4">
-                  <div className="grid grid-cols-2 gap-4">
-                    <FormField
-                      control={registerForm.control}
-                      name="firstName"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel className="text-white">Nome</FormLabel>
-                          <FormControl>
-                            <div className="relative">
-                              <User className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-miun-text-secondary" />
-                              <Input
-                                {...field}
-                                placeholder="Nome"
-                                className="pl-10"
-                                style={{
-                                  color: '#ffffff',
-                                  backgroundColor: 'rgba(40, 40, 40, 0.9)',
-                                  borderColor: 'rgba(100, 100, 100, 0.4)',
-                                  caretColor: '#ffffff'
-                                }}
-                              />
-                            </div>
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-
-                    <FormField
-                      control={registerForm.control}
-                      name="lastName"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel className="text-white">Sobrenome</FormLabel>
-                          <FormControl>
-                            <Input
-                              {...field}
-                              placeholder="Sobrenome"
-                              style={{
-                                color: '#ffffff',
-                                backgroundColor: 'rgba(40, 40, 40, 0.9)',
-                                borderColor: 'rgba(100, 100, 100, 0.4)',
-                                caretColor: '#ffffff'
-                              }}
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
-
-                  <FormField
-                    control={registerForm.control}
-                    name="email"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-white">E-mail</FormLabel>
-                        <FormControl>
-                          <div className="relative">
-                            <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-miun-text-secondary" />
-                            <Input
-                              {...field}
-                              type="email"
-                              placeholder="seu@email.com"
-                              className="pl-10"
-                              style={{
-                                color: '#ffffff',
-                                backgroundColor: 'rgba(40, 40, 40, 0.9)',
-                                borderColor: 'rgba(100, 100, 100, 0.4)',
-                                caretColor: '#ffffff'
-                              }}
-                            />
-                          </div>
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={registerForm.control}
-                    name="password"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-white">Senha</FormLabel>
-                        <FormControl>
-                          <div className="relative">
-                            <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-miun-text-secondary" />
-                            <Input
-                              {...field}
-                              type={showPassword ? "text" : "password"}
-                              placeholder="Mínimo 8 caracteres"
-                              className="pl-10 pr-10"
-                              style={{
-                                color: '#ffffff',
-                                backgroundColor: 'rgba(40, 40, 40, 0.9)',
-                                borderColor: 'rgba(100, 100, 100, 0.4)',
-                                caretColor: '#ffffff'
-                              }}
-                            />
-                            <button
-                              type="button"
-                              className="absolute right-3 top-1/2 transform -translate-y-1/2 text-miun-text-secondary hover:text-white"
-                              onClick={() => setShowPassword(!showPassword)}
-                            >
-                              {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                            </button>
-                          </div>
-                        </FormControl>
-                        <FormMessage />
-                        <p className="text-xs text-miun-text-secondary mt-1">
-                          Deve conter: 8+ caracteres, 1 maiúscula, 1 número, 1 especial
-                        </p>
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={registerForm.control}
-                    name="confirmPassword"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-white">Confirmar Senha</FormLabel>
-                        <FormControl>
-                          <div className="relative">
-                            <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-miun-text-secondary" />
-                            <Input
-                              {...field}
-                              type={showConfirmPassword ? "text" : "password"}
-                              placeholder="Confirme sua senha"
-                              className="pl-10 pr-10"
-                              style={{
-                                color: '#ffffff',
-                                backgroundColor: 'rgba(40, 40, 40, 0.9)',
-                                borderColor: 'rgba(100, 100, 100, 0.4)',
-                                caretColor: '#ffffff'
-                              }}
-                            />
-                            <button
-                              type="button"
-                              className="absolute right-3 top-1/2 transform -translate-y-1/2 text-miun-text-secondary hover:text-white"
-                              onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                            >
-                              {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                            </button>
-                          </div>
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <Button
-                    type="submit"
-                    className="w-full bg-gradient-to-r from-orange-500 to-pink-500 hover:from-orange-600 hover:to-pink-600 text-white font-medium"
-                    disabled={registerMutation.isPending}
-                  >
-                    {registerMutation.isPending ? "Criando conta..." : "Criar Conta"}
-                  </Button>
-                </form>
-              </Form>
-
-              {/* Link para login */}
-              <div className="text-center pt-4 border-t border-miun-border/20">
-                <p className="text-miun-text-secondary text-sm">
-                  Já tem uma conta?
-                  <button
-                    className="ml-2 text-orange-500 hover:text-orange-400 font-medium"
-                    onClick={() => setLocation('/auth')}
-                  >
-                    Fazer login
-                  </button>
-                </p>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-      </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }

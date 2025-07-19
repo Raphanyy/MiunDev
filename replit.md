@@ -3,10 +3,12 @@
 ## Overview
 Miun is a responsive web application that connects users to local businesses across various categories like food, leisure, health, hotels, and services. The platform features a modern, minimalist interface with a dark theme and focuses on delivering an intuitive user experience for discovering and favoriting local establishments.
 
-**Recent Addition**: Complete user authentication system with robust PostgreSQL database integration fully operational. Features JWT-based security with separate login and registration flows, automatic username generation, and mandatory profile completion flow with ultra-modern glassmorphism design. Successfully migrated from MemStorage to DatabaseStorage with proper schema alignment and error handling.
+**Recent Addition**: Simplified authentication system now operational with username and password only. Users need minimum 8 characters with 1 special character for passwords. Unique username validation prevents duplicates. Database schema simplified, removing complex profile fields for streamlined user experience.
 
 ## User Preferences
 Preferred communication style: Simple, everyday language.
+Authentication: Simplified to username + password only (minimum 8 chars, 1 special character)
+Unique usernames: Only rule is no duplicate usernames allowed
 
 ## System Architecture
 

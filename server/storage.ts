@@ -22,9 +22,8 @@ import {
 export interface IStorage {
   // Users
   getUser(id: number): Promise<User | undefined>;
-  getUserByEmail(email: string): Promise<User | undefined>;
+  getUserByUsername(username: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
-  updateUserProfile(userId: number, profileData: Partial<User>): Promise<User>;
 
   // Categories
   getCategories(): Promise<Category[]>;
@@ -75,45 +74,20 @@ export class DatabaseStorage implements IStorage {
     return user;
   }
 
-  async getUserByEmail(email: string): Promise<User | undefined> {
-    const [user] = await db.select().from(users).where(eq(users.email, email));
+  async getUserByUsername(username: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.username, username));
     return user;
   }
 
   async createUser(insertUser: InsertUser): Promise<User> {
-    // Gerar username baseado no firstName + parte do email
-    const emailPrefix = insertUser.email.split('@')[0];
-    const username = `${insertUser.firstName.toLowerCase()}_${emailPrefix}`.replace(/[^a-z0-9_]/g, '');
-    
     const [user] = await db
       .insert(users)
       .values({
-        firstName: insertUser.firstName,
-        lastName: insertUser.lastName,
-        email: insertUser.email,
+        username: insertUser.username,
         password: insertUser.password,
-        username: username,
-        profileCompleted: false,
       })
       .returning();
     return user;
-  }
-
-  async updateUserProfile(userId: number, profileData: Partial<User>): Promise<User> {
-    const [updatedUser] = await db
-      .update(users)
-      .set({
-        ...profileData,
-        profileCompleted: true,
-      })
-      .where(eq(users.id, userId))
-      .returning();
-    
-    if (!updatedUser) {
-      throw new Error("Usuário não encontrado");
-    }
-    
-    return updatedUser;
   }
 
   // Categories

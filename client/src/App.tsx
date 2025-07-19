@@ -9,7 +9,7 @@ import Landing from "./pages/landing";
 import Auth from "./pages/auth";
 import Register from "./pages/register";
 import BusinessSignup from "./pages/business-signup";
-import CompleteProfile from "./pages/complete-profile";
+
 import Home from "./pages/home";
 import Search from "./pages/search";
 import Favorites from "./pages/favorites";
@@ -23,21 +23,6 @@ function Router() {
 
   console.log('Router render - isLoading:', isLoading, 'isAuthenticated:', isAuthenticated, 'user:', user);
   
-  // Monitorar mudanças no estado do usuário e redirecionar se necessário
-  useEffect(() => {
-    if (!isLoading && isAuthenticated && user) {
-      console.log('Checking redirect - profileCompleted:', user.profileCompleted, 'location:', location);
-      
-      if (!user.profileCompleted && location !== '/complete-profile') {
-        console.log('User needs to complete profile, redirecting...');
-        setLocation('/complete-profile');
-      } else if (user.profileCompleted && location === '/complete-profile') {
-        console.log('Profile completed, redirecting to home...');
-        setLocation('/');
-      }
-    }
-  }, [user, isLoading, isAuthenticated, location, setLocation]);
-
   // Mostrar loading durante verificação de autenticação
   if (isLoading) {
     console.log('Showing loading state');
@@ -48,17 +33,6 @@ function Router() {
           <p className="text-miun-text-secondary mt-4">Carregando...</p>
         </div>
       </div>
-    );
-  }
-
-  // Se usuário autenticado mas perfil não completado, forçar página de completar perfil
-  if (isAuthenticated && user && !user.profileCompleted) {
-    console.log('User authenticated but profile not completed - showing complete profile');
-    return (
-      <Switch>
-        <Route path="/complete-profile" component={CompleteProfile} />
-        <Route path="*" component={CompleteProfile} />
-      </Switch>
     );
   }
 
