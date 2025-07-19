@@ -88,117 +88,7 @@ export default function Profile() {
     setLocation('/');
   };
 
-  // Handlers estáveis com useCallback
-  const handleStartEdit = useCallback((field: string) => {
-    setEditingField(field);
-  }, []);
-
-  const handleFieldChange = useCallback((field: string, newValue: string) => {
-    setEditValues(prev => ({ ...prev, [field]: newValue }));
-  }, []);
-
-  const handleSaveField = useCallback((field: string) => {
-    const fieldValue = editValues[field as keyof typeof editValues];
-    updateFieldMutation.mutate({ field, value: fieldValue });
-  }, [editValues, updateFieldMutation]);
-
-  const handleCancelEdit = useCallback(() => {
-    if (profile) {
-      setEditValues({
-        displayName: profile.displayName || '',
-        bio: profile.bio || '',
-        location: profile.location || '',
-      });
-    }
-    setEditingField(null);
-  }, [profile]);
-
-  // Componente para campo editável - estabilizado
-  const EditableField = useCallback(({ 
-    field, 
-    label, 
-    value, 
-    type = 'input',
-    placeholder 
-  }: { 
-    field: string; 
-    label: string; 
-    value: string; 
-    type?: 'input' | 'textarea';
-    placeholder?: string;
-  }) => {
-    const isEditing = editingField === field;
-    const currentValue = editValues[field as keyof typeof editValues];
-
-    return (
-      <div className="space-y-2">
-        <div className="flex items-center justify-between">
-          <label className="text-sm font-medium text-miun-text-secondary">
-            {label}
-          </label>
-          {!isEditing && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => handleStartEdit(field)}
-              className="h-auto p-1 text-miun-text-secondary hover:text-white"
-            >
-              <Pencil className="w-4 h-4" />
-            </Button>
-          )}
-        </div>
-        
-        {isEditing ? (
-          <div className="space-y-2">
-            {type === 'textarea' ? (
-              <Textarea
-                key={`${field}-textarea`}
-                value={currentValue}
-                onChange={(e) => handleFieldChange(field, e.target.value)}
-                placeholder={placeholder}
-                className="bg-miun-dark border-miun-border text-white resize-none"
-                rows={3}
-                autoFocus
-              />
-            ) : (
-              <Input
-                key={`${field}-input`}
-                value={currentValue}
-                onChange={(e) => handleFieldChange(field, e.target.value)}
-                placeholder={placeholder}
-                className="bg-miun-dark border-miun-border text-white"
-                autoFocus
-              />
-            )}
-            <div className="flex gap-2">
-              <Button
-                size="sm"
-                onClick={() => handleSaveField(field)}
-                disabled={updateFieldMutation.isPending}
-                className="gradient-bg hover:opacity-90"
-              >
-                <Check className="w-4 h-4 mr-1" />
-                Salvar
-              </Button>
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={handleCancelEdit}
-                className="border-miun-border text-miun-text-secondary hover:text-white"
-              >
-                <X className="w-4 h-4 mr-1" />
-                Cancelar
-              </Button>
-            </div>
-          </div>
-        ) : (
-          <p className="text-white min-h-[1.5rem] cursor-pointer" onClick={() => handleStartEdit(field)}>
-            {value || <span className="text-miun-text-muted">Clique para editar</span>}
-          </p>
-        )}
-      </div>
-    );
-  }, [editingField, editValues, handleStartEdit, handleFieldChange, handleSaveField, handleCancelEdit, updateFieldMutation.isPending]);
+  // Componente simples para evitar problemas de estado
 
   const tabs = [
     { id: 'profile', label: 'Perfil', icon: User },
@@ -287,25 +177,180 @@ export default function Profile() {
                   <CardTitle>Informações do Perfil</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-6">
-                  <EditableField
-                    field="displayName"
-                    label="Nome de exibição"
-                    value={profile?.displayName || ''}
-                    placeholder="Como você gostaria de ser chamado?"
-                  />
-                  <EditableField
-                    field="bio"
-                    label="Bio"
-                    value={profile?.bio || ''}
-                    type="textarea"
-                    placeholder="Conte um pouco sobre você..."
-                  />
-                  <EditableField
-                    field="location"
-                    label="Localização"
-                    value={profile?.location || ''}
-                    placeholder="Cidade, Estado"
-                  />
+                  {/* Nome de exibição */}
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <label className="text-sm font-medium text-miun-text-secondary">
+                        Nome de exibição
+                      </label>
+                      {editingField !== 'displayName' && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => setEditingField('displayName')}
+                          className="h-auto p-1 text-miun-text-secondary hover:text-white"
+                        >
+                          <Pencil className="w-4 h-4" />
+                        </Button>
+                      )}
+                    </div>
+                    
+                    {editingField === 'displayName' ? (
+                      <div className="space-y-2">
+                        <Input
+                          value={editValues.displayName}
+                          onChange={(e) => setEditValues(prev => ({ ...prev, displayName: e.target.value }))}
+                          placeholder="Como você gostaria de ser chamado?"
+                          className="bg-miun-dark border-miun-border text-white"
+                          autoFocus
+                        />
+                        <div className="flex gap-2">
+                          <Button
+                            size="sm"
+                            onClick={() => updateFieldMutation.mutate({ field: 'displayName', value: editValues.displayName })}
+                            disabled={updateFieldMutation.isPending}
+                            className="gradient-bg hover:opacity-90"
+                          >
+                            <Check className="w-4 h-4 mr-1" />
+                            Salvar
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => {
+                              setEditValues(prev => ({ ...prev, displayName: profile?.displayName || '' }));
+                              setEditingField(null);
+                            }}
+                            className="border-miun-border text-miun-text-secondary hover:text-white"
+                          >
+                            <X className="w-4 h-4 mr-1" />
+                            Cancelar
+                          </Button>
+                        </div>
+                      </div>
+                    ) : (
+                      <p className="text-white min-h-[1.5rem] cursor-pointer" onClick={() => setEditingField('displayName')}>
+                        {profile?.displayName || <span className="text-miun-text-muted">Clique para editar</span>}
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Bio */}
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <label className="text-sm font-medium text-miun-text-secondary">
+                        Bio
+                      </label>
+                      {editingField !== 'bio' && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => setEditingField('bio')}
+                          className="h-auto p-1 text-miun-text-secondary hover:text-white"
+                        >
+                          <Pencil className="w-4 h-4" />
+                        </Button>
+                      )}
+                    </div>
+                    
+                    {editingField === 'bio' ? (
+                      <div className="space-y-2">
+                        <Textarea
+                          value={editValues.bio}
+                          onChange={(e) => setEditValues(prev => ({ ...prev, bio: e.target.value }))}
+                          placeholder="Conte um pouco sobre você..."
+                          className="bg-miun-dark border-miun-border text-white resize-none"
+                          rows={3}
+                          autoFocus
+                        />
+                        <div className="flex gap-2">
+                          <Button
+                            size="sm"
+                            onClick={() => updateFieldMutation.mutate({ field: 'bio', value: editValues.bio })}
+                            disabled={updateFieldMutation.isPending}
+                            className="gradient-bg hover:opacity-90"
+                          >
+                            <Check className="w-4 h-4 mr-1" />
+                            Salvar
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => {
+                              setEditValues(prev => ({ ...prev, bio: profile?.bio || '' }));
+                              setEditingField(null);
+                            }}
+                            className="border-miun-border text-miun-text-secondary hover:text-white"
+                          >
+                            <X className="w-4 h-4 mr-1" />
+                            Cancelar
+                          </Button>
+                        </div>
+                      </div>
+                    ) : (
+                      <p className="text-white min-h-[1.5rem] cursor-pointer" onClick={() => setEditingField('bio')}>
+                        {profile?.bio || <span className="text-miun-text-muted">Clique para editar</span>}
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Localização */}
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <label className="text-sm font-medium text-miun-text-secondary">
+                        Localização
+                      </label>
+                      {editingField !== 'location' && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => setEditingField('location')}
+                          className="h-auto p-1 text-miun-text-secondary hover:text-white"
+                        >
+                          <Pencil className="w-4 h-4" />
+                        </Button>
+                      )}
+                    </div>
+                    
+                    {editingField === 'location' ? (
+                      <div className="space-y-2">
+                        <Input
+                          value={editValues.location}
+                          onChange={(e) => setEditValues(prev => ({ ...prev, location: e.target.value }))}
+                          placeholder="Cidade, Estado"
+                          className="bg-miun-dark border-miun-border text-white"
+                          autoFocus
+                        />
+                        <div className="flex gap-2">
+                          <Button
+                            size="sm"
+                            onClick={() => updateFieldMutation.mutate({ field: 'location', value: editValues.location })}
+                            disabled={updateFieldMutation.isPending}
+                            className="gradient-bg hover:opacity-90"
+                          >
+                            <Check className="w-4 h-4 mr-1" />
+                            Salvar
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => {
+                              setEditValues(prev => ({ ...prev, location: profile?.location || '' }));
+                              setEditingField(null);
+                            }}
+                            className="border-miun-border text-miun-text-secondary hover:text-white"
+                          >
+                            <X className="w-4 h-4 mr-1" />
+                            Cancelar
+                          </Button>
+                        </div>
+                      </div>
+                    ) : (
+                      <p className="text-white min-h-[1.5rem] cursor-pointer" onClick={() => setEditingField('location')}>
+                        {profile?.location || <span className="text-miun-text-muted">Clique para editar</span>}
+                      </p>
+                    )}
+                  </div>
                 </CardContent>
               </Card>
 
