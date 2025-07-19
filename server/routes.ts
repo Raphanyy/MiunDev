@@ -5,9 +5,9 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { insertBusinessSchema, insertCategorySchema, insertSubcategorySchema, insertFavoriteSchema, insertReviewSchema, registerSchema, loginSchema } from "@shared/schema";
 
-const JWT_SECRET = process.env.JWT_SECRET || "dev-secret-key";
+const JWT_SECRET = process.env.JWT_SECRET || "miun-dev-secret-key-ultra-secure-2024";
 
-// Middleware para verificar token
+// Middleware para verificar token com validação adicional
 function authenticateToken(req: any, res: any, next: any) {
   const authHeader = req.headers['authorization'];
   const token = authHeader && authHeader.split(' ')[1];
@@ -16,10 +16,22 @@ function authenticateToken(req: any, res: any, next: any) {
     return res.status(401).json({ message: 'Token de acesso necessário' });
   }
 
+  // Verificar formato básico do token JWT
+  if (!token.includes('.') || token.split('.').length !== 3) {
+    return res.status(403).json({ message: 'Token inválido' });
+  }
+
   jwt.verify(token, JWT_SECRET, (err: any, user: any) => {
     if (err) {
+      console.warn('Token verification failed:', err.name);
+      return res.status(403).json({ message: 'Token inválido ou expirado' });
+    }
+    
+    // Verificar se o payload contém informações necessárias
+    if (!user.userId || !user.username) {
       return res.status(403).json({ message: 'Token inválido' });
     }
+    
     req.user = user;
     next();
   });
@@ -29,28 +41,47 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Auth endpoints
   app.post("/api/auth/register", async (req, res) => {
     try {
+      // Validação extra de entrada
+      if (!req.body || typeof req.body !== 'object') {
+        return res.status(400).json({ message: "Dados inválidos" });
+      }
+
       const validatedData = registerSchema.parse(req.body);
       
+      // Sanitizar username (remover espaços e caracteres especiais perigosos)
+      const sanitizedUsername = validatedData.username.trim().toLowerCase();
+      
+      // Verificar se username contém apenas caracteres válidos
+      if (!/^[a-zA-Z0-9_-]+$/.test(sanitizedUsername)) {
+        return res.status(400).json({ 
+          message: "Nome de usuário deve conter apenas letras, números, _ e -" 
+        });
+      }
+
       // Verificar se username já existe
-      const existingUser = await storage.getUserByUsername(validatedData.username);
+      const existingUser = await storage.getUserByUsername(sanitizedUsername);
       if (existingUser) {
         return res.status(400).json({ 
           message: "Este nome de usuário já está em uso" 
         });
       }
 
-      // Criptografar senha
-      const hashedPassword = await bcrypt.hash(validatedData.password, 10);
+      // Criptografar senha com salt rounds mais altos para maior segurança
+      const hashedPassword = await bcrypt.hash(validatedData.password, 12);
 
       // Criar usuário
       const newUser = await storage.createUser({
-        username: validatedData.username,
+        username: sanitizedUsername,
         password: hashedPassword,
       });
 
-      // Gerar token
+      // Gerar token com informações mínimas necessárias
       const token = jwt.sign(
-        { userId: newUser.id, username: newUser.username },
+        { 
+          userId: newUser.id, 
+          username: newUser.username,
+          iat: Math.floor(Date.now() / 1000)
+        },
         JWT_SECRET,
         { expiresIn: '24h' }
       );
@@ -82,11 +113,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/auth/login", async (req, res) => {
     try {
+      // Validação extra de entrada
+      if (!req.body || typeof req.body !== 'object') {
+        return res.status(400).json({ message: "Dados inválidos" });
+      }
+
       const validatedData = loginSchema.parse(req.body);
       
+      // Sanitizar username
+      const sanitizedUsername = validatedData.username.trim().toLowerCase();
+      
       // Buscar usuário
-      const user = await storage.getUserByUsername(validatedData.username);
+      const user = await storage.getUserByUsername(sanitizedUsername);
       if (!user) {
+        // Delay intencional para prevenir ataques de timing
+        await new Promise(resolve => setTimeout(resolve, 1000));
         return res.status(401).json({ 
           message: "Nome de usuário ou senha incorretos" 
         });
@@ -95,14 +136,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Verificar senha
       const isValidPassword = await bcrypt.compare(validatedData.password, user.password);
       if (!isValidPassword) {
+        // Delay intencional para prevenir ataques de timing
+        await new Promise(resolve => setTimeout(resolve, 1000));
         return res.status(401).json({ 
           message: "Nome de usuário ou senha incorretos" 
         });
       }
 
-      // Gerar token
+      // Gerar token com informações mínimas necessárias
       const token = jwt.sign(
-        { userId: user.id, username: user.username },
+        { 
+          userId: user.id, 
+          username: user.username,
+          iat: Math.floor(Date.now() / 1000)
+        },
         JWT_SECRET,
         { expiresIn: '24h' }
       );

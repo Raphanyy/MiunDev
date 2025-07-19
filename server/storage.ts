@@ -75,7 +75,8 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getUserByUsername(username: string): Promise<User | undefined> {
-    const [user] = await db.select().from(users).where(eq(users.username, username));
+    // Buscar por username em lowercase para consistência
+    const [user] = await db.select().from(users).where(eq(users.username, username.toLowerCase()));
     return user;
   }
 

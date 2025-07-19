@@ -56,9 +56,13 @@ export default function Register() {
         description: `Bem-vindo(a) ao Miun, ${data.user.username}!`,
       });
       
-      // Invalidar cache e redirecionar para home
+      // Invalidar cache de autenticação e redirecionar para plataforma
       queryClient.invalidateQueries({ queryKey: ['/api/auth/me'] });
-      window.location.href = '/';
+      
+      // Aguardar um momento para o toast aparecer e depois redirecionar
+      setTimeout(() => {
+        window.location.href = '/';
+      }, 1500);
     },
     onError: (error: any) => {
       const errorMessage = error.message || "Erro ao criar conta";
