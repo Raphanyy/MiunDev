@@ -3,6 +3,8 @@
 ## Overview
 Miun is a responsive web application that connects users to local businesses across various categories like food, leisure, health, hotels, and services. The platform features a modern, minimalist interface with a dark theme and focuses on delivering an intuitive user experience for discovering and favoriting local establishments.
 
+**Recent Addition**: Complete user authentication system with JWT-based security, featuring separate login and registration flows with rigorous password validation.
+
 ## User Preferences
 Preferred communication style: Simple, everyday language.
 
@@ -33,25 +35,31 @@ Preferred communication style: Simple, everyday language.
 ## Key Components
 
 ### Database Schema
-- **Users**: Authentication and profile management
+- **Users**: JWT-based authentication with firstName, lastName, email, and encrypted passwords
 - **Categories**: Business categorization with icons and slugs
+- **Subcategories**: Detailed business subcategorization system
 - **Businesses**: Core business entities with location, ratings, and metadata
 - **Favorites**: User-business relationships for saved items
 - **Reviews**: User feedback system with ratings and comments
 
 ### API Structure
 RESTful endpoints organized by resource:
-- `/api/categories` - Category management
+- `/api/auth/*` - JWT authentication (register, login, me)
+- `/api/categories` - Category management with subcategories
 - `/api/businesses` - Business CRUD with search and filtering
 - `/api/favorites` - User favorite management
 - `/api/reviews` - Review system
 
 ### Frontend Pages
+- **Landing**: Homepage for non-authenticated users with premium design
+- **Login (/auth)**: User authentication with email/password
+- **Register (/register)**: User registration with validation
 - **Home**: Featured businesses, categories, and search interface
 - **Search**: Advanced filtering and results display
 - **Business Details**: Comprehensive business information and reviews
 - **Favorites**: User's saved businesses
 - **Profile**: User account management
+- **Business Signup**: Business registration and onboarding
 
 ## Data Flow
 
@@ -89,6 +97,23 @@ RESTful endpoints organized by resource:
 - **Tailwind CSS**: Utility-first CSS framework
 - **Lucide React**: Icon library
 - **shadcn/ui**: Pre-built component library
+
+## Authentication System
+
+### Security Features
+- **JWT Tokens**: 24-hour expiration with secure secret key
+- **Password Requirements**: Minimum 8 characters, 1 uppercase, 1 number, 1 special character
+- **bcrypt Hashing**: Secure password encryption with salt rounds
+- **Email Validation**: Unique email constraint with proper validation
+- **Form Validation**: Client and server-side validation with clear error messages
+
+### User Flow
+- **Registration Flow**: Separate dedicated page (/register) for new users
+- **Login Flow**: Dedicated login page (/auth) for existing users
+- **Navigation Logic**: 
+  - "Entrar" button → Login page
+  - "Faça Parte" button → Registration page
+  - "Começe Explorando Hoje" button → Registration page
 
 ## Deployment Strategy
 
