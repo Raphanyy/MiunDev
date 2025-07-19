@@ -21,6 +21,8 @@ export default function Profile() {
     displayName: '',
     bio: '',
     location: '',
+    email: '',
+    phone: '',
   });
   const [, setLocation] = useLocation();
   const queryClient = useQueryClient();
@@ -56,9 +58,16 @@ export default function Profile() {
       return await apiRequest('PUT', '/api/profile', { [field]: value });
     },
     onSuccess: (_, { field }) => {
+      const fieldNames: { [key: string]: string } = {
+        displayName: 'Nome',
+        bio: 'Bio',
+        location: 'Localização',
+        email: 'Email',
+        phone: 'Celular'
+      };
       toast({
         title: "Campo atualizado",
-        description: `${field === 'displayName' ? 'Nome' : field === 'bio' ? 'Bio' : 'Localização'} atualizado com sucesso.`,
+        description: `${fieldNames[field] || 'Campo'} atualizado com sucesso.`,
       });
       setEditingField(null);
       queryClient.invalidateQueries({ queryKey: ['/api/profile'] });
@@ -79,6 +88,8 @@ export default function Profile() {
         displayName: profile.displayName || '',
         bio: profile.bio || '',
         location: profile.location || '',
+        email: profile.email || '',
+        phone: profile.phone || '',
       });
     }
   }, [profile]);
@@ -92,7 +103,6 @@ export default function Profile() {
 
   const tabs = [
     { id: 'profile', label: 'Perfil', icon: User },
-    { id: 'settings', label: 'Configurações', icon: Settings },
   ];
 
   return (
@@ -350,6 +360,136 @@ export default function Profile() {
                         {profile?.location || <span className="text-miun-text-muted">Clique para editar</span>}
                       </p>
                     )}
+                  </div>
+
+                  {/* Email */}
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <label className="text-sm font-medium text-miun-text-secondary">
+                        Email
+                      </label>
+                      {editingField !== 'email' && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => setEditingField('email')}
+                          className="h-auto p-1 text-miun-text-secondary hover:text-white"
+                        >
+                          <Pencil className="w-4 h-4" />
+                        </Button>
+                      )}
+                    </div>
+                    
+                    {editingField === 'email' ? (
+                      <div className="space-y-2">
+                        <Input
+                          type="email"
+                          value={editValues.email}
+                          onChange={(e) => setEditValues(prev => ({ ...prev, email: e.target.value }))}
+                          placeholder="seu@email.com"
+                          className="bg-miun-dark border-miun-border text-white"
+                          autoFocus
+                        />
+                        <div className="flex gap-2">
+                          <Button
+                            size="sm"
+                            onClick={() => updateFieldMutation.mutate({ field: 'email', value: editValues.email })}
+                            disabled={updateFieldMutation.isPending}
+                            className="gradient-bg hover:opacity-90"
+                          >
+                            <Check className="w-4 h-4 mr-1" />
+                            Salvar
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => {
+                              setEditValues(prev => ({ ...prev, email: profile?.email || '' }));
+                              setEditingField(null);
+                            }}
+                            className="border-miun-border text-miun-text-secondary hover:text-white"
+                          >
+                            <X className="w-4 h-4 mr-1" />
+                            Cancelar
+                          </Button>
+                        </div>
+                      </div>
+                    ) : (
+                      <p className="text-white min-h-[1.5rem] cursor-pointer" onClick={() => setEditingField('email')}>
+                        {profile?.email || <span className="text-miun-text-muted">Clique para editar</span>}
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Celular */}
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <label className="text-sm font-medium text-miun-text-secondary">
+                        Celular
+                      </label>
+                      {editingField !== 'phone' && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => setEditingField('phone')}
+                          className="h-auto p-1 text-miun-text-secondary hover:text-white"
+                        >
+                          <Pencil className="w-4 h-4" />
+                        </Button>
+                      )}
+                    </div>
+                    
+                    {editingField === 'phone' ? (
+                      <div className="space-y-2">
+                        <Input
+                          type="tel"
+                          value={editValues.phone}
+                          onChange={(e) => setEditValues(prev => ({ ...prev, phone: e.target.value }))}
+                          placeholder="(11) 99999-9999"
+                          className="bg-miun-dark border-miun-border text-white"
+                          autoFocus
+                        />
+                        <div className="flex gap-2">
+                          <Button
+                            size="sm"
+                            onClick={() => updateFieldMutation.mutate({ field: 'phone', value: editValues.phone })}
+                            disabled={updateFieldMutation.isPending}
+                            className="gradient-bg hover:opacity-90"
+                          >
+                            <Check className="w-4 h-4 mr-1" />
+                            Salvar
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => {
+                              setEditValues(prev => ({ ...prev, phone: profile?.phone || '' }));
+                              setEditingField(null);
+                            }}
+                            className="border-miun-border text-miun-text-secondary hover:text-white"
+                          >
+                            <X className="w-4 h-4 mr-1" />
+                            Cancelar
+                          </Button>
+                        </div>
+                      </div>
+                    ) : (
+                      <p className="text-white min-h-[1.5rem] cursor-pointer" onClick={() => setEditingField('phone')}>
+                        {profile?.phone || <span className="text-miun-text-muted">Clique para editar</span>}
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Botão Sair da Conta */}
+                  <div className="pt-4 border-t border-miun-border">
+                    <Button
+                      onClick={handleLogout}
+                      variant="destructive"
+                      className="w-full bg-red-600 hover:bg-red-700 text-white"
+                    >
+                      <LogOut className="w-4 h-4 mr-2" />
+                      Sair da Conta
+                    </Button>
                   </div>
                 </CardContent>
               </Card>
