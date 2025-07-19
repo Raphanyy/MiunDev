@@ -159,10 +159,7 @@ export default function Auth() {
 
           {/* Logo */}
           <div className="text-center mb-8">
-            <div className="flex items-center justify-center gap-3 mb-4">
-              <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-orange-500 to-pink-500 flex items-center justify-center">
-                <span className="text-white font-bold text-xl">M</span>
-              </div>
+            <div className="mb-4">
               <span className="text-3xl font-bold gradient-text">Miun</span>
             </div>
             <p className="text-miun-text-secondary">
