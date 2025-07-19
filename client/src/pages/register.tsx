@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
-import { useLocation } from 'wouter';
+
 import { z } from 'zod';
 import { Eye, EyeOff, User, Mail, Lock, ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -33,7 +33,7 @@ type RegisterForm = z.infer<typeof registerSchema>;
 export default function Register() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [, setLocation] = useLocation();
+
   const { toast } = useToast();
 
   // Smooth scroll effect when component mounts
@@ -65,9 +65,6 @@ export default function Register() {
     onSuccess: (data) => {
       localStorage.setItem('token', data.token);
       
-      // Invalidar cache do usuário para forçar refetch
-      queryClient.invalidateQueries({ queryKey: ['/api/auth/me'] });
-      
       toast({
         title: "Conta criada com sucesso!",
         description: `Bem-vindo(a) ao Miun, ${data.user.firstName}!`,
@@ -75,14 +72,8 @@ export default function Register() {
       
       console.log('Registration success - profileCompleted:', data.user.profileCompleted);
       
-      // Redirecionar para completar perfil se necessário
-      if (!data.user.profileCompleted) {
-        console.log('Redirecting to complete profile');
-        setLocation('/complete-profile');
-      } else {
-        console.log('Redirecting to home');
-        setLocation('/');
-      }
+      // Invalidar cache para forçar refetch - o Router cuidará do redirecionamento
+      queryClient.invalidateQueries({ queryKey: ['/api/auth/me'] });
     },
     onError: (error: any) => {
       if (error.errors) {

@@ -1,9 +1,10 @@
-import { Switch, Route } from "wouter";
+import { Switch, Route, useLocation } from "wouter";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { useAuth } from "@/hooks/useAuth";
+import { useEffect } from "react";
 import Landing from "./pages/landing";
 import Auth from "./pages/auth";
 import Register from "./pages/register";
@@ -18,8 +19,24 @@ import NotFound from "./pages/not-found";
 
 function Router() {
   const { user, isLoading, isAuthenticated } = useAuth();
+  const [location, setLocation] = useLocation();
 
   console.log('Router render - isLoading:', isLoading, 'isAuthenticated:', isAuthenticated, 'user:', user);
+  
+  // Monitorar mudanças no estado do usuário e redirecionar se necessário
+  useEffect(() => {
+    if (!isLoading && isAuthenticated && user) {
+      console.log('Checking redirect - profileCompleted:', user.profileCompleted, 'location:', location);
+      
+      if (!user.profileCompleted && location !== '/complete-profile') {
+        console.log('User needs to complete profile, redirecting...');
+        setLocation('/complete-profile');
+      } else if (user.profileCompleted && location === '/complete-profile') {
+        console.log('Profile completed, redirecting to home...');
+        setLocation('/');
+      }
+    }
+  }, [user, isLoading, isAuthenticated, location, setLocation]);
 
   // Mostrar loading durante verificação de autenticação
   if (isLoading) {
