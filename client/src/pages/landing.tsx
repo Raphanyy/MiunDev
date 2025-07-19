@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useLocation } from 'wouter';
 import { 
   ArrowRight, 
@@ -25,6 +25,17 @@ import { Badge } from '@/components/ui/badge';
 export default function Landing() {
   const [, setLocation] = useLocation();
   const [activeTab, setActiveTab] = useState<'usuarios' | 'negocios'>('usuarios');
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const offset = window.scrollY;
+      setScrolled(offset > 100);
+    };
+
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   const features = [
     {
@@ -85,11 +96,26 @@ export default function Landing() {
   ];
 
   return (
-    <div className="min-h-screen bg-miun-black text-white">
-      {/* Header */}
-      <header className="bg-miun-dark/80 backdrop-blur-xl border-b border-miun-border/50 sticky top-0 z-50">
+    <div className="min-h-screen bg-miun-black text-white dynamic-bg">
+      {/* Global Floating Particles */}
+      <div className="floating-particles">
+        {[...Array(25)].map((_, i) => (
+          <div
+            key={i}
+            className={`particle particle-${(i % 3) + 1}`}
+            style={{
+              left: `${Math.random() * 100}%`,
+              animationDelay: `${Math.random() * 20}s`,
+              animationDuration: `${20 + Math.random() * 15}s`
+            }}
+          />
+        ))}
+      </div>
+
+      {/* Header - Integrated with background */}
+      <header className={`fixed top-0 w-full z-50 transition-all duration-300 ${scrolled ? 'navbar-scroll' : 'navbar-transparent'}`}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-20">
+          <div className="flex justify-between items-center h-20 relative z-10">
             <div className="flex items-center">
               <div className="relative">
                 <h1 className="text-3xl font-bold text-white tracking-tight miun-brand">Miun</h1>
@@ -116,7 +142,7 @@ export default function Landing() {
         </div>
       </header>
       {/* Hero Section */}
-      <section className="relative py-32 px-4 sm:px-6 lg:px-8 overflow-hidden animated-gradient">
+      <section className="relative pt-40 pb-32 px-4 sm:px-6 lg:px-8 overflow-hidden">
         {/* Enhanced Background Elements */}
         <div className="absolute inset-0 bg-gradient-to-br from-miun-black/80 via-miun-dark/60 to-miun-black/80"></div>
         
