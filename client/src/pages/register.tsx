@@ -73,7 +73,12 @@ export default function Register() {
         title: "Conta criada com sucesso!",
         description: `Bem-vindo(a) ao Miun, ${data.user.firstName}!`,
       });
-      setLocation('/app');
+      // Redirecionar para completar perfil se necessário
+      if (!data.user.profileCompleted) {
+        setLocation('/complete-profile');
+      } else {
+        setLocation('/');
+      }
     },
     onError: (error: any) => {
       if (error.errors) {

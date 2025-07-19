@@ -24,6 +24,7 @@ export interface IStorage {
   getUser(id: number): Promise<User | undefined>;
   getUserByEmail(email: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
+  updateUserProfile(userId: number, profileData: Partial<User>): Promise<User>;
 
   // Categories
   getCategories(): Promise<Category[]>;
@@ -119,6 +120,14 @@ export class MemStorage implements IStorage {
       lastName: "Demo",
       email: "demo@miun.com",
       password: "hashed_password",
+      profileCompleted: false,
+      phone: null,
+      dateOfBirth: null,
+      city: null,
+      state: null,
+      interests: null,
+      profileImageUrl: null,
+      bio: null,
       createdAt: new Date(),
     };
     this.users.set(sampleUser.id, sampleUser);
@@ -199,9 +208,32 @@ export class MemStorage implements IStorage {
       ...insertUser,
       id: this.currentUserId++,
       createdAt: new Date(),
+      profileCompleted: false,
+      phone: null,
+      dateOfBirth: null,
+      city: null,
+      state: null,
+      interests: null,
+      profileImageUrl: null,
+      bio: null,
     };
     this.users.set(user.id, user);
     return user;
+  }
+
+  async updateUserProfile(userId: number, profileData: Partial<User>): Promise<User> {
+    const existingUser = await this.getUser(userId);
+    if (!existingUser) {
+      throw new Error("Usuário não encontrado");
+    }
+
+    const updatedUser: User = {
+      ...existingUser,
+      ...profileData,
+    };
+
+    this.users.set(userId, updatedUser);
+    return updatedUser;
   }
 
   // Categories

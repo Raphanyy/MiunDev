@@ -8,6 +8,14 @@ export const users = pgTable("users", {
   lastName: text("last_name").notNull(),
   email: text("email").notNull().unique(),
   password: text("password").notNull(),
+  profileCompleted: boolean("profile_completed").default(false),
+  phone: text("phone"),
+  dateOfBirth: text("date_of_birth"),
+  city: text("city"),
+  state: text("state"),
+  interests: text("interests").array(), // Array de interesses
+  profileImageUrl: text("profile_image_url"),
+  bio: text("bio"),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -95,6 +103,16 @@ export const loginSchema = z.object({
   password: z.string().min(1, "Senha é obrigatória"),
 });
 
+// Profile completion schema
+export const profileCompletionSchema = z.object({
+  phone: z.string().min(10, "Telefone deve ter pelo menos 10 dígitos"),
+  dateOfBirth: z.string().min(1, "Data de nascimento é obrigatória"),
+  city: z.string().min(1, "Cidade é obrigatória"),
+  state: z.string().min(1, "Estado é obrigatório"),
+  interests: z.array(z.string()).min(3, "Selecione pelo menos 3 interesses"),
+  bio: z.string().max(500, "Bio deve ter no máximo 500 caracteres").optional(),
+});
+
 export const insertCategorySchema = createInsertSchema(categories).omit({
   id: true,
 });
@@ -136,3 +154,5 @@ export type InsertFavorite = z.infer<typeof insertFavoriteSchema>;
 
 export type Review = typeof reviews.$inferSelect;
 export type InsertReview = z.infer<typeof insertReviewSchema>;
+
+export type ProfileCompletion = z.infer<typeof profileCompletionSchema>;

@@ -3,7 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-import { insertBusinessSchema, insertCategorySchema, insertSubcategorySchema, insertFavoriteSchema, insertReviewSchema, registerSchema, loginSchema } from "@shared/schema";
+import { insertBusinessSchema, insertCategorySchema, insertSubcategorySchema, insertFavoriteSchema, insertReviewSchema, registerSchema, loginSchema, profileCompletionSchema } from "@shared/schema";
 
 const JWT_SECRET = process.env.JWT_SECRET || "dev-secret-key";
 
@@ -65,6 +65,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           firstName: newUser.firstName,
           lastName: newUser.lastName,
           email: newUser.email,
+          profileCompleted: newUser.profileCompleted,
         }
       });
     } catch (error: any) {
@@ -119,6 +120,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           firstName: user.firstName,
           lastName: user.lastName,
           email: user.email,
+          profileCompleted: user.profileCompleted,
         }
       });
     } catch (error: any) {
@@ -150,9 +152,59 @@ export async function registerRoutes(app: Express): Promise<Server> {
         firstName: user.firstName,
         lastName: user.lastName,
         email: user.email,
+        profileCompleted: user.profileCompleted,
+        phone: user.phone,
+        dateOfBirth: user.dateOfBirth,
+        city: user.city,
+        state: user.state,
+        interests: user.interests,
+        profileImageUrl: user.profileImageUrl,
+        bio: user.bio,
       });
     } catch (error) {
       console.error("Get user error:", error);
+      res.status(500).json({ message: "Erro interno do servidor" });
+    }
+  });
+
+  // Complete profile route
+  app.post("/api/auth/complete-profile", authenticateToken, async (req: any, res) => {
+    try {
+      const validatedData = profileCompletionSchema.parse(req.body);
+      
+      const updatedUser = await storage.updateUserProfile(req.user.userId, {
+        ...validatedData,
+        profileCompleted: true,
+      });
+
+      res.json({
+        message: "Perfil completado com sucesso",
+        user: {
+          id: updatedUser.id,
+          firstName: updatedUser.firstName,
+          lastName: updatedUser.lastName,
+          email: updatedUser.email,
+          profileCompleted: updatedUser.profileCompleted,
+          phone: updatedUser.phone,
+          dateOfBirth: updatedUser.dateOfBirth,
+          city: updatedUser.city,
+          state: updatedUser.state,
+          interests: updatedUser.interests,
+          bio: updatedUser.bio,
+        }
+      });
+    } catch (error: any) {
+      if (error.errors) {
+        return res.status(400).json({
+          message: "Dados inválidos",
+          errors: error.errors.map((err: any) => ({
+            field: err.path.join('.'),
+            message: err.message
+          }))
+        });
+      }
+      
+      console.error("Complete profile error:", error);
       res.status(500).json({ message: "Erro interno do servidor" });
     }
   });

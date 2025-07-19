@@ -88,7 +88,12 @@ export default function Auth() {
         title: "Login realizado com sucesso!",
         description: `Bem-vindo(a), ${data.user.firstName}!`,
       });
-      setLocation('/app');
+      // Redirecionar baseado no status do perfil
+      if (!data.user.profileCompleted) {
+        setLocation('/complete-profile');
+      } else {
+        setLocation('/');
+      }
     },
     onError: (error: any) => {
       toast({
@@ -115,7 +120,12 @@ export default function Auth() {
         title: "Conta criada com sucesso!",
         description: `Bem-vindo(a) ao Miun, ${data.user.firstName}!`,
       });
-      setLocation('/app');
+      // Redirecionar para completar perfil se necessário
+      if (!data.user.profileCompleted) {
+        setLocation('/complete-profile');
+      } else {
+        setLocation('/');
+      }
     },
     onError: (error: any) => {
       if (error.errors) {
