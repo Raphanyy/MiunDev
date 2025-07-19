@@ -621,34 +621,61 @@ function ExclusiveMiunCarousel() {
       id: 1,
       title: "Restaurante Michelin ⭐",
       subtitle: "Experiência gastronômica única",
-      description: "Desfrute de um jantar exclusivo no melhor restaurante da cidade",
-      offer: "20% OFF na primeira visita",
+      description: "Menu degustação exclusivo com chef premiado internacionalmente",
+      offer: "30% OFF + vinho premium incluso",
       gradient: "from-orange-500 via-red-500 to-pink-500",
-      bgGradient: "from-orange-500/20 to-pink-500/20",
-      buttonText: "Reservar Mesa",
-      tag: "EXCLUSIVO"
+      bgGradient: "from-orange-500/30 to-pink-500/30",
+      buttonText: "Reservar Mesa VIP",
+      tag: "EXCLUSIVO",
+      accent: "🍷"
     },
     {
       id: 2,
       title: "Spa Premium Resort 🏖️",
       subtitle: "Relaxamento total garantido",
-      description: "Pacote completo de bem-estar em resort 5 estrelas",
-      offer: "Até 40% OFF + massagem grátis",
+      description: "Pacote completo: massagem + hidromassagem + aromaterapia",
+      offer: "50% OFF + day use na piscina",
       gradient: "from-blue-500 via-teal-500 to-green-500",
-      bgGradient: "from-blue-500/20 to-green-500/20",
-      buttonText: "Ver Ofertas",
-      tag: "LIMITADO"
+      bgGradient: "from-blue-500/30 to-green-500/30",
+      buttonText: "Agendar Spa Day",
+      tag: "LIMITADO",
+      accent: "🌊"
     },
     {
       id: 3,
       title: "Studio Fitness Elite 💪",
-      subtitle: "Transforme seu corpo e mente",
-      description: "Personal trainer exclusivo + nutricionista incluso",
-      offer: "3 meses pelo preço de 1",
+      subtitle: "Transformação corporal premium",
+      description: "Personal + nutricionista + bioimpedância + suplementação",
+      offer: "6 meses pelo preço de 2",
       gradient: "from-purple-500 via-indigo-500 to-blue-500",
-      bgGradient: "from-purple-500/20 to-blue-500/20",
-      buttonText: "Começar Hoje",
-      tag: "NOVO"
+      bgGradient: "from-purple-500/30 to-blue-500/30",
+      buttonText: "Começar Jornada",
+      tag: "POPULAR",
+      accent: "🔥"
+    },
+    {
+      id: 4,
+      title: "Hotel Boutique Luxo 🏨",
+      subtitle: "Hospedagem de alto padrão",
+      description: "Suíte presidencial com vista panorâmica + café da manhã gourmet",
+      offer: "3 diárias pelo preço de 1",
+      gradient: "from-amber-500 via-yellow-500 to-orange-500",
+      bgGradient: "from-amber-500/30 to-orange-500/30",
+      buttonText: "Reservar Suíte",
+      tag: "PREMIUM",
+      accent: "👑"
+    },
+    {
+      id: 5,
+      title: "Clínica Estética VIP 💎",
+      subtitle: "Beleza e rejuvenescimento",
+      description: "Tratamentos faciais avançados + laser + harmonização facial",
+      offer: "Pacote completo 60% OFF",
+      gradient: "from-pink-500 via-rose-500 to-red-500",
+      bgGradient: "from-pink-500/30 to-red-500/30",
+      buttonText: "Agendar Consulta",
+      tag: "VIP",
+      accent: "✨"
     }
   ];
 
@@ -659,8 +686,8 @@ function ExclusiveMiunCarousel() {
       setTimeout(() => {
         setCurrentAd((prev) => (prev + 1) % premiumAds.length);
         setFadeClass('opacity-100');
-      }, 300);
-    }, 4000);
+      }, 400);
+    }, 5000);
 
     return () => clearInterval(interval);
   }, []);
@@ -670,36 +697,53 @@ function ExclusiveMiunCarousel() {
   return (
     <div className="relative">
       {/* Main Premium Card */}
-      <div className={`relative bg-gradient-to-br ${currentAdData.bgGradient} backdrop-blur-xl rounded-3xl overflow-hidden border border-white/10 shadow-2xl transition-all duration-300 ${fadeClass}`}>
-        {/* Background Effects */}
-        <div className="absolute inset-0 bg-gradient-to-br from-black/20 via-transparent to-black/40"></div>
-        <div className="absolute inset-0 opacity-20">
-          <div className="absolute top-4 left-8 w-1 h-1 bg-white/60 rounded-full"></div>
-          <div className="absolute top-12 right-16 w-1 h-1 bg-white/40 rounded-full"></div>
-          <div className="absolute bottom-8 left-16 w-1 h-1 bg-white/50 rounded-full"></div>
-          <div className="absolute bottom-16 right-8 w-1 h-1 bg-white/30 rounded-full"></div>
+      <div className={`relative bg-gradient-to-br ${currentAdData.bgGradient} backdrop-blur-xl rounded-3xl overflow-hidden border border-white/20 shadow-2xl hover:shadow-3xl transition-all duration-500 ${fadeClass} group`}>
+        {/* Advanced Background Effects */}
+        <div className="absolute inset-0 bg-gradient-to-br from-black/30 via-transparent to-black/50"></div>
+        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
+        
+        {/* Premium Grain Texture */}
+        <div className="absolute inset-0 opacity-30">
+          <div className="absolute top-4 left-8 w-1 h-1 bg-white/60 rounded-full animate-pulse"></div>
+          <div className="absolute top-12 right-16 w-1 h-1 bg-white/40 rounded-full animate-pulse delay-100"></div>
+          <div className="absolute bottom-8 left-16 w-1 h-1 bg-white/50 rounded-full animate-pulse delay-200"></div>
+          <div className="absolute bottom-16 right-8 w-1 h-1 bg-white/30 rounded-full animate-pulse delay-300"></div>
+          <div className="absolute top-1/2 right-1/4 w-1 h-1 bg-white/40 rounded-full animate-pulse delay-400"></div>
+          <div className="absolute bottom-1/3 left-1/3 w-1 h-1 bg-white/35 rounded-full animate-pulse delay-500"></div>
         </div>
         
-        {/* Floating Premium Elements */}
-        <div className="absolute top-6 right-6 w-3 h-3 bg-white/30 rounded-full animate-pulse"></div>
-        <div className="absolute bottom-8 left-8 w-2 h-2 bg-white/20 rounded-full animate-pulse delay-300"></div>
-        <div className="absolute top-1/3 left-1/4 w-1 h-1 bg-white/40 rounded-full animate-bounce delay-500"></div>
+        {/* Ultra Premium Floating Elements */}
+        <div className="absolute top-6 right-6 w-4 h-4 bg-white/40 rounded-full animate-pulse shadow-lg"></div>
+        <div className="absolute bottom-8 left-8 w-3 h-3 bg-white/30 rounded-full animate-pulse delay-300 shadow-md"></div>
+        <div className="absolute top-1/3 left-1/4 w-2 h-2 bg-white/50 rounded-full animate-bounce delay-500 shadow-sm"></div>
+        <div className="absolute bottom-1/4 right-1/3 w-2 h-2 bg-white/35 rounded-full animate-bounce delay-700"></div>
+        
+        {/* Premium Shimmer Effect */}
+        <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent transform skew-x-12 -translate-x-full group-hover:translate-x-full transition-transform duration-1500"></div>
+        
+        {/* Glow Border Effect */}
+        <div className={`absolute inset-0 rounded-3xl bg-gradient-to-r ${currentAdData.gradient} opacity-0 group-hover:opacity-20 blur-xl transition-opacity duration-500`}></div>
 
         {/* Content Container */}
         <div className="relative z-10 p-8 md:p-12">
           <div className="flex flex-col md:flex-row items-center gap-8">
             {/* Left Content */}
             <div className="flex-1 text-center md:text-left">
-              {/* Premium Tag */}
-              <div className="inline-flex items-center gap-2 mb-4">
-                <span className={`px-4 py-2 rounded-full text-xs font-bold text-white bg-gradient-to-r ${currentAdData.gradient} shadow-lg animate-pulse`}>
+              {/* Ultra Premium Tag */}
+              <div className="inline-flex items-center gap-3 mb-6">
+                <span className={`px-5 py-2.5 rounded-full text-xs font-bold text-white bg-gradient-to-r ${currentAdData.gradient} shadow-xl animate-pulse border border-white/20 backdrop-blur-sm`}>
                   {currentAdData.tag}
                 </span>
-                <div className="w-2 h-2 bg-white/60 rounded-full animate-pulse"></div>
+                <span className="text-2xl animate-bounce">{currentAdData.accent}</span>
+                <div className="flex gap-1">
+                  <div className="w-2 h-2 bg-white/60 rounded-full animate-pulse"></div>
+                  <div className="w-2 h-2 bg-white/40 rounded-full animate-pulse delay-200"></div>
+                  <div className="w-2 h-2 bg-white/50 rounded-full animate-pulse delay-400"></div>
+                </div>
               </div>
 
-              {/* Title */}
-              <h4 className={`text-3xl md:text-4xl font-bold mb-3 bg-gradient-to-r ${currentAdData.gradient} bg-clip-text text-transparent`}>
+              {/* Enhanced Title */}
+              <h4 className={`text-3xl md:text-5xl font-black mb-4 bg-gradient-to-r ${currentAdData.gradient} bg-clip-text text-transparent drop-shadow-lg`}>
                 {currentAdData.title}
               </h4>
 
@@ -713,29 +757,53 @@ function ExclusiveMiunCarousel() {
                 {currentAdData.description}
               </p>
 
-              {/* Offer */}
-              <div className="mb-8">
-                <div className={`inline-block px-6 py-3 rounded-2xl bg-gradient-to-r ${currentAdData.gradient} text-white font-bold text-lg shadow-lg transform hover:scale-105 transition-transform duration-200`}>
-                  {currentAdData.offer}
+              {/* Ultra Premium Offer */}
+              <div className="mb-10">
+                <div className={`relative inline-block px-8 py-4 rounded-3xl bg-gradient-to-r ${currentAdData.gradient} text-white font-black text-xl shadow-2xl transform hover:scale-110 transition-all duration-300 border-2 border-white/30`}>
+                  <div className="absolute inset-0 bg-white/20 rounded-3xl blur opacity-50"></div>
+                  <div className="relative z-10 flex items-center gap-2">
+                    <span>🎯</span>
+                    {currentAdData.offer}
+                  </div>
                 </div>
               </div>
 
-              {/* CTA Button */}
-              <button className={`group px-8 py-4 bg-gradient-to-r ${currentAdData.gradient} text-white font-bold rounded-2xl shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300 flex items-center gap-3 mx-auto md:mx-0`}>
-                {currentAdData.buttonText}
-                <svg className="w-5 h-5 group-hover:translate-x-1 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
-                </svg>
+              {/* Ultra Premium CTA Button */}
+              <button className={`group relative px-10 py-5 bg-gradient-to-r ${currentAdData.gradient} text-white font-black text-lg rounded-3xl shadow-2xl hover:shadow-3xl transform hover:scale-110 hover:rotate-1 transition-all duration-500 flex items-center gap-4 mx-auto md:mx-0 border-2 border-white/30 overflow-hidden`}>
+                <div className="absolute inset-0 bg-white/10 transform skew-x-12 -translate-x-full group-hover:translate-x-full transition-transform duration-700"></div>
+                <span className="relative z-10">{currentAdData.buttonText}</span>
+                <div className="relative z-10 flex items-center">
+                  <svg className="w-6 h-6 group-hover:translate-x-2 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                  </svg>
+                  <div className="ml-2 w-2 h-2 bg-white rounded-full animate-pulse"></div>
+                </div>
               </button>
             </div>
 
-            {/* Right Visual Element */}
+            {/* Ultra Premium Visual Element */}
             <div className="flex-shrink-0">
-              <div className={`w-32 h-32 md:w-48 md:h-48 rounded-3xl bg-gradient-to-br ${currentAdData.gradient} opacity-20 relative overflow-hidden`}>
-                <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent"></div>
+              <div className={`relative w-40 h-40 md:w-56 md:h-56 rounded-3xl bg-gradient-to-br ${currentAdData.gradient} opacity-30 overflow-hidden group-hover:opacity-40 transition-all duration-500`}>
+                <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent"></div>
+                <div className="absolute inset-0 bg-gradient-to-br from-white/10 to-transparent"></div>
+                
+                {/* Floating Elements Inside */}
+                <div className="absolute top-1/4 left-1/4 w-3 h-3 bg-white/60 rounded-full animate-bounce delay-100"></div>
+                <div className="absolute bottom-1/4 right-1/4 w-2 h-2 bg-white/40 rounded-full animate-bounce delay-300"></div>
+                
+                {/* Central Premium Element */}
                 <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
-                  <div className={`w-16 h-16 md:w-24 md:h-24 rounded-2xl bg-gradient-to-br ${currentAdData.gradient} animate-pulse shadow-2xl`}></div>
+                  <div className={`w-20 h-20 md:w-28 md:h-28 rounded-3xl bg-gradient-to-br ${currentAdData.gradient} animate-pulse shadow-2xl border-4 border-white/30 backdrop-blur-sm`}>
+                    <div className="absolute inset-0 rounded-3xl bg-white/20 animate-ping"></div>
+                    <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-2xl md:text-3xl">
+                      {currentAdData.accent}
+                    </div>
+                  </div>
                 </div>
+                
+                {/* Orbiting Elements */}
+                <div className="absolute top-2 right-2 w-2 h-2 bg-white/50 rounded-full animate-spin"></div>
+                <div className="absolute bottom-2 left-2 w-2 h-2 bg-white/40 rounded-full animate-spin delay-500"></div>
               </div>
             </div>
           </div>
@@ -755,7 +823,7 @@ function ExclusiveMiunCarousel() {
               setTimeout(() => {
                 setCurrentAd(index);
                 setFadeClass('opacity-100');
-              }, 300);
+              }, 400);
             }}
             className={`w-3 h-3 rounded-full transition-all duration-300 ${
               index === currentAd 
