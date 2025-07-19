@@ -111,76 +111,146 @@ export default function Profile() {
   ];
 
   return (
-    <div className="min-h-screen bg-miun-black text-white pb-16 md:pb-0">
+    <div className="min-h-screen bg-gradient-to-b from-black via-gray-900/30 to-black text-white pb-16 md:pb-0 overflow-hidden">
       <Navbar />
 
-      {/* Header */}
-      <section className="py-8 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-4xl mx-auto">
-          <div className="flex flex-col md:flex-row items-center md:items-start gap-6">
-            {/* Avatar */}
-            <Avatar className="w-24 h-24">
-              <AvatarFallback className="bg-miun-card text-2xl">
-                {profile?.displayName?.charAt(0) || 'U'}
-              </AvatarFallback>
-            </Avatar>
+      {/* Premium Background Effects */}
+      <div className="fixed inset-0 pointer-events-none">
+        <div className="absolute top-20 left-1/4 w-96 h-96 bg-miun-orange/10 rounded-full blur-3xl animate-pulse"></div>
+        <div className="absolute bottom-20 right-1/4 w-80 h-80 bg-miun-pink/10 rounded-full blur-3xl animate-pulse delay-1000"></div>
+        <div className="absolute top-1/2 left-1/2 w-64 h-64 bg-purple-500/5 rounded-full blur-2xl animate-pulse delay-500"></div>
+      </div>
 
-            {/* User Info */}
-            <div className="flex-1 text-center md:text-left">
-              <h2 className="text-3xl font-bold mb-2">
-                {profile?.displayName || 'Usuário'}
-              </h2>
-              <div className="flex items-center justify-center md:justify-start text-miun-text-secondary mb-4">
-                <MapPin className="w-4 h-4 mr-2" />
-                <span>{profile?.location || 'Localização não definida'}</span>
-              </div>
-
-              {/* Stats */}
-              {stats && (
-                <div className="flex gap-6 justify-center md:justify-start">
-                  <div className="text-center">
-                    <div className="text-xl font-bold text-orange-500">
-                      {stats.totalFavorites}
+      {/* Premium Header Section */}
+      <section className="relative py-12 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-6xl mx-auto">
+          {/* Ultra Premium Profile Card */}
+          <div className="relative mb-12">
+            {/* Glowing Border Effect */}
+            <div className="absolute inset-0 bg-gradient-to-r from-miun-orange via-miun-pink to-purple-500 rounded-3xl blur-sm opacity-75 animate-pulse"></div>
+            
+            <Card className="relative bg-gradient-to-br from-miun-card/95 via-miun-dark/95 to-black/95 backdrop-blur-xl border-0 rounded-3xl shadow-2xl">
+              <CardContent className="p-10">
+                <div className="flex flex-col lg:flex-row items-center gap-10">
+                  {/* Ultra Premium Avatar */}
+                  <div className="relative">
+                    {/* Outer Glow Ring */}
+                    <div className="absolute inset-0 bg-gradient-to-r from-miun-orange via-miun-pink to-purple-500 rounded-full blur-lg opacity-60 animate-pulse scale-110"></div>
+                    
+                    {/* Middle Ring */}
+                    <div className="absolute inset-2 bg-gradient-to-r from-yellow-400 to-orange-500 rounded-full blur-md opacity-40 animate-pulse scale-105"></div>
+                    
+                    {/* Avatar Container */}
+                    <div className="relative">
+                      <Avatar className="w-40 h-40 border-4 border-white/20 shadow-2xl">
+                        <AvatarFallback className="bg-gradient-to-br from-miun-orange via-miun-pink to-purple-500 text-black text-5xl font-black">
+                          {profile?.displayName ? profile.displayName.charAt(0).toUpperCase() : 'V'}
+                        </AvatarFallback>
+                      </Avatar>
+                      
+                      {/* Online Indicator */}
+                      <div className="absolute -bottom-3 -right-3 w-12 h-12 bg-gradient-to-r from-emerald-400 to-green-500 rounded-full border-4 border-black flex items-center justify-center shadow-xl">
+                        <div className="w-5 h-5 bg-white rounded-full animate-pulse"></div>
+                      </div>
+                      
+                      {/* VIP Crown */}
+                      <div className="absolute -top-6 left-1/2 transform -translate-x-1/2 bg-gradient-to-r from-yellow-400 via-orange-500 to-red-500 px-4 py-2 rounded-full text-xs font-black text-black shadow-xl animate-bounce">
+                        👑 VIP PREMIUM
+                      </div>
                     </div>
-                    <div className="text-sm text-miun-text-secondary">Favoritos</div>
                   </div>
-                  <div className="text-center">
-                    <div className="text-xl font-bold text-orange-500">
-                      {stats.totalSearches || 0}
+                  
+                  {/* Premium Profile Info */}
+                  <div className="flex-1 space-y-6 text-center lg:text-left">
+                    {/* Name & Title */}
+                    <div className="space-y-3">
+                      <h1 className="text-5xl font-black bg-gradient-to-r from-white via-miun-orange to-miun-pink bg-clip-text text-transparent">
+                        {profile?.displayName || 'Membro VIP'}
+                      </h1>
+                      <div className="flex items-center justify-center lg:justify-start gap-3">
+                        <div className="bg-gradient-to-r from-miun-orange to-miun-pink px-4 py-1 rounded-full text-xs font-bold text-black">
+                          EXCLUSIVO
+                        </div>
+                        <div className="bg-gradient-to-r from-purple-500 to-blue-500 px-4 py-1 rounded-full text-xs font-bold text-white">
+                          PREMIUM MEMBER
+                        </div>
+                      </div>
+                      <p className="text-xl text-miun-text-secondary max-w-md">
+                        {profile?.bio || 'Experiência premium em descoberta local'}
+                      </p>
+                      {profile?.location && (
+                        <p className="text-miun-text-muted flex items-center justify-center lg:justify-start gap-2">
+                          <MapPin className="w-5 h-5 text-miun-orange" />
+                          {profile.location}
+                        </p>
+                      )}
                     </div>
-                    <div className="text-sm text-miun-text-secondary">Buscas</div>
-                  </div>
-                  <div className="text-center">
-                    <div className="text-xl font-bold text-orange-500">
-                      {stats.recentSearches?.length || 0}
+                    
+                    {/* Premium Stats Grid */}
+                    <div className="grid grid-cols-4 gap-6">
+                      <div className="text-center">
+                        <div className="w-16 h-16 mx-auto mb-2 bg-gradient-to-br from-miun-orange/20 to-miun-pink/20 rounded-2xl flex items-center justify-center border border-miun-orange/30">
+                          <Heart className="w-8 h-8 text-miun-orange" />
+                        </div>
+                        <div className="text-3xl font-black text-miun-orange">{stats?.totalFavorites || 0}</div>
+                        <div className="text-sm text-miun-text-secondary font-medium">Favoritos</div>
+                      </div>
+                      
+                      <div className="text-center">
+                        <div className="w-16 h-16 mx-auto mb-2 bg-gradient-to-br from-miun-pink/20 to-purple-500/20 rounded-2xl flex items-center justify-center border border-miun-pink/30">
+                          <Search className="w-8 h-8 text-miun-pink" />
+                        </div>
+                        <div className="text-3xl font-black text-miun-pink">{stats?.totalSearches || 0}</div>
+                        <div className="text-sm text-miun-text-secondary font-medium">Buscas</div>
+                      </div>
+                      
+                      <div className="text-center">
+                        <div className="w-16 h-16 mx-auto mb-2 bg-gradient-to-br from-purple-500/20 to-blue-500/20 rounded-2xl flex items-center justify-center border border-purple-500/30">
+                          <Star className="w-8 h-8 text-purple-400" />
+                        </div>
+                        <div className="text-3xl font-black text-purple-400">5.0</div>
+                        <div className="text-sm text-miun-text-secondary font-medium">Rating</div>
+                      </div>
+                      
+                      <div className="text-center">
+                        <div className="w-16 h-16 mx-auto mb-2 bg-gradient-to-br from-emerald-500/20 to-green-500/20 rounded-2xl flex items-center justify-center border border-emerald-500/30">
+                          <Calendar className="w-8 h-8 text-emerald-400" />
+                        </div>
+                        <div className="text-3xl font-black text-emerald-400">VIP</div>
+                        <div className="text-sm text-miun-text-secondary font-medium">Status</div>
+                      </div>
                     </div>
-                    <div className="text-sm text-miun-text-secondary">Recentes</div>
                   </div>
                 </div>
-              )}
-            </div>
+              </CardContent>
+            </Card>
           </div>
         </div>
       </section>
 
-      {/* Tabs */}
-      <section className="px-4 sm:px-6 lg:px-8">
-        <div className="max-w-4xl mx-auto">
-          <div className="flex border-b border-miun-border mb-6">
-            {tabs.map(({ id, label, icon: Icon }) => (
-              <button
-                key={id}
-                onClick={() => setActiveTab(id)}
-                className={`flex items-center px-6 py-3 font-medium transition-colors ${
-                  activeTab === id
-                    ? 'text-orange-500 border-b-2 border-orange-500'
-                    : 'text-miun-text-secondary hover:text-white'
-                }`}
-              >
-                <Icon className="w-4 h-4 mr-2" />
-                {label}
-              </button>
-            ))}
+      {/* Premium Navigation Tabs */}
+      <section className="relative px-4 sm:px-6 lg:px-8">
+        <div className="max-w-6xl mx-auto">
+          <div className="flex justify-center mb-12">
+            <div className="relative">
+              <div className="absolute inset-0 bg-gradient-to-r from-miun-orange/40 via-miun-pink/40 to-purple-500/40 rounded-2xl blur-lg"></div>
+              <div className="relative flex bg-miun-card/90 backdrop-blur-xl rounded-2xl p-3 border-2 border-miun-orange/30 shadow-2xl">
+                {tabs.map((tab) => (
+                  <button
+                    key={tab.id}
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`flex items-center px-10 py-5 rounded-xl text-lg font-black transition-all duration-500 ${
+                      activeTab === tab.id
+                        ? 'bg-gradient-to-r from-miun-orange via-miun-pink to-purple-500 text-black shadow-2xl scale-110 transform'
+                        : 'text-miun-text-secondary hover:text-white hover:bg-miun-dark/50 hover:scale-105 transform'
+                    }`}
+                  >
+                    <tab.icon className="w-6 h-6 mr-4" />
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
 
           {/* Tab Content */}
@@ -499,106 +569,130 @@ export default function Profile() {
                 </CardContent>
               </Card>
 
-              {/* Categorias Favoritas */}
-              <Card className="bg-miun-card border-miun-border">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Star className="w-5 h-5 text-miun-orange" />
-                    Categorias Favoritas
-                  </CardTitle>
-                  <p className="text-sm text-miun-text-secondary">
-                    Selecione suas categorias de interesse para receber recomendações personalizadas
-                  </p>
-                </CardHeader>
-                <CardContent>
-                  <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-                    {categories?.map((category) => (
-                      <div
-                        key={category.id}
-                        className="flex items-center space-x-2 p-3 rounded-lg border border-miun-border hover:border-miun-orange/50 transition-colors cursor-pointer group"
-                      >
-                        <input
-                          type="checkbox"
-                          id={`category-${category.id}`}
-                          className="w-4 h-4 rounded border-miun-border bg-miun-dark text-miun-orange focus:ring-miun-orange"
-                        />
-                        <label
-                          htmlFor={`category-${category.id}`}
-                          className="flex-1 text-sm font-medium text-miun-text-secondary group-hover:text-white transition-colors cursor-pointer"
-                        >
-                          {category.name}
-                        </label>
+              {/* Ultra Premium Categorias Favoritas */}
+              <div className="relative">
+                <div className="absolute inset-0 bg-gradient-to-r from-miun-orange/20 via-miun-pink/20 to-purple-500/20 rounded-3xl blur-xl"></div>
+                <Card className="relative bg-gradient-to-br from-miun-card/95 to-miun-dark/95 backdrop-blur-xl border-2 border-miun-orange/30 rounded-3xl shadow-2xl">
+                  <CardHeader className="pb-6">
+                    <CardTitle className="flex items-center gap-3 text-2xl font-black">
+                      <div className="w-10 h-10 bg-gradient-to-r from-miun-orange to-miun-pink rounded-xl flex items-center justify-center">
+                        <Star className="w-6 h-6 text-black" />
                       </div>
-                    ))}
-                  </div>
-                  <Button className="w-full mt-4 gradient-bg hover:opacity-90">
-                    Salvar Preferências
-                  </Button>
-                </CardContent>
-              </Card>
-
-              {/* Estatísticas Premium */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <Card className="bg-gradient-to-br from-miun-orange/10 to-miun-pink/10 border-miun-orange/20">
-                  <CardContent className="p-4 text-center">
-                    <Heart className="w-6 h-6 text-miun-orange mx-auto mb-2" />
-                    <div className="text-2xl font-bold text-white">{stats?.totalFavorites || 0}</div>
-                    <div className="text-sm text-miun-text-secondary">Favoritos</div>
-                  </CardContent>
-                </Card>
-                
-                <Card className="bg-gradient-to-br from-miun-pink/10 to-miun-orange/10 border-miun-pink/20">
-                  <CardContent className="p-4 text-center">
-                    <Star className="w-6 h-6 text-miun-pink mx-auto mb-2" />
-                    <div className="text-2xl font-bold text-white">{stats?.totalSearches || 0}</div>
-                    <div className="text-sm text-miun-text-secondary">Buscas</div>
-                  </CardContent>
-                </Card>
-                
-                <Card className="bg-gradient-to-br from-purple-500/10 to-blue-500/10 border-purple-500/20">
-                  <CardContent className="p-4 text-center">
-                    <Calendar className="w-6 h-6 text-purple-400 mx-auto mb-2" />
-                    <div className="text-2xl font-bold text-white">
-                      {profile?.createdAt ? new Date(profile.createdAt).toLocaleDateString('pt-BR').split('/')[1] : '0'}
+                      Preferências Exclusivas
+                    </CardTitle>
+                    <p className="text-miun-text-secondary text-lg">
+                      Personalize sua experiência premium com categorias selecionadas
+                    </p>
+                  </CardHeader>
+                  <CardContent className="space-y-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                      {categories?.map((category) => (
+                        <div
+                          key={category.id}
+                          className="group relative overflow-hidden"
+                        >
+                          <div className="absolute inset-0 bg-gradient-to-r from-miun-orange/10 to-miun-pink/10 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                          <div className="relative flex items-center space-x-4 p-4 rounded-2xl border-2 border-miun-border group-hover:border-miun-orange/50 transition-all duration-300 cursor-pointer bg-miun-dark/50 backdrop-blur-sm">
+                            <div className="relative">
+                              <input
+                                type="checkbox"
+                                id={`category-${category.id}`}
+                                className="w-5 h-5 rounded-lg border-2 border-miun-orange bg-transparent text-miun-orange focus:ring-2 focus:ring-miun-orange/50 focus:ring-offset-0"
+                              />
+                              <div className="absolute inset-0 bg-gradient-to-r from-miun-orange to-miun-pink rounded-lg opacity-20 group-hover:opacity-40 transition-opacity"></div>
+                            </div>
+                            <label
+                              htmlFor={`category-${category.id}`}
+                              className="flex-1 text-sm font-bold text-miun-text-secondary group-hover:text-white transition-colors cursor-pointer"
+                            >
+                              {category.name}
+                            </label>
+                          </div>
+                        </div>
+                      ))}
                     </div>
-                    <div className="text-sm text-miun-text-secondary">Membro desde</div>
+                    <div className="relative">
+                      <div className="absolute inset-0 bg-gradient-to-r from-miun-orange to-miun-pink rounded-2xl blur-sm opacity-75"></div>
+                      <Button className="relative w-full bg-gradient-to-r from-miun-orange via-miun-pink to-purple-500 hover:from-miun-pink hover:via-purple-500 hover:to-miun-orange text-black font-black py-4 rounded-2xl shadow-2xl transform hover:scale-105 transition-all duration-300">
+                        💫 Salvar Preferências Premium
+                      </Button>
+                    </div>
                   </CardContent>
                 </Card>
               </div>
 
-              {/* Buscas Recentes */}
-              <Card className="bg-miun-card border-miun-border">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Search className="w-5 h-5 text-miun-text-secondary" />
-                    Buscas Recentes
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  {stats?.recentSearches && stats.recentSearches.length > 0 ? (
-                    <div className="space-y-2">
-                      {stats.recentSearches.slice(0, 5).map((search, index) => (
-                        <div
-                          key={index}
-                          className="flex items-center justify-between p-2 rounded-lg bg-miun-dark/50 border border-miun-border/50"
-                        >
-                          <span className="text-sm text-white">{search.query}</span>
-                          <span className="text-xs text-miun-text-secondary">
-                            {new Date(search.createdAt).toLocaleDateString('pt-BR')}
-                          </span>
+              {/* Ultra Premium Activity Dashboard */}
+              <div className="relative">
+                <div className="absolute inset-0 bg-gradient-to-r from-miun-pink/15 via-purple-500/15 to-blue-500/15 rounded-3xl blur-2xl"></div>
+                <Card className="relative bg-gradient-to-br from-miun-card/95 to-miun-dark/95 backdrop-blur-xl border-2 border-miun-pink/30 rounded-3xl shadow-2xl">
+                  <CardHeader className="pb-6">
+                    <CardTitle className="flex items-center gap-3 text-2xl font-black">
+                      <div className="w-10 h-10 bg-gradient-to-r from-miun-pink to-purple-500 rounded-xl flex items-center justify-center">
+                        <Search className="w-6 h-6 text-black" />
+                      </div>
+                      Atividade Exclusiva
+                    </CardTitle>
+                    <p className="text-miun-text-secondary text-lg">
+                      Acompanhe seu histórico premium de descobertas
+                    </p>
+                  </CardHeader>
+                  <CardContent>
+                    {stats?.recentSearches && stats.recentSearches.length > 0 ? (
+                      <div className="space-y-4">
+                        {stats.recentSearches.slice(0, 5).map((search, index) => (
+                          <div
+                            key={index}
+                            className="group relative overflow-hidden"
+                          >
+                            <div className="absolute inset-0 bg-gradient-to-r from-miun-pink/10 to-purple-500/10 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                            <div className="relative flex items-center justify-between p-4 rounded-2xl border border-miun-border/50 group-hover:border-miun-pink/50 transition-all duration-300 bg-miun-dark/30 backdrop-blur-sm">
+                              <div className="flex items-center gap-3">
+                                <div className="w-8 h-8 bg-gradient-to-r from-miun-pink/20 to-purple-500/20 rounded-xl flex items-center justify-center">
+                                  <Search className="w-4 h-4 text-miun-pink" />
+                                </div>
+                                <span className="text-white font-medium">{search.query}</span>
+                              </div>
+                              <div className="flex items-center gap-2">
+                                <div className="px-3 py-1 bg-gradient-to-r from-miun-pink/20 to-purple-500/20 rounded-full text-xs font-bold text-miun-pink">
+                                  PREMIUM
+                                </div>
+                                <span className="text-xs text-miun-text-secondary">
+                                  {new Date(search.createdAt).toLocaleDateString('pt-BR')}
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                        <div className="relative mt-6">
+                          <div className="absolute inset-0 bg-gradient-to-r from-miun-pink to-purple-500 rounded-xl blur-sm opacity-50"></div>
+                          <Button className="relative w-full bg-gradient-to-r from-miun-pink via-purple-500 to-blue-500 hover:from-purple-500 hover:via-blue-500 hover:to-miun-pink text-white font-black py-3 rounded-xl shadow-xl transform hover:scale-105 transition-all duration-300">
+                            🔍 Ver Histórico Completo
+                          </Button>
                         </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <div className="text-center py-6">
-                      <Search className="w-8 h-8 text-miun-text-muted mx-auto mb-2" />
-                      <p className="text-miun-text-secondary text-sm">
-                        Nenhuma busca realizada ainda
-                      </p>
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
+                      </div>
+                    ) : (
+                      <div className="text-center py-12">
+                        <div className="relative mb-6">
+                          <div className="absolute inset-0 bg-gradient-to-r from-miun-pink/20 to-purple-500/20 rounded-full blur-lg"></div>
+                          <div className="relative w-20 h-20 mx-auto bg-gradient-to-br from-miun-pink/10 to-purple-500/10 rounded-2xl flex items-center justify-center border border-miun-pink/30">
+                            <Search className="w-10 h-10 text-miun-pink" />
+                          </div>
+                        </div>
+                        <h3 className="text-xl font-bold text-white mb-2">Comece sua Jornada</h3>
+                        <p className="text-miun-text-secondary mb-6">
+                          Explore estabelecimentos exclusivos e construa seu histórico premium
+                        </p>
+                        <div className="relative">
+                          <div className="absolute inset-0 bg-gradient-to-r from-miun-pink to-purple-500 rounded-xl blur-sm opacity-50"></div>
+                          <Button className="relative bg-gradient-to-r from-miun-pink to-purple-500 hover:from-purple-500 hover:to-miun-pink text-white font-black px-8 py-3 rounded-xl shadow-xl transform hover:scale-105 transition-all duration-300">
+                            🚀 Começar Exploração
+                          </Button>
+                        </div>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              </div>
             </div>
           )}
 
