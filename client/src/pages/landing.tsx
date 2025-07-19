@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, memo, useMemo } from 'react';
 import { useLocation } from 'wouter';
 import { 
   ArrowRight, 

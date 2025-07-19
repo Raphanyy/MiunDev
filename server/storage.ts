@@ -217,6 +217,8 @@ export class MemStorage implements IStorage {
     const category: Category = {
       ...insertCategory,
       id: this.currentCategoryId++,
+      description: insertCategory.description || null,
+      businessCount: insertCategory.businessCount || null,
     };
     this.categories.set(category.id, category);
     return category;
@@ -243,6 +245,9 @@ export class MemStorage implements IStorage {
     const subcategory: Subcategory = {
       ...insertSubcategory,
       id: this.currentSubcategoryId++,
+      includes: insertSubcategory.includes || null,
+      description: insertSubcategory.description || null,
+      categoryId: insertSubcategory.categoryId || null,
     };
     this.subcategories.set(subcategory.id, subcategory);
     return subcategory;
@@ -272,6 +277,18 @@ export class MemStorage implements IStorage {
       ...insertBusiness,
       id: this.currentBusinessId++,
       createdAt: new Date(),
+      email: insertBusiness.email || null,
+      description: insertBusiness.description || null,
+      categoryId: insertBusiness.categoryId || null,
+      latitude: insertBusiness.latitude || null,
+      longitude: insertBusiness.longitude || null,
+      phone: insertBusiness.phone || null,
+      website: insertBusiness.website || null,
+      rating: insertBusiness.rating || null,
+      reviewCount: insertBusiness.reviewCount || null,
+      imageUrl: insertBusiness.imageUrl || null,
+      priceRange: insertBusiness.priceRange || null,
+      isActive: insertBusiness.isActive || null,
     };
     this.businesses.set(business.id, business);
     return business;
@@ -297,6 +314,8 @@ export class MemStorage implements IStorage {
       ...insertFavorite,
       id: this.currentFavoriteId++,
       createdAt: new Date(),
+      userId: insertFavorite.userId || null,
+      businessId: insertFavorite.businessId || null,
     };
     this.favorites.set(favorite.id, favorite);
     return favorite;
@@ -327,6 +346,9 @@ export class MemStorage implements IStorage {
       ...insertReview,
       id: this.currentReviewId++,
       createdAt: new Date(),
+      userId: insertReview.userId || null,
+      businessId: insertReview.businessId || null,
+      comment: insertReview.comment || null,
     };
     this.reviews.set(review.id, review);
     return review;
