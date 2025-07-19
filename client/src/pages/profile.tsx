@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { User, MapPin, Star, Heart, Settings, LogOut, Edit, Calendar, Pencil, Save, X, Check } from 'lucide-react';
+import { User, MapPin, Star, Heart, Settings, LogOut, Edit, Calendar, Pencil, Save, X, Check, Search } from 'lucide-react';
 import { useLocation } from 'wouter';
 import { Navbar } from '@/components/navbar';
 import { BottomNavigation } from '@/components/bottom-navigation';
@@ -10,7 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { UserProfile, SearchHistory } from '@shared/schema';
+import { UserProfile, SearchHistory, Category } from '@shared/schema';
 import { apiRequest } from '@/lib/queryClient';
 import { useToast } from '@/hooks/use-toast';
 
@@ -50,6 +50,11 @@ export default function Profile() {
     recentSearches: SearchHistory[];
   }>({
     queryKey: ['/api/user/stats'],
+  });
+
+  // Fetch categories for preferences
+  const { data: categories } = useQuery<Category[]>({
+    queryKey: ['/api/categories'],
   });
 
   // Individual field update mutation
@@ -494,70 +499,110 @@ export default function Profile() {
                 </CardContent>
               </Card>
 
-              {/* Recent Activity */}
+              {/* Categorias Favoritas */}
               <Card className="bg-miun-card border-miun-border">
                 <CardHeader>
-                  <CardTitle>Atividade Recente</CardTitle>
+                  <CardTitle className="flex items-center gap-2">
+                    <Star className="w-5 h-5 text-miun-orange" />
+                    Categorias Favoritas
+                  </CardTitle>
+                  <p className="text-sm text-miun-text-secondary">
+                    Selecione suas categorias de interesse para receber recomendações personalizadas
+                  </p>
                 </CardHeader>
                 <CardContent>
-                  <div className="text-center py-8">
-                    <p className="text-miun-text-secondary">
-                      Nenhuma atividade recente.
-                    </p>
+                  <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                    {categories?.map((category) => (
+                      <div
+                        key={category.id}
+                        className="flex items-center space-x-2 p-3 rounded-lg border border-miun-border hover:border-miun-orange/50 transition-colors cursor-pointer group"
+                      >
+                        <input
+                          type="checkbox"
+                          id={`category-${category.id}`}
+                          className="w-4 h-4 rounded border-miun-border bg-miun-dark text-miun-orange focus:ring-miun-orange"
+                        />
+                        <label
+                          htmlFor={`category-${category.id}`}
+                          className="flex-1 text-sm font-medium text-miun-text-secondary group-hover:text-white transition-colors cursor-pointer"
+                        >
+                          {category.name}
+                        </label>
+                      </div>
+                    ))}
                   </div>
-                </CardContent>
-              </Card>
-            </div>
-          )}
-
-          {activeTab === 'settings' && (
-            <div className="space-y-6">
-              <Card className="bg-miun-card border-miun-border">
-                <CardHeader>
-                  <CardTitle>Configurações da Conta</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <Button
-                    variant="outline"
-                    className="w-full justify-start border-miun-border text-miun-text-secondary hover:text-white"
-                  >
-                    <User className="w-4 h-4 mr-2" />
-                    Editar perfil
-                  </Button>
-                  <Button
-                    variant="outline"
-                    className="w-full justify-start border-miun-border text-miun-text-secondary hover:text-white"
-                  >
-                    <MapPin className="w-4 h-4 mr-2" />
-                    Alterar localização
-                  </Button>
-                  <Button
-                    variant="outline"
-                    className="w-full justify-start border-miun-border text-miun-text-secondary hover:text-white"
-                  >
-                    <Settings className="w-4 h-4 mr-2" />
-                    Preferências
+                  <Button className="w-full mt-4 gradient-bg hover:opacity-90">
+                    Salvar Preferências
                   </Button>
                 </CardContent>
               </Card>
 
+              {/* Estatísticas Premium */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <Card className="bg-gradient-to-br from-miun-orange/10 to-miun-pink/10 border-miun-orange/20">
+                  <CardContent className="p-4 text-center">
+                    <Heart className="w-6 h-6 text-miun-orange mx-auto mb-2" />
+                    <div className="text-2xl font-bold text-white">{stats?.totalFavorites || 0}</div>
+                    <div className="text-sm text-miun-text-secondary">Favoritos</div>
+                  </CardContent>
+                </Card>
+                
+                <Card className="bg-gradient-to-br from-miun-pink/10 to-miun-orange/10 border-miun-pink/20">
+                  <CardContent className="p-4 text-center">
+                    <Star className="w-6 h-6 text-miun-pink mx-auto mb-2" />
+                    <div className="text-2xl font-bold text-white">{stats?.totalSearches || 0}</div>
+                    <div className="text-sm text-miun-text-secondary">Buscas</div>
+                  </CardContent>
+                </Card>
+                
+                <Card className="bg-gradient-to-br from-purple-500/10 to-blue-500/10 border-purple-500/20">
+                  <CardContent className="p-4 text-center">
+                    <Calendar className="w-6 h-6 text-purple-400 mx-auto mb-2" />
+                    <div className="text-2xl font-bold text-white">
+                      {profile?.createdAt ? new Date(profile.createdAt).toLocaleDateString('pt-BR').split('/')[1] : '0'}
+                    </div>
+                    <div className="text-sm text-miun-text-secondary">Membro desde</div>
+                  </CardContent>
+                </Card>
+              </div>
+
+              {/* Buscas Recentes */}
               <Card className="bg-miun-card border-miun-border">
                 <CardHeader>
-                  <CardTitle>Conta</CardTitle>
+                  <CardTitle className="flex items-center gap-2">
+                    <Search className="w-5 h-5 text-miun-text-secondary" />
+                    Buscas Recentes
+                  </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <Button
-                    onClick={handleLogout}
-                    variant="destructive"
-                    className="w-full justify-start"
-                  >
-                    <LogOut className="w-4 h-4 mr-2" />
-                    Sair da conta
-                  </Button>
+                  {stats?.recentSearches && stats.recentSearches.length > 0 ? (
+                    <div className="space-y-2">
+                      {stats.recentSearches.slice(0, 5).map((search, index) => (
+                        <div
+                          key={index}
+                          className="flex items-center justify-between p-2 rounded-lg bg-miun-dark/50 border border-miun-border/50"
+                        >
+                          <span className="text-sm text-white">{search.query}</span>
+                          <span className="text-xs text-miun-text-secondary">
+                            {new Date(search.createdAt).toLocaleDateString('pt-BR')}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="text-center py-6">
+                      <Search className="w-8 h-8 text-miun-text-muted mx-auto mb-2" />
+                      <p className="text-miun-text-secondary text-sm">
+                        Nenhuma busca realizada ainda
+                      </p>
+                    </div>
+                  )}
                 </CardContent>
               </Card>
             </div>
           )}
+
+
         </div>
       </section>
 
