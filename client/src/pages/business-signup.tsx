@@ -206,7 +206,8 @@ export default function BusinessSignup() {
         <div className="relative max-w-6xl mx-auto text-center">
           <div className="mb-8 inline-flex items-center gap-2 px-4 py-2 bg-miun-card/50 backdrop-blur-sm rounded-full border border-miun-border/50">
             <Building className="w-4 h-4 text-orange-500" />
-            <span className="text-miun-text-secondary text-sm">Miun, aqui você é visto e lembrado !</span>
+            <span className="text-miun-text-secondary text-sm">Seu Hub de Conexões e Experiências Reais
+</span>
           </div>
           
           <h1 className="text-5xl md:text-7xl font-bold text-white mb-4 tracking-tight heading-text">
@@ -521,7 +522,6 @@ export default function BusinessSignup() {
           </Card>
         </div>
       </section>
-
       {/* Premium Footer */}
       <footer className="relative bg-gradient-to-br from-miun-black via-miun-dark to-miun-black border-t border-miun-border/50 py-20 px-4 sm:px-6 lg:px-8 overflow-hidden">
         {/* Background Elements */}
