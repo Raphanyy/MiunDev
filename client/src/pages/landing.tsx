@@ -230,7 +230,7 @@ export default function Landing() {
               className="premium-gradient text-white hover:shadow-xl hover:shadow-orange-500/25 text-lg px-10 py-6 transition-all duration-300 hover:scale-105"
             >
               <Zap className="mr-2 w-5 h-5" />
-              Começe Explorando Hoje
+              Comece Explorando Hoje
               <ArrowRight className="ml-2 w-5 h-5" />
             </Button>
             <Button 
@@ -463,7 +463,7 @@ export default function Landing() {
               className="premium-gradient text-white hover:shadow-xl hover:shadow-orange-500/25 text-xl px-12 py-6 transition-all duration-300 hover:scale-105"
             >
               <Zap className="mr-2 w-6 h-6" />
-              Começe Explorando Hoje
+              Comece Explorando Hoje
               <ArrowRight className="ml-2 w-6 h-6" />
             </Button>
             <Button 
