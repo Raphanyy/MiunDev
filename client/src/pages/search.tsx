@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useLocation } from 'wouter';
 import { Navbar } from '@/components/navbar';
 import { BottomNavigation } from '@/components/bottom-navigation';
@@ -8,7 +8,9 @@ import { SearchBar } from '@/components/search-bar';
 import { BusinessCard } from '@/components/business-card';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Business, Category } from '@shared/schema';
+import { Business, Category, SearchHistory } from '@shared/schema';
+import { apiRequest } from '@/lib/queryClient';
+import { Clock, Trash2 } from 'lucide-react';
 
 export default function Search() {
   const [, setLocation] = useLocation();
@@ -16,6 +18,8 @@ export default function Search() {
   const [selectedCategory, setSelectedCategory] = useState<string>('');
   const [priceRange, setPriceRange] = useState<string>('');
   const [sortBy, setSortBy] = useState<string>('distance');
+  const [showHistory, setShowHistory] = useState(false);
+  const queryClient = useQueryClient();
 
   // Smooth scroll effect when component mounts
   useEffect(() => {
@@ -42,14 +46,61 @@ export default function Search() {
     queryKey: ['/api/categories'],
   });
 
+  // Fetch search history individual do usuário
+  const { data: searchHistory = [] } = useQuery<SearchHistory[]>({
+    queryKey: ['/api/search-history'],
+  });
+
   // Search businesses
   const { data: searchResults = [], isLoading } = useQuery<(Business & { categoryName?: string; distance?: number; isFavorited?: boolean })[]>({
     queryKey: ['/api/businesses/search', searchQuery, selectedCategory, priceRange, sortBy],
     enabled: searchQuery.length > 0 || selectedCategory.length > 0,
   });
 
+  // Mutation para adicionar ao histórico de busca
+  const addSearchMutation = useMutation({
+    mutationFn: async (searchData: { query: string; category?: string; resultsCount: number }) => {
+      return await apiRequest('POST', '/api/search-history', searchData);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/search-history'] });
+    },
+  });
+
+  // Mutation para limpar histórico
+  const clearHistoryMutation = useMutation({
+    mutationFn: async () => {
+      return await apiRequest('DELETE', '/api/search-history');
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/search-history'] });
+    },
+  });
+
   const handleSearch = (query: string) => {
     setSearchQuery(query);
+    setShowHistory(false);
+    
+    // Adicionar ao histórico se houver query
+    if (query.trim()) {
+      addSearchMutation.mutate({
+        query: query.trim(),
+        category: selectedCategory || undefined,
+        resultsCount: searchResults.length,
+      });
+    }
+  };
+
+  const handleHistoryClick = (historyItem: SearchHistory) => {
+    setSearchQuery(historyItem.query);
+    if (historyItem.category) {
+      setSelectedCategory(historyItem.category);
+    }
+    setShowHistory(false);
+  };
+
+  const handleClearHistory = () => {
+    clearHistoryMutation.mutate();
   };
 
   const handleBusinessClick = (businessId: number) => {
@@ -73,6 +124,54 @@ export default function Search() {
       <Navbar />
 
       {/* Search Header */}
+      <div className="sticky top-0 z-10 bg-miun-black/95 backdrop-blur-sm border-b border-miun-gray-800">
+        <div className="container mx-auto px-4 py-4">
+          <div className="relative">
+            <SearchBar 
+              onSearch={handleSearch} 
+              placeholder="Buscar negócios, serviços..."
+              onFocus={() => setShowHistory(true)}
+              value={searchQuery}
+            />
+            
+            {/* Histórico de buscas */}
+            {showHistory && searchHistory.length > 0 && (
+              <div className="absolute top-full left-0 right-0 mt-2 bg-miun-gray-900 rounded-xl border border-miun-gray-800 shadow-lg z-20">
+                <div className="p-4">
+                  <div className="flex items-center justify-between mb-3">
+                    <h3 className="text-sm font-semibold text-miun-text-secondary flex items-center gap-2">
+                      <Clock className="w-4 h-4" />
+                      Buscas recentes
+                    </h3>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={handleClearHistory}
+                      className="text-miun-text-muted hover:text-miun-orange h-8 px-2"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </Button>
+                  </div>
+                  <div className="space-y-2">
+                    {searchHistory.slice(0, 5).map((item) => (
+                      <button
+                        key={item.id}
+                        onClick={() => handleHistoryClick(item)}
+                        className="w-full text-left p-2 rounded-lg hover:bg-miun-gray-800 transition-colors"
+                      >
+                        <div className="text-sm text-white">{item.query}</div>
+                        {item.category && (
+                          <div className="text-xs text-miun-text-muted">{item.category}</div>
+                        )}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
       <section className="py-8 px-4 sm:px-6 lg:px-8">
         <div className="max-w-4xl mx-auto">
           <h2 className="text-3xl font-bold mb-6 text-center">

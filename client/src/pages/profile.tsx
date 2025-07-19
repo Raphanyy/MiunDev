@@ -1,16 +1,30 @@
 import { useState, useEffect } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { User, MapPin, Star, Heart, Settings, LogOut } from 'lucide-react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { User, MapPin, Star, Heart, Settings, LogOut, Edit, Calendar } from 'lucide-react';
+import { useLocation } from 'wouter';
 import { Navbar } from '@/components/navbar';
 import { BottomNavigation } from '@/components/bottom-navigation';
 import { Footer } from '@/components/footer';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { User as UserType } from '@shared/schema';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { UserProfile, SearchHistory } from '@shared/schema';
+import { apiRequest } from '@/lib/queryClient';
+import { useToast } from '@/hooks/use-toast';
 
 export default function Profile() {
   const [activeTab, setActiveTab] = useState('profile');
+  const [isEditing, setIsEditing] = useState(false);
+  const [editForm, setEditForm] = useState({
+    displayName: '',
+    bio: '',
+    location: '',
+  });
+  const [, setLocation] = useLocation();
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
 
   // Smooth scroll effect when component mounts
   useEffect(() => {
@@ -22,23 +36,65 @@ export default function Profile() {
     };
   }, []);
 
-  // Fetch user profile
-  const { data: user } = useQuery<UserType>({
-    queryKey: ['/api/user/profile'],
+  // Fetch user profile individual
+  const { data: profile, isLoading: profileLoading } = useQuery<UserProfile>({
+    queryKey: ['/api/profile'],
   });
 
-  // Fetch user stats
+  // Fetch user stats individual
   const { data: stats } = useQuery<{
     totalFavorites: number;
-    totalReviews: number;
-    averageRating: number;
+    totalSearches: number;
+    recentSearches: SearchHistory[];
   }>({
     queryKey: ['/api/user/stats'],
   });
 
+  // Update profile mutation
+  const updateProfileMutation = useMutation({
+    mutationFn: async (profileData: Partial<UserProfile>) => {
+      if (profile) {
+        return await apiRequest('PUT', '/api/profile', profileData);
+      } else {
+        return await apiRequest('POST', '/api/profile', profileData);
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/profile'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/user/stats'] });
+      setIsEditing(false);
+      toast({
+        title: "Perfil atualizado",
+        description: "Suas informações foram salvas com sucesso.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Erro",
+        description: "Não foi possível atualizar o perfil. Tente novamente.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Initialize edit form when profile loads
+  useEffect(() => {
+    if (profile) {
+      setEditForm({
+        displayName: profile.displayName || '',
+        bio: profile.bio || '',
+        location: profile.location || '',
+      });
+    }
+  }, [profile]);
+
   const handleLogout = () => {
-    // TODO: Implement logout functionality
-    console.log('Logout');
+    localStorage.removeItem('token');
+    setLocation('/');
+  };
+
+  const handleSaveProfile = () => {
+    updateProfileMutation.mutate(editForm);
   };
 
   const tabs = [

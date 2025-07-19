@@ -318,32 +318,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Favorites
-  app.get("/api/favorites", async (req, res) => {
+  // Favorites (protected - individual por usuário)
+  app.get("/api/favorites", authenticateToken, async (req: any, res) => {
     try {
-      // For demo purposes, using user ID 1
-      const userId = 1;
+      const userId = req.user.userId;
       const favorites = await storage.getUserFavorites(userId);
       res.json(favorites.map(business => ({ ...business, isFavorited: true })));
     } catch (error) {
+      console.error("Error fetching favorites:", error);
       res.status(500).json({ message: "Failed to fetch favorites" });
     }
   });
 
-  app.post("/api/favorites", async (req, res) => {
+  app.post("/api/favorites", authenticateToken, async (req: any, res) => {
     try {
-      const validatedData = insertFavoriteSchema.parse(req.body);
-      const favorite = await storage.addFavorite(validatedData);
+      const userId = req.user.userId;
+      const { businessId } = req.body;
+      
+      const favoriteData = { userId, businessId };
+      const favorite = await storage.addFavorite(favoriteData);
       res.status(201).json(favorite);
     } catch (error) {
-      res.status(400).json({ message: "Invalid favorite data" });
+      console.error("Error adding favorite:", error);
+      res.status(400).json({ message: "Failed to add favorite" });
     }
   });
 
-  app.delete("/api/favorites/:businessId", async (req, res) => {
+  app.delete("/api/favorites/:businessId", authenticateToken, async (req: any, res) => {
     try {
       const businessId = parseInt(req.params.businessId);
-      const userId = 1; // Demo user ID
+      const userId = req.user.userId;
       
       if (isNaN(businessId)) {
         return res.status(400).json({ message: "Invalid business ID" });
@@ -352,36 +356,105 @@ export async function registerRoutes(app: Express): Promise<Server> {
       await storage.removeFavorite(userId, businessId);
       res.status(204).send();
     } catch (error) {
+      console.error("Error removing favorite:", error);
       res.status(500).json({ message: "Failed to remove favorite" });
     }
   });
 
-  // User Profile (Demo)
-  app.get("/api/user/profile", async (req, res) => {
+  // Search History endpoints (protected - individual por usuário)
+  app.get("/api/search-history", authenticateToken, async (req: any, res) => {
     try {
-      // For demo purposes, return user with ID 1
-      const user = await storage.getUser(1);
-      if (!user) {
-        return res.status(404).json({ message: "User not found" });
-      }
-      res.json(user);
+      const userId = req.user.userId;
+      const history = await storage.getUserSearchHistory(userId);
+      res.json(history);
     } catch (error) {
-      res.status(500).json({ message: "Failed to fetch user profile" });
+      console.error("Error fetching search history:", error);
+      res.status(500).json({ message: "Failed to fetch search history" });
     }
   });
 
-  // User Stats (Demo)
-  app.get("/api/user/stats", async (req, res) => {
+  app.post("/api/search-history", authenticateToken, async (req: any, res) => {
     try {
-      const userId = 1; // Demo user ID
+      const userId = req.user.userId;
+      const { query, category, location, resultsCount } = req.body;
+      
+      const searchData = {
+        userId,
+        query,
+        category,
+        location,
+        resultsCount: resultsCount || 0,
+      };
+      
+      const history = await storage.addSearchHistory(searchData);
+      res.status(201).json(history);
+    } catch (error) {
+      console.error("Error adding search history:", error);
+      res.status(500).json({ message: "Failed to add search history" });
+    }
+  });
+
+  app.delete("/api/search-history", authenticateToken, async (req: any, res) => {
+    try {
+      const userId = req.user.userId;
+      await storage.clearUserSearchHistory(userId);
+      res.json({ message: "Search history cleared" });
+    } catch (error) {
+      console.error("Error clearing search history:", error);
+      res.status(500).json({ message: "Failed to clear search history" });
+    }
+  });
+
+  // User Profile endpoints (protected - individual por usuário)
+  app.get("/api/profile", authenticateToken, async (req: any, res) => {
+    try {
+      const userId = req.user.userId;
+      const profile = await storage.getUserProfile(userId);
+      res.json(profile || null);
+    } catch (error) {
+      console.error("Error fetching profile:", error);
+      res.status(500).json({ message: "Failed to fetch profile" });
+    }
+  });
+
+  app.post("/api/profile", authenticateToken, async (req: any, res) => {
+    try {
+      const userId = req.user.userId;
+      const profileData = { ...req.body, userId };
+      
+      const profile = await storage.createUserProfile(profileData);
+      res.status(201).json(profile);
+    } catch (error) {
+      console.error("Error creating profile:", error);
+      res.status(500).json({ message: "Failed to create profile" });
+    }
+  });
+
+  app.put("/api/profile", authenticateToken, async (req: any, res) => {
+    try {
+      const userId = req.user.userId;
+      const profile = await storage.updateUserProfile(userId, req.body);
+      res.json(profile);
+    } catch (error) {
+      console.error("Error updating profile:", error);
+      res.status(500).json({ message: "Failed to update profile" });
+    }
+  });
+
+  // User Stats (protected - individual por usuário)
+  app.get("/api/user/stats", authenticateToken, async (req: any, res) => {
+    try {
+      const userId = req.user.userId;
       const favorites = await storage.getUserFavorites(userId);
+      const searchHistory = await storage.getUserSearchHistory(userId);
       const stats = {
         totalFavorites: favorites.length,
-        totalReviews: 0, // Would count user's reviews
-        averageRating: 0, // Would calculate user's average rating given
+        totalSearches: searchHistory.length,
+        recentSearches: searchHistory.slice(0, 5),
       };
       res.json(stats);
     } catch (error) {
+      console.error("Error fetching user stats:", error);
       res.status(500).json({ message: "Failed to fetch user stats" });
     }
   });

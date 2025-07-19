@@ -5,18 +5,24 @@ import {
   businesses,
   favorites,
   reviews,
+  searchHistory,
+  userProfiles,
   type User,
   type Category,
   type Subcategory,
   type Business,
   type Favorite,
   type Review,
+  type SearchHistory,
+  type UserProfile,
   type InsertUser,
   type InsertCategory,
   type InsertSubcategory,
   type InsertBusiness,
   type InsertFavorite,
   type InsertReview,
+  type InsertSearchHistory,
+  type InsertUserProfile,
 } from "@shared/schema";
 
 export interface IStorage {
@@ -60,12 +66,22 @@ export interface IStorage {
     averageRating: number;
     totalCities: number;
   }>;
+
+  // Search History (individual por usuário)
+  getUserSearchHistory(userId: number): Promise<SearchHistory[]>;
+  addSearchHistory(searchHistory: InsertSearchHistory): Promise<SearchHistory>;
+  clearUserSearchHistory(userId: number): Promise<void>;
+
+  // User Profiles (individual por usuário)
+  getUserProfile(userId: number): Promise<UserProfile | undefined>;
+  createUserProfile(profile: InsertUserProfile): Promise<UserProfile>;
+  updateUserProfile(userId: number, profile: Partial<InsertUserProfile>): Promise<UserProfile>;
 }
 
 // MemStorage removido - usando apenas DatabaseStorage
 
 import { db } from "./db";
-import { eq, and } from "drizzle-orm";
+import { eq, and, desc } from "drizzle-orm";
 
 export class DatabaseStorage implements IStorage {
   // Users
@@ -235,6 +251,57 @@ export class DatabaseStorage implements IStorage {
       averageRating,
       totalCities,
     };
+  }
+
+  // Search History Methods (individual por usuário)
+  async getUserSearchHistory(userId: number): Promise<SearchHistory[]> {
+    const results = await db
+      .select()
+      .from(searchHistory)
+      .where(eq(searchHistory.userId, userId))
+      .orderBy(desc(searchHistory.createdAt))
+      .limit(20); // Últimas 20 buscas
+    return results;
+  }
+
+  async addSearchHistory(searchData: InsertSearchHistory): Promise<SearchHistory> {
+    const [result] = await db
+      .insert(searchHistory)
+      .values(searchData)
+      .returning();
+    return result;
+  }
+
+  async clearUserSearchHistory(userId: number): Promise<void> {
+    await db
+      .delete(searchHistory)
+      .where(eq(searchHistory.userId, userId));
+  }
+
+  // User Profile Methods (individual por usuário)
+  async getUserProfile(userId: number): Promise<UserProfile | undefined> {
+    const [profile] = await db
+      .select()
+      .from(userProfiles)
+      .where(eq(userProfiles.userId, userId));
+    return profile;
+  }
+
+  async createUserProfile(profileData: InsertUserProfile): Promise<UserProfile> {
+    const [profile] = await db
+      .insert(userProfiles)
+      .values(profileData)
+      .returning();
+    return profile;
+  }
+
+  async updateUserProfile(userId: number, profileData: Partial<InsertUserProfile>): Promise<UserProfile> {
+    const [profile] = await db
+      .update(userProfiles)
+      .set({ ...profileData, updatedAt: new Date() })
+      .where(eq(userProfiles.userId, userId))
+      .returning();
+    return profile;
   }
 }
 

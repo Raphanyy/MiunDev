@@ -32,8 +32,8 @@ export default function Favorites() {
   };
 
   const handleToggleFavorite = (businessId: number) => {
-    // TODO: Implement favorite toggle API call
-    console.log('Toggle favorite for business:', businessId);
+    // Implementar remoção de favorito com API individual
+    console.log('Remove favorite for business:', businessId);
   };
 
   return (
