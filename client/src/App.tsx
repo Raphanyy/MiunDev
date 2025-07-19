@@ -19,8 +19,11 @@ import NotFound from "./pages/not-found";
 function Router() {
   const { user, isLoading, isAuthenticated } = useAuth();
 
+  console.log('Router render - isLoading:', isLoading, 'isAuthenticated:', isAuthenticated, 'user:', user);
+
   // Mostrar loading durante verificação de autenticação
   if (isLoading) {
+    console.log('Showing loading state');
     return (
       <div className="min-h-screen bg-black flex items-center justify-center">
         <div className="text-center">
@@ -33,6 +36,7 @@ function Router() {
 
   // Se usuário autenticado mas perfil não completado, forçar página de completar perfil
   if (isAuthenticated && user && !user.profileCompleted) {
+    console.log('User authenticated but profile not completed - showing complete profile');
     return (
       <Switch>
         <Route path="/complete-profile" component={CompleteProfile} />

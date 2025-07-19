@@ -10,7 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
-import { apiRequest } from '@/lib/queryClient';
+import { apiRequest, queryClient } from '@/lib/queryClient';
 
 // Schema de registro
 const registerSchema = z.object({
@@ -64,14 +64,23 @@ export default function Register() {
     },
     onSuccess: (data) => {
       localStorage.setItem('token', data.token);
+      
+      // Invalidar cache do usuário para forçar refetch
+      queryClient.invalidateQueries({ queryKey: ['/api/auth/me'] });
+      
       toast({
         title: "Conta criada com sucesso!",
         description: `Bem-vindo(a) ao Miun, ${data.user.firstName}!`,
       });
+      
+      console.log('Registration success - profileCompleted:', data.user.profileCompleted);
+      
       // Redirecionar para completar perfil se necessário
       if (!data.user.profileCompleted) {
+        console.log('Redirecting to complete profile');
         setLocation('/complete-profile');
       } else {
+        console.log('Redirecting to home');
         setLocation('/');
       }
     },
