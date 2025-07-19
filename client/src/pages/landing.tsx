@@ -124,11 +124,7 @@ function Landing() {
 
   return (
     <div className="min-h-screen bg-miun-black text-white dynamic-bg">
-      {/* Simplified Background Effects */}
-      <div className="absolute inset-0 pointer-events-none opacity-30">
-        <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-orange-500/10 rounded-full blur-3xl"></div>
-        <div className="absolute bottom-1/4 right-1/4 w-64 h-64 bg-pink-500/10 rounded-full blur-3xl"></div>
-      </div>
+
 
       {/* Header - Integrated with background */}
       <header className={`fixed top-0 w-full z-50 ${
@@ -139,7 +135,7 @@ function Landing() {
             <div className="flex items-center">
               <div className="relative">
                 <h1 className="text-3xl font-bold text-white tracking-tight miun-brand">Miun</h1>
-                <div className="absolute -top-1 -right-1 w-2 h-2 bg-orange-500 rounded-full animate-pulse"></div>
+                <div className="absolute -top-1 -right-1 w-2 h-2 bg-orange-500 rounded-full"></div>
               </div>
             </div>
             
@@ -147,13 +143,13 @@ function Landing() {
               <Button 
                 variant="ghost" 
                 onClick={() => setLocation('/auth')}
-                className="text-miun-text-secondary hover:text-white transition-all duration-200 hover:scale-105"
+                className="text-miun-text-secondary hover:text-white"
               >
                 Entrar
               </Button>
               <Button 
                 onClick={() => setLocation('/register')}
-                className="premium-gradient text-white hover:shadow-lg hover:shadow-orange-500/25 transition-all duration-200 hover:scale-105"
+                className="premium-gradient text-white"
               >
                 Junte-se a nós
               </Button>
@@ -166,11 +162,7 @@ function Landing() {
         {/* Enhanced Background Elements */}
         <div className="absolute inset-0 bg-gradient-to-br from-miun-black/80 via-miun-dark/60 to-miun-black/80"></div>
         
-        {/* Simplified Hero Background */}
-        <div className="absolute inset-0 opacity-20">
-          <div className="absolute top-20 left-1/3 w-48 h-48 bg-orange-500/20 rounded-full blur-2xl"></div>
-          <div className="absolute bottom-20 right-1/3 w-48 h-48 bg-pink-500/20 rounded-full blur-2xl"></div>
-        </div>
+
 
 
         
@@ -184,20 +176,20 @@ function Landing() {
             Miun
           </h1>
           
-          <p className="text-4xl md:text-5xl gradient-text font-semibold mb-8 animate-fade-up heading-text">
+          <p className="text-4xl md:text-5xl gradient-text font-semibold mb-8 heading-text">
             Tudo em um só lugar
           </p>
           
-          <p className="text-xl md:text-2xl text-miun-text-secondary mb-16 max-w-4xl mx-auto leading-relaxed animate-fade-up animation-delay-300">
+          <p className="text-xl md:text-2xl text-miun-text-secondary mb-16 max-w-4xl mx-auto leading-relaxed">
             A plataforma que conecta você aos melhores estabelecimentos da sua região. 
             Descubra, avalie e compartilhe experiências únicas em um só lugar.
           </p>
           
-          <div className="flex flex-col sm:flex-row gap-6 justify-center mb-20 animate-fade-up animation-delay-500">
+          <div className="flex flex-col sm:flex-row gap-6 justify-center mb-20">
             <Button 
               size="lg"
               onClick={() => setLocation('/register')}
-              className="premium-gradient text-white hover:shadow-xl hover:shadow-orange-500/25 text-lg px-10 py-6 transition-all duration-300 hover:scale-105"
+              className="premium-gradient text-white text-lg px-10 py-6"
             >
               <Zap className="mr-2 w-5 h-5" />
               Comece Explorando Hoje
@@ -207,7 +199,7 @@ function Landing() {
               size="lg"
               variant="outline"
               onClick={() => setLocation('/business')}
-              className="border-miun-border/50 text-white hover:bg-miun-card/50 backdrop-blur-sm text-lg px-10 py-6 transition-all duration-300 hover:scale-105"
+              className="border-miun-border/50 text-white hover:bg-miun-card/50 backdrop-blur-sm text-lg px-10 py-6"
             >
               <Globe className="mr-2 w-5 h-5" />
               Para Negócios
@@ -215,11 +207,11 @@ function Landing() {
           </div>
 
           {/* Enhanced Stats */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 animate-fade-up animation-delay-700">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
             {stats.map((stat, index) => (
               <div key={index} className="text-center group">
-                <div className="premium-card p-6 transition-all duration-300 hover:scale-105">
-                  <div className="text-4xl md:text-5xl font-bold gradient-text mb-3 group-hover:scale-110 transition-transform duration-300">
+                <div className="premium-card p-6">
+                  <div className="text-4xl md:text-5xl font-bold gradient-text mb-3">
                     {stat.number}
                   </div>
                   <p className="text-miun-text-secondary text-sm font-medium">{stat.label}</p>
@@ -232,14 +224,7 @@ function Landing() {
       {/* Features Section */}
       <section className="relative py-32 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-miun-black to-miun-dark overflow-hidden">
         {/* Enhanced Background Pattern */}
-        {/* Simplified section background */}
-        <div className="absolute inset-0 opacity-10">
-          <div className="absolute top-1/2 left-1/2 w-32 h-32 bg-orange-500/30 rounded-full blur-xl transform -translate-x-1/2 -translate-y-1/2"></div>
-        </div>
-        {/* Simplified grid pattern */}
-        <div className="absolute inset-0 opacity-5 pointer-events-none">
-          <div className="w-full h-full bg-gradient-to-r from-transparent via-orange-500/5 to-transparent"></div>
-        </div>
+
         
         <div className="relative max-w-7xl mx-auto">
           <div className="text-center mb-20">
@@ -258,10 +243,10 @@ function Landing() {
             {features.map((feature, index) => (
               <Card key={index} className="premium-feature-card group">
                 <CardHeader className="relative">
-                  <div className="w-16 h-16 rounded-2xl premium-gradient flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
+                  <div className="w-16 h-16 rounded-2xl premium-gradient flex items-center justify-center mb-6">
                     <feature.icon className="w-8 h-8 text-white" />
                   </div>
-                  <CardTitle className="text-2xl text-white mb-3 group-hover:gradient-text transition-all duration-300">{feature.title}</CardTitle>
+                  <CardTitle className="text-2xl text-white mb-3">{feature.title}</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <p className="text-miun-text-secondary text-lg leading-relaxed">{feature.description}</p>
@@ -462,17 +447,17 @@ function Landing() {
               <div className="flex items-center mb-6">
                 <div className="relative">
                   <h4 className="text-3xl font-bold text-white tracking-tight miun-brand">Miun</h4>
-                  <div className="absolute -top-1 -right-1 w-2 h-2 bg-orange-500 rounded-full animate-pulse"></div>
+                  <div className="absolute -top-1 -right-1 w-2 h-2 bg-orange-500 rounded-full"></div>
                 </div>
               </div>
               <p className="text-miun-text-secondary text-lg mb-8 max-w-md leading-relaxed">
                 Conectando você aos melhores estabelecimentos da sua região com tecnologia de ponta e design premium.
               </p>
               <div className="flex space-x-6">
-                <a href="#" className="text-miun-text-secondary hover:text-orange-500 transition-all duration-300 hover:scale-110 flex items-center gap-2">
+                <a href="#" className="text-miun-text-secondary hover:text-orange-500 flex items-center gap-2">
                   📸 Instagram
                 </a>
-                <a href="#" className="text-miun-text-secondary hover:text-orange-500 transition-all duration-300 hover:scale-110 flex items-center gap-2">
+                <a href="#" className="text-miun-text-secondary hover:text-orange-500 flex items-center gap-2">
                   📘 Facebook
                 </a>
               </div>
@@ -481,30 +466,30 @@ function Landing() {
             <div>
               <h4 className="text-xl font-semibold text-white mb-6">Produto</h4>
               <ul className="space-y-3 text-miun-text-secondary">
-                <li><a href="#" className="hover:text-orange-500 transition-all duration-300 hover:translate-x-1 inline-block">Funcionalidades</a></li>
-                <li><a href="#" className="hover:text-orange-500 transition-all duration-300 hover:translate-x-1 inline-block">Preços</a></li>
-                <li><a href="#" className="hover:text-orange-500 transition-all duration-300 hover:translate-x-1 inline-block">Para Negócios</a></li>
-                <li><a href="#" className="hover:text-orange-500 transition-all duration-300 hover:translate-x-1 inline-block">API</a></li>
+                <li><a href="#" className="hover:text-orange-500">Funcionalidades</a></li>
+                <li><a href="#" className="hover:text-orange-500">Preços</a></li>
+                <li><a href="#" className="hover:text-orange-500">Para Negócios</a></li>
+                <li><a href="#" className="hover:text-orange-500">API</a></li>
               </ul>
             </div>
             
             <div>
               <h4 className="text-xl font-semibold text-white mb-6">Suporte</h4>
               <ul className="space-y-3 text-miun-text-secondary">
-                <li><a href="#" className="hover:text-orange-500 transition-all duration-300 hover:translate-x-1 inline-block">Central de Ajuda</a></li>
-                <li><a href="#" className="hover:text-orange-500 transition-all duration-300 hover:translate-x-1 inline-block">Contato</a></li>
-                <li><a href="#" className="hover:text-orange-500 transition-all duration-300 hover:translate-x-1 inline-block">Status</a></li>
-                <li><a href="#" className="hover:text-orange-500 transition-all duration-300 hover:translate-x-1 inline-block">Comunidade</a></li>
+                <li><a href="#" className="hover:text-orange-500">Central de Ajuda</a></li>
+                <li><a href="#" className="hover:text-orange-500">Contato</a></li>
+                <li><a href="#" className="hover:text-orange-500">Status</a></li>
+                <li><a href="#" className="hover:text-orange-500">Comunidade</a></li>
               </ul>
             </div>
           </div>
           
           <div className="border-t border-miun-border/50 mt-16 pt-12 flex flex-col md:flex-row justify-between items-center gap-6">
             <div className="flex flex-wrap gap-6 text-miun-text-secondary text-sm">
-              <a href="#" className="hover:text-orange-500 transition-colors">Termos de Uso</a>
-              <a href="#" className="hover:text-orange-500 transition-colors">Privacidade</a>
-              <a href="#" className="hover:text-orange-500 transition-colors">Cookies</a>
-              <a href="#" className="hover:text-orange-500 transition-colors">LGPD</a>
+              <a href="#" className="hover:text-orange-500">Termos de Uso</a>
+              <a href="#" className="hover:text-orange-500">Privacidade</a>
+              <a href="#" className="hover:text-orange-500">Cookies</a>
+              <a href="#" className="hover:text-orange-500">LGPD</a>
             </div>
             <div className="text-miun-text-secondary text-sm">
               <p>&copy; 2024 Miun. Todos os direitos reservados.</p>
