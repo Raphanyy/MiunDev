@@ -156,7 +156,13 @@ export default function Register() {
                               <Input
                                 {...field}
                                 placeholder="Nome"
-                                className="pl-10 bg-miun-card/50 border-miun-border/20 text-white placeholder-miun-text-secondary focus:border-orange-500/50"
+                                className="pl-10"
+                                style={{
+                                  color: '#ffffff',
+                                  backgroundColor: 'rgba(40, 40, 40, 0.9)',
+                                  borderColor: 'rgba(100, 100, 100, 0.4)',
+                                  caretColor: '#ffffff'
+                                }}
                               />
                             </div>
                           </FormControl>
@@ -175,7 +181,12 @@ export default function Register() {
                             <Input
                               {...field}
                               placeholder="Sobrenome"
-                              className="bg-miun-card/50 border-miun-border/20 text-white placeholder-miun-text-secondary focus:border-orange-500/50"
+                              style={{
+                                color: '#ffffff',
+                                backgroundColor: 'rgba(40, 40, 40, 0.9)',
+                                borderColor: 'rgba(100, 100, 100, 0.4)',
+                                caretColor: '#ffffff'
+                              }}
                             />
                           </FormControl>
                           <FormMessage />
@@ -197,7 +208,13 @@ export default function Register() {
                               {...field}
                               type="email"
                               placeholder="seu@email.com"
-                              className="pl-10 bg-miun-card/50 border-miun-border/20 text-white placeholder-miun-text-secondary focus:border-orange-500/50"
+                              className="pl-10"
+                              style={{
+                                color: '#ffffff',
+                                backgroundColor: 'rgba(40, 40, 40, 0.9)',
+                                borderColor: 'rgba(100, 100, 100, 0.4)',
+                                caretColor: '#ffffff'
+                              }}
                             />
                           </div>
                         </FormControl>
@@ -219,7 +236,13 @@ export default function Register() {
                               {...field}
                               type={showPassword ? "text" : "password"}
                               placeholder="Mínimo 8 caracteres"
-                              className="pl-10 pr-10 bg-miun-card/50 border-miun-border/20 text-white placeholder-miun-text-secondary focus:border-orange-500/50"
+                              className="pl-10 pr-10"
+                              style={{
+                                color: '#ffffff',
+                                backgroundColor: 'rgba(40, 40, 40, 0.9)',
+                                borderColor: 'rgba(100, 100, 100, 0.4)',
+                                caretColor: '#ffffff'
+                              }}
                             />
                             <button
                               type="button"
@@ -251,7 +274,13 @@ export default function Register() {
                               {...field}
                               type={showConfirmPassword ? "text" : "password"}
                               placeholder="Confirme sua senha"
-                              className="pl-10 pr-10 bg-miun-card/50 border-miun-border/20 text-white placeholder-miun-text-secondary focus:border-orange-500/50"
+                              className="pl-10 pr-10"
+                              style={{
+                                color: '#ffffff',
+                                backgroundColor: 'rgba(40, 40, 40, 0.9)',
+                                borderColor: 'rgba(100, 100, 100, 0.4)',
+                                caretColor: '#ffffff'
+                              }}
                             />
                             <button
                               type="button"
