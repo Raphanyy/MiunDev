@@ -14,10 +14,25 @@ const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<"input">>(
         ref={ref}
         {...props}
         style={{
-          color: '#ffffff',
-          backgroundColor: 'rgba(40, 40, 40, 0.9)',
-          borderColor: 'rgba(100, 100, 100, 0.4)',
+          color: '#ffffff !important',
+          backgroundColor: 'rgba(40, 40, 40, 0.9) !important',
+          borderColor: 'rgba(100, 100, 100, 0.4) !important',
+          caretColor: '#ffffff',
           ...props.style
+        }}
+        onFocus={(e) => {
+          e.target.style.color = '#ffffff';
+          e.target.style.backgroundColor = 'rgba(50, 50, 50, 0.95)';
+          e.target.style.borderColor = '#FF5E3A';
+          props.onFocus?.(e);
+        }}
+        onInput={(e) => {
+          (e.target as HTMLInputElement).style.color = '#ffffff';
+          props.onInput?.(e);
+        }}
+        onChange={(e) => {
+          (e.target as HTMLInputElement).style.color = '#ffffff';
+          props.onChange?.(e);
         }}
       />
     )
