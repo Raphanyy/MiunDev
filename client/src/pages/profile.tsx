@@ -172,8 +172,7 @@ export default function Profile() {
       <section className="px-4 sm:px-6 lg:px-8">
         <div className="max-w-4xl mx-auto">
           <div className="space-y-6">
-            <div className="space-y-6">
-              {/* Profile Information */}
+            {/* Profile Information */}
               <Card className="bg-miun-card border-miun-border">
                 <CardHeader>
                   <CardTitle>Informações do Perfil</CardTitle>
