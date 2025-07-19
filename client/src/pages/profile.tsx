@@ -109,7 +109,6 @@ export default function Profile() {
   return (
     <div className="min-h-screen bg-miun-black text-white pb-16 md:pb-0">
       <Navbar />
-
       {/* Header Premium Simples */}
       <section className="py-8 px-4 sm:px-6 lg:px-8">
         <div className="max-w-4xl mx-auto">
@@ -171,9 +170,8 @@ export default function Profile() {
           </Card>
         </div>
       </section>
-
       {/* Profile Content */}
-      <section className="px-4 sm:px-6 lg:px-8">
+      <section className="px-4 sm:px-6 lg:px-8 pt-[10px] pb-[10px] pl-[32px] pr-[32px]">
         <div className="max-w-4xl mx-auto">
           <div className="space-y-6">
             {/* Profile Information */}
@@ -569,7 +567,6 @@ export default function Profile() {
             </div>
         </div>
       </section>
-
       <Footer />
       <BottomNavigation />
     </div>
