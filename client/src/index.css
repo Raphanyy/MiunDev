@@ -141,20 +141,31 @@
     z-index: 1;
   }
 
-  /* Navbar Scroll Effect */
+  /* Navbar Scroll Effect - Smooth Transition */
   .navbar-scroll {
-    transition: all 0.3s ease;
-    backdrop-filter: blur(10px);
-    background: rgba(0, 0, 0, 0.8);
-    border-bottom: 1px solid rgba(255, 94, 58, 0.2);
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    backdrop-filter: blur(16px);
+    background: rgba(0, 0, 0, 0.85);
+    border-bottom: 1px solid rgba(255, 94, 58, 0.3);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+    transform: translateY(0);
   }
 
   .navbar-transparent {
-    background: transparent;
-    border-bottom: none;
-    box-shadow: none;
-    backdrop-filter: none;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    background: rgba(0, 0, 0, 0.1);
+    border-bottom: 1px solid transparent;
+    box-shadow: 0 0 0 rgba(0, 0, 0, 0);
+    backdrop-filter: blur(0px);
+    transform: translateY(0);
+  }
+
+  /* Smooth scroll detection with intermediate states */
+  .navbar-scrolling {
+    transition: all 0.2s ease-out;
+    background: rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid rgba(255, 94, 58, 0.1);
   }
 
   /* Ensure z-index hierarchy for proper layering */
@@ -166,10 +177,22 @@
     z-index: 10;
   }
 
+  /* Prevent navbar flicker during scroll */
+  .navbar-scroll,
+  .navbar-transparent,
+  .navbar-scrolling {
+    will-change: background-color, backdrop-filter, box-shadow, border-color;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+
   /* Fallback for browsers that don't support backdrop-filter */
   @supports not (backdrop-filter: blur(10px)) {
     .navbar-scroll {
       background: rgba(0, 0, 0, 0.9);
+    }
+    .navbar-scrolling {
+      background: rgba(0, 0, 0, 0.6);
     }
   }
 

@@ -37,15 +37,32 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 export default function BusinessSignup() {
   const [, setLocation] = useLocation();
   const [scrolled, setScrolled] = useState(false);
+  const [scrolling, setScrolling] = useState(false);
   
   useEffect(() => {
+    let scrollTimeout: NodeJS.Timeout;
+    
     const handleScroll = () => {
       const offset = window.scrollY;
-      setScrolled(offset > 100);
+      
+      // Set scrolling state for smooth intermediate transition
+      setScrolling(true);
+      clearTimeout(scrollTimeout);
+      
+      // Update scrolled state based on scroll position
+      setScrolled(offset > 50);
+      
+      // Clear scrolling state after scroll ends
+      scrollTimeout = setTimeout(() => {
+        setScrolling(false);
+      }, 150);
     };
 
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      clearTimeout(scrollTimeout);
+    };
   }, []);
 
   const [formData, setFormData] = useState({
@@ -194,7 +211,9 @@ export default function BusinessSignup() {
       </div>
 
       {/* Header - Integrated with background */}
-      <header className={`fixed top-0 w-full z-50 transition-all duration-300 ${scrolled ? 'navbar-scroll' : 'navbar-transparent'}`}>
+      <header className={`fixed top-0 w-full z-50 ${
+        scrolled ? 'navbar-scroll' : scrolling ? 'navbar-scrolling' : 'navbar-transparent'
+      }`}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-20">
             <div className="flex items-center">
