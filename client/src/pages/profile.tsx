@@ -113,19 +113,20 @@ export default function Profile() {
       {/* Header Premium Simples */}
       <section className="py-8 px-4 sm:px-6 lg:px-8">
         <div className="max-w-4xl mx-auto">
-          {/* Profile Card Compacto */}
-          <Card className="bg-gradient-to-br from-miun-card to-miun-dark border border-miun-border rounded-2xl overflow-hidden">
+          {/* Profile Card Premium */}
+          <Card className="bg-gradient-to-br from-miun-card via-miun-dark/90 to-miun-dark border border-miun-border/50 rounded-2xl overflow-hidden shadow-xl backdrop-blur-sm">
             <CardContent className="p-6">
               <div className="flex flex-col md:flex-row items-center gap-6">
-                {/* Avatar Premium Simples */}
+                {/* Avatar Premium com Glow */}
                 <div className="relative">
-                  <Avatar className="w-20 h-20 border-2 border-miun-orange">
+                  <div className="absolute inset-0 bg-gradient-to-br from-miun-orange to-miun-pink rounded-full blur-md opacity-30 scale-110"></div>
+                  <Avatar className="relative w-20 h-20 border-2 border-miun-orange shadow-lg">
                     <AvatarFallback className="bg-gradient-to-br from-miun-orange to-miun-pink text-black text-2xl font-bold">
                       {profile?.displayName ? profile.displayName.charAt(0).toUpperCase() : 'U'}
                     </AvatarFallback>
                   </Avatar>
-                  <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-green-500 rounded-full border-2 border-black flex items-center justify-center">
-                    <div className="w-2 h-2 bg-white rounded-full"></div>
+                  <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-green-500 rounded-full border-2 border-black flex items-center justify-center shadow-lg">
+                    <div className="w-2 h-2 bg-white rounded-full animate-pulse"></div>
                   </div>
                 </div>
                 
@@ -146,19 +147,22 @@ export default function Profile() {
                     )}
                   </div>
                   
-                  {/* Stats Compactos */}
+                  {/* Stats Premium */}
                   <div className="flex justify-center md:justify-start gap-8">
-                    <div className="text-center">
-                      <div className="text-xl font-bold gradient-text">{stats?.totalFavorites || 0}</div>
-                      <div className="text-xs text-miun-text-secondary">Favoritos</div>
+                    <div className="text-center group cursor-pointer">
+                      <div className="text-xl font-bold gradient-text group-hover:scale-105 transition-transform">{stats?.totalFavorites || 0}</div>
+                      <div className="text-xs text-miun-text-secondary group-hover:text-miun-orange transition-colors">Favoritos</div>
                     </div>
-                    <div className="text-center">
-                      <div className="text-xl font-bold gradient-text">{stats?.totalSearches || 0}</div>
-                      <div className="text-xs text-miun-text-secondary">Buscas</div>
+                    <div className="text-center group cursor-pointer">
+                      <div className="text-xl font-bold gradient-text group-hover:scale-105 transition-transform">{stats?.totalSearches || 0}</div>
+                      <div className="text-xs text-miun-text-secondary group-hover:text-miun-orange transition-colors">Buscas</div>
                     </div>
-                    <div className="text-center">
-                      <div className="text-xl font-bold gradient-text">Premium</div>
-                      <div className="text-xs text-miun-text-secondary">Status</div>
+                    <div className="text-center group cursor-pointer">
+                      <div className="flex items-center justify-center gap-1">
+                        <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+                        <div className="text-xl font-bold text-green-400 group-hover:scale-105 transition-transform">Online</div>
+                      </div>
+                      <div className="text-xs text-miun-text-secondary group-hover:text-green-400 transition-colors">Status</div>
                     </div>
                   </div>
                 </div>
@@ -173,9 +177,12 @@ export default function Profile() {
         <div className="max-w-4xl mx-auto">
           <div className="space-y-6">
             {/* Profile Information */}
-              <Card className="bg-miun-card border-miun-border">
-                <CardHeader>
-                  <CardTitle>Informações do Perfil</CardTitle>
+              <Card className="bg-gradient-to-br from-miun-card to-miun-dark/80 border border-miun-border/50 backdrop-blur-sm shadow-lg hover:shadow-xl transition-all duration-300">
+                <CardHeader className="pb-4">
+                  <CardTitle className="flex items-center gap-2 text-lg font-semibold">
+                    <User className="w-5 h-5 text-miun-orange" />
+                    Informações do Perfil
+                  </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-6">
                   {/* Nome de exibição */}
@@ -485,15 +492,15 @@ export default function Profile() {
                 </CardContent>
               </Card>
 
-              {/* Categorias Favoritas Simples */}
-              <Card className="bg-miun-card border-miun-border">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Star className="w-5 h-5 text-miun-orange" />
+              {/* Categorias Favoritas Premium */}
+              <Card className="bg-gradient-to-br from-miun-card to-miun-dark/80 border border-miun-border/50 backdrop-blur-sm shadow-lg hover:shadow-xl transition-all duration-300">
+                <CardHeader className="pb-4">
+                  <CardTitle className="flex items-center gap-2 text-lg font-semibold">
+                    <Star className="w-5 h-5 text-miun-orange animate-pulse" />
                     Categorias Favoritas
                   </CardTitle>
                   <p className="text-sm text-miun-text-secondary">
-                    Selecione suas categorias preferidas
+                    Personalize sua experiência selecionando suas categorias preferidas
                   </p>
                 </CardHeader>
                 <CardContent>
@@ -501,12 +508,12 @@ export default function Profile() {
                     {categories?.map((category) => (
                       <div
                         key={category.id}
-                        className="flex items-center space-x-2 p-3 rounded-lg border border-miun-border hover:border-miun-orange/50 transition-colors cursor-pointer group"
+                        className="flex items-center space-x-3 p-4 rounded-xl border border-miun-border/50 bg-miun-dark/30 hover:border-miun-orange/70 hover:bg-miun-dark/50 transition-all duration-300 cursor-pointer group shadow-sm hover:shadow-md"
                       >
                         <input
                           type="checkbox"
                           id={`category-${category.id}`}
-                          className="w-4 h-4 rounded border-miun-border bg-miun-dark text-miun-orange focus:ring-miun-orange"
+                          className="w-4 h-4 rounded border-miun-border bg-miun-dark text-miun-orange focus:ring-miun-orange/50 focus:ring-2 transition-all"
                         />
                         <label
                           htmlFor={`category-${category.id}`}
@@ -523,12 +530,12 @@ export default function Profile() {
                 </CardContent>
               </Card>
 
-              {/* Buscas Recentes Simples */}
-              <Card className="bg-miun-card border-miun-border">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
+              {/* Buscas Recentes Premium */}
+              <Card className="bg-gradient-to-br from-miun-card to-miun-dark/80 border border-miun-border/50 backdrop-blur-sm shadow-lg hover:shadow-xl transition-all duration-300">
+                <CardHeader className="pb-4">
+                  <CardTitle className="flex items-center gap-2 text-lg font-semibold">
                     <Search className="w-5 h-5 text-miun-text-secondary" />
-                    Buscas Recentes
+                    Histórico de Buscas
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
@@ -537,10 +544,13 @@ export default function Profile() {
                       {stats.recentSearches.slice(0, 5).map((search, index) => (
                         <div
                           key={index}
-                          className="flex items-center justify-between p-3 rounded-lg bg-miun-dark/50 border border-miun-border/50 hover:border-miun-orange/50 transition-colors"
+                          className="flex items-center justify-between p-4 rounded-xl bg-miun-dark/40 border border-miun-border/50 hover:border-miun-orange/70 hover:bg-miun-dark/60 transition-all duration-300 cursor-pointer group shadow-sm hover:shadow-md"
                         >
-                          <span className="text-sm text-white">{search.query}</span>
-                          <span className="text-xs text-miun-text-secondary">
+                          <div className="flex items-center gap-3">
+                            <Search className="w-4 h-4 text-miun-text-muted group-hover:text-miun-orange transition-colors" />
+                            <span className="text-sm text-white group-hover:text-miun-orange transition-colors">{search.query}</span>
+                          </div>
+                          <span className="text-xs text-miun-text-secondary bg-miun-dark/50 px-2 py-1 rounded-md">
                             {new Date(search.createdAt).toLocaleDateString('pt-BR')}
                           </span>
                         </div>
