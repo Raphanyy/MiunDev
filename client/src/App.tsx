@@ -55,7 +55,6 @@ function Router() {
           <Route path="/favorites" component={Favorites} />
           <Route path="/profile" component={Profile} />
           <Route path="/business/:id" component={BusinessDetails} />
-          <Route path="/complete-profile" component={CompleteProfile} />
           <Route path="*" component={Home} />
         </>
       )}
