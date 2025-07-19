@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { User, MapPin, Star, Heart, Settings, LogOut } from 'lucide-react';
 import { Navbar } from '@/components/navbar';
@@ -11,6 +11,16 @@ import { User as UserType } from '@shared/schema';
 
 export default function Profile() {
   const [activeTab, setActiveTab] = useState('profile');
+
+  // Smooth scroll effect when component mounts
+  useEffect(() => {
+    document.documentElement.style.scrollBehavior = 'smooth';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    
+    return () => {
+      document.documentElement.style.scrollBehavior = 'auto';
+    };
+  }, []);
 
   // Fetch user profile
   const { data: user } = useQuery<UserType>({

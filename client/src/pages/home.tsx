@@ -37,6 +37,16 @@ export default function Home() {
     category: Category | null;
   }>({ isOpen: false, category: null });
 
+  // Smooth scroll effect when component mounts
+  useEffect(() => {
+    document.documentElement.style.scrollBehavior = 'smooth';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    
+    return () => {
+      document.documentElement.style.scrollBehavior = 'auto';
+    };
+  }, []);
+
   // Fetch categories
   const { data: categories = [] } = useQuery<Category[]>({
     queryKey: ['/api/categories'],

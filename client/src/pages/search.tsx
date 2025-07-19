@@ -17,6 +17,16 @@ export default function Search() {
   const [priceRange, setPriceRange] = useState<string>('');
   const [sortBy, setSortBy] = useState<string>('distance');
 
+  // Smooth scroll effect when component mounts
+  useEffect(() => {
+    document.documentElement.style.scrollBehavior = 'smooth';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    
+    return () => {
+      document.documentElement.style.scrollBehavior = 'auto';
+    };
+  }, []);
+
   // Get URL params
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.search);

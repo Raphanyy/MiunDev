@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useLocation } from 'wouter';
 import { Heart } from 'lucide-react';
@@ -10,6 +11,16 @@ import { Business } from '@shared/schema';
 
 export default function Favorites() {
   const [, setLocation] = useLocation();
+
+  // Smooth scroll effect when component mounts
+  useEffect(() => {
+    document.documentElement.style.scrollBehavior = 'smooth';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    
+    return () => {
+      document.documentElement.style.scrollBehavior = 'auto';
+    };
+  }, []);
 
   // Fetch user's favorite businesses
   const { data: favoriteBusinesses = [], isLoading } = useQuery<(Business & { categoryName?: string; distance?: number; isFavorited: boolean })[]>({
