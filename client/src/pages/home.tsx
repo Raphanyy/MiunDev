@@ -138,7 +138,7 @@ export default function Home() {
       {/* Melhores Experiências Section */}
 
       {/* Melhores Experiências Section */}
-      <section className="py-12 px-4 sm:px-6 lg:px-8 overflow-hidden">
+      <section className="py-12 px-4 sm:px-6 lg:px-8 overflow-hidden relative">
         <div className="max-w-7xl mx-auto">
           <div className="flex items-center justify-between mb-8">
             <h3 className="text-3xl font-bold gradient-text">Melhores Experiências</h3>
@@ -148,8 +148,8 @@ export default function Home() {
           </div>
 
           {/* Infinite Scrolling Cards Container */}
-          <div className="relative w-full overflow-hidden">
-            <div className="flex gap-8 animate-scroll-left">
+          <div className="relative w-full overflow-hidden carousel-container">
+            <div className="flex gap-8 animate-scroll-left relative z-10">
               {/* Cards duplicados para criar efeito infinito */}
               {[...Array(2)].map((_, setIndex) => (
                 <div key={setIndex} className="flex gap-8 min-w-fit">

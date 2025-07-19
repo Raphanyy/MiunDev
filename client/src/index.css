@@ -614,12 +614,25 @@
     box-sizing: border-box;
     border: 1px solid transparent;
     transition: all 0.3s ease;
-    margin: 2px; /* Add small margin to prevent border overlap */
+    margin: 2px;
+    position: relative;
+    z-index: 1;
   }
 
   .carousel-card:hover {
     border-color: currentColor;
     outline: none;
-    z-index: 10; /* Ensure hovered card appears above others */
+    z-index: 50 !important; /* Force card above all backgrounds */
     position: relative;
+  }
+
+  /* Ensure carousel container doesn't clip hover effects */
+  .carousel-container {
+    position: relative;
+    z-index: 1;
+  }
+
+  .carousel-container .flex {
+    position: relative;
+    z-index: 2;
   }
