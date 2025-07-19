@@ -145,13 +145,13 @@ export default function Landing() {
             <div className="hidden md:flex items-center space-x-6">
               <Button 
                 variant="ghost" 
-                onClick={() => setLocation('/app')}
+                onClick={() => setLocation('/auth')}
                 className="text-miun-text-secondary hover:text-white transition-all duration-200 hover:scale-105"
               >
                 Entrar
               </Button>
               <Button 
-                onClick={() => setLocation('/app')}
+                onClick={() => setLocation('/auth')}
                 className="premium-gradient text-white hover:shadow-lg hover:shadow-orange-500/25 transition-all duration-200 hover:scale-105"
               >
                 Começar Grátis
@@ -226,7 +226,7 @@ export default function Landing() {
           <div className="flex flex-col sm:flex-row gap-6 justify-center mb-20 animate-fade-up animation-delay-500">
             <Button 
               size="lg"
-              onClick={() => setLocation('/app')}
+              onClick={() => setLocation('/auth')}
               className="premium-gradient text-white hover:shadow-xl hover:shadow-orange-500/25 text-lg px-10 py-6 transition-all duration-300 hover:scale-105"
             >
               <Zap className="mr-2 w-5 h-5" />
