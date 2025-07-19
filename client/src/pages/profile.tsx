@@ -88,31 +88,9 @@ export default function Profile() {
     setLocation('/');
   };
 
-  const handleEditField = (field: string) => {
-    setEditingField(field);
-  };
+  // Funções simplificadas removidas (agora inline no componente)
 
-  const handleSaveField = (field: string) => {
-    const value = editValues[field as keyof typeof editValues];
-    updateFieldMutation.mutate({ field, value });
-  };
-
-  const handleCancelEdit = () => {
-    if (profile) {
-      setEditValues({
-        displayName: profile.displayName || '',
-        bio: profile.bio || '',
-        location: profile.location || '',
-      });
-    }
-    setEditingField(null);
-  };
-
-  const handleFieldChange = (field: string, value: string) => {
-    setEditValues(prev => ({ ...prev, [field]: value }));
-  };
-
-  // Componente para campo editável
+  // Componente para campo editável - movido para fora para evitar re-criação
   const EditableField = ({ 
     field, 
     label, 
@@ -139,7 +117,7 @@ export default function Profile() {
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => handleEditField(field)}
+              onClick={() => setEditingField(field)}
               className="h-auto p-1 text-miun-text-secondary hover:text-white"
             >
               <Pencil className="w-4 h-4" />
@@ -152,23 +130,28 @@ export default function Profile() {
             {type === 'textarea' ? (
               <Textarea
                 value={currentValue}
-                onChange={(e) => handleFieldChange(field, e.target.value)}
+                onChange={(e) => setEditValues(prev => ({ ...prev, [field]: e.target.value }))}
                 placeholder={placeholder}
                 className="bg-miun-dark border-miun-border text-white resize-none"
                 rows={3}
+                autoFocus
               />
             ) : (
               <Input
                 value={currentValue}
-                onChange={(e) => handleFieldChange(field, e.target.value)}
+                onChange={(e) => setEditValues(prev => ({ ...prev, [field]: e.target.value }))}
                 placeholder={placeholder}
                 className="bg-miun-dark border-miun-border text-white"
+                autoFocus
               />
             )}
             <div className="flex gap-2">
               <Button
                 size="sm"
-                onClick={() => handleSaveField(field)}
+                onClick={() => {
+                  const fieldValue = editValues[field as keyof typeof editValues];
+                  updateFieldMutation.mutate({ field, value: fieldValue });
+                }}
                 disabled={updateFieldMutation.isPending}
                 className="gradient-bg hover:opacity-90"
               >
@@ -178,7 +161,16 @@ export default function Profile() {
               <Button
                 size="sm"
                 variant="outline"
-                onClick={handleCancelEdit}
+                onClick={() => {
+                  if (profile) {
+                    setEditValues({
+                      displayName: profile.displayName || '',
+                      bio: profile.bio || '',
+                      location: profile.location || '',
+                    });
+                  }
+                  setEditingField(null);
+                }}
                 className="border-miun-border text-miun-text-secondary hover:text-white"
               >
                 <X className="w-4 h-4 mr-1" />
@@ -187,8 +179,8 @@ export default function Profile() {
             </div>
           </div>
         ) : (
-          <p className="text-white">
-            {value || 'Não definido'}
+          <p className="text-white min-h-[1.5rem] cursor-pointer" onClick={() => setEditingField(field)}>
+            {value || <span className="text-miun-text-muted">Clique para editar</span>}
           </p>
         )}
       </div>
