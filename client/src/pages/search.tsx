@@ -104,7 +104,7 @@ export default function Search() {
   };
 
   const handleBusinessClick = (businessId: number) => {
-    setLocation(`/app/business/${businessId}`);
+    setLocation(`/business/${businessId}`);
   };
 
   const handleToggleFavorite = (businessId: number) => {
@@ -172,133 +172,135 @@ export default function Search() {
           </div>
         </div>
       </div>
-      <section className="py-8 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-4xl mx-auto">
-          <h2 className="text-3xl font-bold mb-6 text-center">
-            Encontre o que você procura
-          </h2>
-          
-          <SearchBar
-            onSearch={handleSearch}
-            placeholder="Buscar estabelecimentos..."
-          />
-        </div>
-      </section>
 
       {/* Filters */}
-      <section className="py-4 px-4 sm:px-6 lg:px-8 border-b border-miun-border">
-        <div className="max-w-7xl mx-auto">
-          <div className="flex flex-wrap gap-4 items-center justify-between">
-            <div className="flex flex-wrap gap-4">
-              {/* Category Filter */}
-              <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-                <SelectTrigger className="w-48 bg-miun-card border-miun-border">
-                  <SelectValue placeholder="Categoria" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="">Todas as categorias</SelectItem>
-                  {categories.map((category) => (
-                    <SelectItem key={category.id} value={category.slug}>
-                      {category.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+      <section className="py-6 px-4 sm:px-6 lg:px-8 border-b border-miun-gray-800">
+        <div className="max-w-4xl mx-auto">
+          <div className="flex flex-wrap gap-4">
+            <Select value={selectedCategory} onValueChange={setSelectedCategory}>
+              <SelectTrigger className="w-48 bg-miun-card border-miun-border text-white">
+                <SelectValue placeholder="Categoria" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="">Todas as categorias</SelectItem>
+                {categories.map((category) => (
+                  <SelectItem key={category.id} value={category.slug}>
+                    {category.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
 
-              {/* Price Range Filter */}
-              <Select value={priceRange} onValueChange={setPriceRange}>
-                <SelectTrigger className="w-48 bg-miun-card border-miun-border">
-                  <SelectValue placeholder="Faixa de preço" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="">Qualquer preço</SelectItem>
-                  <SelectItem value="budget">Econômico (R$ 0-30)</SelectItem>
-                  <SelectItem value="moderate">Moderado (R$ 30-80)</SelectItem>
-                  <SelectItem value="expensive">Caro (R$ 80+)</SelectItem>
-                </SelectContent>
-              </Select>
+            <Select value={priceRange} onValueChange={setPriceRange}>
+              <SelectTrigger className="w-48 bg-miun-card border-miun-border text-white">
+                <SelectValue placeholder="Faixa de preço" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="">Qualquer preço</SelectItem>
+                <SelectItem value="$">$ - Económico</SelectItem>
+                <SelectItem value="$$">$$ - Moderado</SelectItem>
+                <SelectItem value="$$$">$$$ - Caro</SelectItem>
+                <SelectItem value="$$$$">$$$$ - Muito caro</SelectItem>
+              </SelectContent>
+            </Select>
 
-              {/* Sort Filter */}
-              <Select value={sortBy} onValueChange={setSortBy}>
-                <SelectTrigger className="w-48 bg-miun-card border-miun-border">
-                  <SelectValue placeholder="Ordenar por" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="distance">Distância</SelectItem>
-                  <SelectItem value="rating">Avaliação</SelectItem>
-                  <SelectItem value="name">Nome</SelectItem>
-                  <SelectItem value="price">Preço</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
+            <Select value={sortBy} onValueChange={setSortBy}>
+              <SelectTrigger className="w-48 bg-miun-card border-miun-border text-white">
+                <SelectValue placeholder="Ordenar por" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="distance">Distância</SelectItem>
+                <SelectItem value="rating">Avaliação</SelectItem>
+                <SelectItem value="name">Nome</SelectItem>
+                <SelectItem value="price">Preço</SelectItem>
+              </SelectContent>
+            </Select>
 
-            {/* Clear Filters */}
-            <Button
-              variant="outline"
-              onClick={clearFilters}
-              className="border-miun-border text-miun-text-secondary hover:text-white"
-            >
-              Limpar filtros
-            </Button>
+            {(searchQuery || selectedCategory || priceRange || sortBy !== 'distance') && (
+              <Button
+                variant="outline"
+                onClick={clearFilters}
+                className="text-miun-text-secondary border-miun-border hover:bg-miun-card"
+              >
+                Limpar filtros
+              </Button>
+            )}
           </div>
         </div>
       </section>
 
       {/* Results */}
       <section className="py-8 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto">
-          {isLoading ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {Array.from({ length: 6 }).map((_, i) => (
-                <div
-                  key={i}
-                  className="bg-miun-card border border-miun-border rounded-2xl overflow-hidden animate-pulse"
-                >
-                  <div className="w-full h-48 bg-miun-border" />
-                  <div className="p-6">
-                    <div className="h-6 bg-miun-border rounded mb-2" />
-                    <div className="h-4 bg-miun-border rounded mb-2 w-2/3" />
-                    <div className="h-4 bg-miun-border rounded w-1/2" />
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : searchResults.length > 0 ? (
+        <div className="max-w-4xl mx-auto">
+          {(searchQuery || selectedCategory) ? (
             <>
-              <div className="flex justify-between items-center mb-6">
-                <h3 className="text-xl font-semibold">
-                  {searchResults.length} resultados encontrados
-                </h3>
+              <div className="mb-6">
+                <h2 className="text-2xl font-bold mb-2">
+                  {searchQuery ? `Resultados para "${searchQuery}"` : 'Resultados da busca'}
+                </h2>
+                <p className="text-miun-text-secondary">
+                  {isLoading ? 'Buscando...' : `${searchResults.length} negócios encontrados`}
+                </p>
               </div>
-              
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {searchResults.map((business) => (
-                  <BusinessCard
-                    key={business.id}
-                    business={business}
-                    onClick={() => handleBusinessClick(business.id)}
-                    onToggleFavorite={handleToggleFavorite}
-                  />
-                ))}
-              </div>
+
+              {isLoading ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {Array.from({ length: 6 }).map((_, i) => (
+                    <div
+                      key={i}
+                      className="bg-miun-card border border-miun-border rounded-2xl overflow-hidden animate-pulse"
+                    >
+                      <div className="w-full h-48 bg-miun-border" />
+                      <div className="p-6">
+                        <div className="h-6 bg-miun-border rounded mb-2" />
+                        <div className="h-4 bg-miun-border rounded mb-2 w-2/3" />
+                        <div className="h-4 bg-miun-border rounded w-1/2" />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : searchResults.length > 0 ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {searchResults.map((business) => (
+                    <BusinessCard
+                      key={business.id}
+                      business={business}
+                      onClick={() => handleBusinessClick(business.id)}
+                      onToggleFavorite={() => handleToggleFavorite(business.id)}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center py-12">
+                  <p className="text-miun-text-secondary text-lg">
+                    Nenhum negócio encontrado para sua busca.
+                  </p>
+                  <p className="text-miun-text-muted mt-2">
+                    Tente ajustar os filtros ou use termos diferentes.
+                  </p>
+                </div>
+              )}
             </>
-          ) : (searchQuery || selectedCategory) ? (
-            <div className="text-center py-12">
-              <p className="text-miun-text-secondary text-lg mb-4">
-                Nenhum resultado encontrado para sua busca.
-              </p>
-              <Button
-                onClick={clearFilters}
-                className="gradient-bg text-white hover:opacity-90"
-              >
-                Limpar filtros
-              </Button>
-            </div>
           ) : (
             <div className="text-center py-12">
-              <p className="text-miun-text-secondary text-lg">
-                Digite algo para começar a buscar estabelecimentos.
+              <h2 className="text-3xl font-bold mb-6">
+                Encontre o que você procura
+              </h2>
+              <p className="text-miun-text-secondary text-lg mb-8">
+                Use a barra de busca acima para encontrar negócios locais.
               </p>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-2xl mx-auto">
+                {categories.slice(0, 4).map((category) => (
+                  <button
+                    key={category.id}
+                    onClick={() => setSelectedCategory(category.slug)}
+                    className="p-4 bg-miun-card border border-miun-border rounded-2xl hover:border-orange-500 transition-colors"
+                  >
+                    <div className="text-2xl mb-2">{category.icon}</div>
+                    <div className="text-sm font-medium">{category.name}</div>
+                  </button>
+                ))}
+              </div>
             </div>
           )}
         </div>

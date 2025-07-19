@@ -9,10 +9,10 @@ export function BottomNavigation() {
   if (!isMobile) return null; // Only show on mobile
 
   const navItems = [
-    { href: '/app', icon: Home, label: 'Início' },
-    { href: '/app/search', icon: Search, label: 'Buscar' },
-    { href: '/app/favorites', icon: Heart, label: 'Favoritos' },
-    { href: '/app/profile', icon: User, label: 'Perfil' },
+    { href: '/', icon: Home, label: 'Início' },
+    { href: '/search', icon: Search, label: 'Buscar' },
+    { href: '/favorites', icon: Heart, label: 'Favoritos' },
+    { href: '/profile', icon: User, label: 'Perfil' },
   ];
 
   return (

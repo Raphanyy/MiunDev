@@ -28,7 +28,7 @@ export default function Favorites() {
   });
 
   const handleBusinessClick = (businessId: number) => {
-    setLocation(`/app/business/${businessId}`);
+    setLocation(`/business/${businessId}`);
   };
 
   const handleToggleFavorite = (businessId: number) => {
@@ -94,16 +94,21 @@ export default function Favorites() {
             </>
           ) : (
             <div className="text-center py-12">
-              <Heart className="w-16 h-16 text-miun-text-secondary mx-auto mb-4" />
-              <h3 className="text-xl font-semibold mb-4">Nenhum favorito ainda</h3>
-              <p className="text-miun-text-secondary mb-6 max-w-md mx-auto">
-                Explore estabelecimentos e adicione-os aos seus favoritos para encontrá-los facilmente depois.
+              <div className="w-16 h-16 mx-auto mb-4 bg-miun-card rounded-full flex items-center justify-center">
+                <Heart className="w-8 h-8 text-miun-text-muted" />
+              </div>
+              <h3 className="text-xl font-semibold mb-2">Nenhum favorito ainda</h3>
+              <p className="text-miun-text-secondary text-lg mb-4">
+                Você ainda não tem negócios favoritos.
               </p>
-              <Button
-                onClick={() => setLocation('/app/search')}
-                className="gradient-bg text-white hover:opacity-90"
+              <p className="text-miun-text-muted">
+                Explore nossa plataforma e adicione seus locais favoritos!
+              </p>
+              <Button 
+                onClick={() => setLocation('/search')} 
+                className="mt-6 gradient-bg hover:opacity-90"
               >
-                Descobrir estabelecimentos
+                Explorar negócios
               </Button>
             </div>
           )}
