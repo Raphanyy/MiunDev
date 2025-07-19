@@ -93,7 +93,18 @@ export default function Home() {
       {/* Categories Section */}
       <section className="py-12 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto">
-          <h3 className="text-2xl font-bold mb-8 text-center">Explore por categoria</h3>
+          <div className="flex justify-between items-center mb-8">
+            <h3 className="text-2xl font-bold">Explore por categoria</h3>
+            <button
+              onClick={() => setLocation('/app/search')}
+              className="text-orange-500 hover:text-orange-400 font-medium text-sm transition-all duration-200 hover:underline flex items-center gap-1"
+            >
+              Ver todas
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          </div>
 
           <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
             {categories.map((category) => {
