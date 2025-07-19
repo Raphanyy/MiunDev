@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { User, MapPin, Star, Heart, Settings, LogOut, Edit, Calendar } from 'lucide-react';
+import { User, MapPin, Star, Heart, Settings, LogOut, Edit, Calendar, Pencil, Save, X, Check } from 'lucide-react';
 import { useLocation } from 'wouter';
 import { Navbar } from '@/components/navbar';
 import { BottomNavigation } from '@/components/bottom-navigation';
@@ -16,8 +16,8 @@ import { useToast } from '@/hooks/use-toast';
 
 export default function Profile() {
   const [activeTab, setActiveTab] = useState('profile');
-  const [isEditing, setIsEditing] = useState(false);
-  const [editForm, setEditForm] = useState({
+  const [editingField, setEditingField] = useState<string | null>(null);
+  const [editValues, setEditValues] = useState({
     displayName: '',
     bio: '',
     location: '',
@@ -50,37 +50,32 @@ export default function Profile() {
     queryKey: ['/api/user/stats'],
   });
 
-  // Update profile mutation
-  const updateProfileMutation = useMutation({
-    mutationFn: async (profileData: Partial<UserProfile>) => {
-      if (profile) {
-        return await apiRequest('PUT', '/api/profile', profileData);
-      } else {
-        return await apiRequest('POST', '/api/profile', profileData);
-      }
+  // Individual field update mutation
+  const updateFieldMutation = useMutation({
+    mutationFn: async ({ field, value }: { field: string; value: string }) => {
+      return await apiRequest('PUT', '/api/profile', { [field]: value });
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/profile'] });
-      queryClient.invalidateQueries({ queryKey: ['/api/user/stats'] });
-      setIsEditing(false);
+    onSuccess: (_, { field }) => {
       toast({
-        title: "Perfil atualizado",
-        description: "Suas informações foram salvas com sucesso.",
+        title: "Campo atualizado",
+        description: `${field === 'displayName' ? 'Nome' : field === 'bio' ? 'Bio' : 'Localização'} atualizado com sucesso.`,
       });
+      setEditingField(null);
+      queryClient.invalidateQueries({ queryKey: ['/api/profile'] });
     },
-    onError: () => {
+    onError: (error: any) => {
       toast({
-        title: "Erro",
-        description: "Não foi possível atualizar o perfil. Tente novamente.",
+        title: "Erro ao atualizar",
+        description: error.message || "Erro ao salvar alteração",
         variant: "destructive",
       });
     },
   });
 
-  // Initialize edit form when profile loads
+  // Initialize edit values when profile loads
   useEffect(() => {
     if (profile) {
-      setEditForm({
+      setEditValues({
         displayName: profile.displayName || '',
         bio: profile.bio || '',
         location: profile.location || '',
@@ -93,8 +88,111 @@ export default function Profile() {
     setLocation('/');
   };
 
-  const handleSaveProfile = () => {
-    updateProfileMutation.mutate(editForm);
+  const handleEditField = (field: string) => {
+    setEditingField(field);
+  };
+
+  const handleSaveField = (field: string) => {
+    const value = editValues[field as keyof typeof editValues];
+    updateFieldMutation.mutate({ field, value });
+  };
+
+  const handleCancelEdit = () => {
+    if (profile) {
+      setEditValues({
+        displayName: profile.displayName || '',
+        bio: profile.bio || '',
+        location: profile.location || '',
+      });
+    }
+    setEditingField(null);
+  };
+
+  const handleFieldChange = (field: string, value: string) => {
+    setEditValues(prev => ({ ...prev, [field]: value }));
+  };
+
+  // Componente para campo editável
+  const EditableField = ({ 
+    field, 
+    label, 
+    value, 
+    type = 'input',
+    placeholder 
+  }: { 
+    field: string; 
+    label: string; 
+    value: string; 
+    type?: 'input' | 'textarea';
+    placeholder?: string;
+  }) => {
+    const isEditing = editingField === field;
+    const currentValue = editValues[field as keyof typeof editValues];
+
+    return (
+      <div className="space-y-2">
+        <div className="flex items-center justify-between">
+          <label className="text-sm font-medium text-miun-text-secondary">
+            {label}
+          </label>
+          {!isEditing && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => handleEditField(field)}
+              className="h-auto p-1 text-miun-text-secondary hover:text-white"
+            >
+              <Pencil className="w-4 h-4" />
+            </Button>
+          )}
+        </div>
+        
+        {isEditing ? (
+          <div className="space-y-2">
+            {type === 'textarea' ? (
+              <Textarea
+                value={currentValue}
+                onChange={(e) => handleFieldChange(field, e.target.value)}
+                placeholder={placeholder}
+                className="bg-miun-dark border-miun-border text-white resize-none"
+                rows={3}
+              />
+            ) : (
+              <Input
+                value={currentValue}
+                onChange={(e) => handleFieldChange(field, e.target.value)}
+                placeholder={placeholder}
+                className="bg-miun-dark border-miun-border text-white"
+              />
+            )}
+            <div className="flex gap-2">
+              <Button
+                size="sm"
+                onClick={() => handleSaveField(field)}
+                disabled={updateFieldMutation.isPending}
+                className="gradient-bg hover:opacity-90"
+              >
+                <Check className="w-4 h-4 mr-1" />
+                Salvar
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={handleCancelEdit}
+                className="border-miun-border text-miun-text-secondary hover:text-white"
+              >
+                <X className="w-4 h-4 mr-1" />
+                Cancelar
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <p className="text-white">
+            {value || 'Não definido'}
+          </p>
+        )}
+      </div>
+    );
   };
 
   const tabs = [
@@ -183,25 +281,26 @@ export default function Profile() {
                 <CardHeader>
                   <CardTitle>Informações do Perfil</CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-4">
-                  <div>
-                    <label className="text-sm font-medium text-miun-text-secondary">
-                      Nome de exibição
-                    </label>
-                    <p className="text-white">{profile?.displayName || 'Não definido'}</p>
-                  </div>
-                  <div>
-                    <label className="text-sm font-medium text-miun-text-secondary">
-                      Bio
-                    </label>
-                    <p className="text-white">{profile?.bio || 'Não definido'}</p>
-                  </div>
-                  <div>
-                    <label className="text-sm font-medium text-miun-text-secondary">
-                      Localização
-                    </label>
-                    <p className="text-white">{profile?.location || 'Não definido'}</p>
-                  </div>
+                <CardContent className="space-y-6">
+                  <EditableField
+                    field="displayName"
+                    label="Nome de exibição"
+                    value={profile?.displayName || ''}
+                    placeholder="Como você gostaria de ser chamado?"
+                  />
+                  <EditableField
+                    field="bio"
+                    label="Bio"
+                    value={profile?.bio || ''}
+                    type="textarea"
+                    placeholder="Conte um pouco sobre você..."
+                  />
+                  <EditableField
+                    field="location"
+                    label="Localização"
+                    value={profile?.location || ''}
+                    placeholder="Cidade, Estado"
+                  />
                 </CardContent>
               </Card>
 
