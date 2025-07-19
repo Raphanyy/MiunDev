@@ -149,13 +149,13 @@ export default function Home() {
 
           {/* Infinite Scrolling Cards Container */}
           <div className="relative w-full overflow-hidden">
-            <div className="flex gap-6 animate-scroll-left">
+            <div className="flex gap-8 animate-scroll-left">
               {/* Cards duplicados para criar efeito infinito */}
               {[...Array(2)].map((_, setIndex) => (
-                <div key={setIndex} className="flex gap-6 min-w-fit">
+                <div key={setIndex} className="flex gap-8 min-w-fit">
                   
                   {/* Card 1 - Restaurante */}
-                  <div className="w-80 flex-shrink-0 relative bg-gradient-to-br from-miun-card/80 to-miun-card/40 backdrop-blur-lg rounded-2xl overflow-hidden border border-orange-500/20 hover:border-orange-500/60 transition-all duration-500 group cursor-pointer transform hover:scale-105 hover:rotate-1 shadow-2xl hover:shadow-orange-500/20">
+                  <div className="w-80 flex-shrink-0 relative bg-gradient-to-br from-miun-card/80 to-miun-card/40 backdrop-blur-lg rounded-2xl overflow-hidden carousel-card border-orange-500/20 hover:border-orange-500/60 group cursor-pointer transform hover:scale-105 hover:rotate-1 shadow-2xl hover:shadow-orange-500/20">
                     <div className="absolute inset-0 bg-gradient-to-br from-orange-500/10 to-pink-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
                     <div className="absolute top-4 left-4 w-2 h-2 bg-orange-500/60 rounded-full animate-pulse"></div>
                     <div className="absolute bottom-6 right-6 w-1 h-1 bg-pink-500/60 rounded-full animate-pulse delay-300"></div>
@@ -205,7 +205,7 @@ export default function Home() {
                   </div>
 
                   {/* Card 2 - Lazer */}
-                  <div className="w-80 flex-shrink-0 relative bg-gradient-to-br from-miun-card/80 to-miun-card/40 backdrop-blur-lg rounded-2xl overflow-hidden border border-pink-500/20 hover:border-pink-500/60 transition-all duration-500 group cursor-pointer transform hover:scale-105 hover:rotate-1 shadow-2xl hover:shadow-pink-500/20">
+                  <div className="w-80 flex-shrink-0 relative bg-gradient-to-br from-miun-card/80 to-miun-card/40 backdrop-blur-lg rounded-2xl overflow-hidden carousel-card border-pink-500/20 hover:border-pink-500/60 group cursor-pointer transform hover:scale-105 hover:rotate-1 shadow-2xl hover:shadow-pink-500/20">
                     <div className="absolute inset-0 bg-gradient-to-br from-pink-500/10 to-purple-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
                     <div className="absolute top-4 left-4 w-2 h-2 bg-pink-500/60 rounded-full animate-pulse"></div>
                     <div className="absolute bottom-6 right-6 w-1 h-1 bg-purple-500/60 rounded-full animate-pulse delay-300"></div>
@@ -253,7 +253,7 @@ export default function Home() {
                   </div>
 
                   {/* Card 3 - Mercados */}
-                  <div className="w-80 flex-shrink-0 relative bg-gradient-to-br from-miun-card/80 to-miun-card/40 backdrop-blur-lg rounded-2xl overflow-hidden border border-blue-500/20 hover:border-blue-500/60 transition-all duration-500 group cursor-pointer transform hover:scale-105 hover:rotate-1 shadow-2xl hover:shadow-blue-500/20">
+                  <div className="w-80 flex-shrink-0 relative bg-gradient-to-br from-miun-card/80 to-miun-card/40 backdrop-blur-lg rounded-2xl overflow-hidden carousel-card border-blue-500/20 hover:border-blue-500/60 group cursor-pointer transform hover:scale-105 hover:rotate-1 shadow-2xl hover:shadow-blue-500/20">
                     <div className="absolute inset-0 bg-gradient-to-br from-blue-500/10 to-cyan-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
                     <div className="absolute top-4 left-4 w-2 h-2 bg-blue-500/60 rounded-full animate-pulse"></div>
                     <div className="absolute bottom-6 right-6 w-1 h-1 bg-cyan-500/60 rounded-full animate-pulse delay-300"></div>
@@ -301,7 +301,7 @@ export default function Home() {
                   </div>
 
                   {/* Card 4 - Hotéis */}
-                  <div className="w-80 flex-shrink-0 relative bg-gradient-to-br from-miun-card/80 to-miun-card/40 backdrop-blur-lg rounded-2xl overflow-hidden border border-purple-500/20 hover:border-purple-500/60 transition-all duration-500 group cursor-pointer transform hover:scale-105 hover:rotate-1 shadow-2xl hover:shadow-purple-500/20">
+                  <div className="w-80 flex-shrink-0 relative bg-gradient-to-br from-miun-card/80 to-miun-card/40 backdrop-blur-lg rounded-2xl overflow-hidden carousel-card border-purple-500/20 hover:border-purple-500/60 group cursor-pointer transform hover:scale-105 hover:rotate-1 shadow-2xl hover:shadow-purple-500/20">
                     <div className="absolute inset-0 bg-gradient-to-br from-purple-500/10 to-indigo-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
                     <div className="absolute top-4 left-4 w-2 h-2 bg-purple-500/60 rounded-full animate-pulse"></div>
                     <div className="absolute bottom-6 right-6 w-1 h-1 bg-indigo-500/60 rounded-full animate-pulse delay-300"></div>
@@ -349,7 +349,7 @@ export default function Home() {
                   </div>
 
                   {/* Card 5 - Saúde */}
-                  <div className="w-80 flex-shrink-0 relative bg-gradient-to-br from-miun-card/80 to-miun-card/40 backdrop-blur-lg rounded-2xl overflow-hidden border border-green-500/20 hover:border-green-500/60 transition-all duration-500 group cursor-pointer transform hover:scale-105 hover:rotate-1 shadow-2xl hover:shadow-green-500/20">
+                  <div className="w-80 flex-shrink-0 relative bg-gradient-to-br from-miun-card/80 to-miun-card/40 backdrop-blur-lg rounded-2xl overflow-hidden carousel-card border-green-500/20 hover:border-green-500/60 group cursor-pointer transform hover:scale-105 hover:rotate-1 shadow-2xl hover:shadow-green-500/20">
                     <div className="absolute inset-0 bg-gradient-to-br from-green-500/10 to-emerald-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
                     <div className="absolute top-4 left-4 w-2 h-2 bg-green-500/60 rounded-full animate-pulse"></div>
                     <div className="absolute bottom-6 right-6 w-1 h-1 bg-emerald-500/60 rounded-full animate-pulse delay-300"></div>

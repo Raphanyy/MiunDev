@@ -608,3 +608,18 @@
       transform: translateX(-50%);
     }
   }
+
+  /* Fix for carousel card borders */
+  .carousel-card {
+    box-sizing: border-box;
+    border: 1px solid transparent;
+    transition: all 0.3s ease;
+    margin: 2px; /* Add small margin to prevent border overlap */
+  }
+
+  .carousel-card:hover {
+    border-color: currentColor;
+    outline: none;
+    z-index: 10; /* Ensure hovered card appears above others */
+    position: relative;
+  }
