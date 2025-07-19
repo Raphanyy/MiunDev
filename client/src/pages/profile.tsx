@@ -15,7 +15,7 @@ import { apiRequest } from '@/lib/queryClient';
 import { useToast } from '@/hooks/use-toast';
 
 export default function Profile() {
-  const [activeTab, setActiveTab] = useState('profile');
+  
   const [editingField, setEditingField] = useState<string | null>(null);
   const [editValues, setEditValues] = useState({
     displayName: '',
@@ -104,11 +104,7 @@ export default function Profile() {
     setLocation('/');
   };
 
-  // Componente simples para evitar problemas de estado
-
-  const tabs = [
-    { id: 'profile', label: 'Perfil', icon: User },
-  ];
+  
 
   return (
     <div className="min-h-screen bg-miun-black text-white pb-16 md:pb-0">
@@ -172,30 +168,10 @@ export default function Profile() {
         </div>
       </section>
 
-      {/* Tabs Simples */}
+      {/* Profile Content */}
       <section className="px-4 sm:px-6 lg:px-8">
         <div className="max-w-4xl mx-auto">
-          <div className="flex justify-center mb-8">
-            <div className="flex bg-miun-card rounded-lg p-1 border border-miun-border">
-              {tabs.map((tab) => (
-                <button
-                  key={tab.id}
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`flex items-center px-6 py-3 rounded-md text-sm font-medium transition-all ${
-                    activeTab === tab.id
-                      ? 'gradient-bg text-black'
-                      : 'text-miun-text-secondary hover:text-white'
-                  }`}
-                >
-                  <tab.icon className="w-4 h-4 mr-2" />
-                  {tab.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Tab Content */}
-          {activeTab === 'profile' && (
+          <div className="space-y-6">
             <div className="space-y-6">
               {/* Profile Information */}
               <Card className="bg-miun-card border-miun-border">
@@ -582,9 +558,6 @@ export default function Profile() {
                 </CardContent>
               </Card>
             </div>
-          )}
-
-
         </div>
       </section>
 
