@@ -113,18 +113,18 @@ export default function Profile() {
             {/* Avatar */}
             <Avatar className="w-24 h-24">
               <AvatarFallback className="bg-miun-card text-2xl">
-                {user?.fullName?.charAt(0) || user?.username?.charAt(0) || 'U'}
+                {profile?.displayName?.charAt(0) || 'U'}
               </AvatarFallback>
             </Avatar>
 
             {/* User Info */}
             <div className="flex-1 text-center md:text-left">
               <h2 className="text-3xl font-bold mb-2">
-                {user?.fullName || user?.username || 'Usuário'}
+                {profile?.displayName || 'Usuário'}
               </h2>
               <div className="flex items-center justify-center md:justify-start text-miun-text-secondary mb-4">
                 <MapPin className="w-4 h-4 mr-2" />
-                <span>{user?.location || 'Localização não definida'}</span>
+                <span>{profile?.location || 'Localização não definida'}</span>
               </div>
 
               {/* Stats */}
@@ -138,15 +138,15 @@ export default function Profile() {
                   </div>
                   <div className="text-center">
                     <div className="text-xl font-bold text-orange-500">
-                      {stats.totalReviews}
+                      {stats.totalSearches || 0}
                     </div>
-                    <div className="text-sm text-miun-text-secondary">Avaliações</div>
+                    <div className="text-sm text-miun-text-secondary">Buscas</div>
                   </div>
                   <div className="text-center">
                     <div className="text-xl font-bold text-orange-500">
-                      {stats.averageRating > 0 ? stats.averageRating.toFixed(1) : '0.0'}
+                      {stats.recentSearches?.length || 0}
                     </div>
-                    <div className="text-sm text-miun-text-secondary">Nota média</div>
+                    <div className="text-sm text-miun-text-secondary">Recentes</div>
                   </div>
                 </div>
               )}
@@ -186,27 +186,21 @@ export default function Profile() {
                 <CardContent className="space-y-4">
                   <div>
                     <label className="text-sm font-medium text-miun-text-secondary">
-                      Nome de usuário
+                      Nome de exibição
                     </label>
-                    <p className="text-white">{user?.username || 'Não definido'}</p>
+                    <p className="text-white">{profile?.displayName || 'Não definido'}</p>
                   </div>
                   <div>
                     <label className="text-sm font-medium text-miun-text-secondary">
-                      Email
+                      Bio
                     </label>
-                    <p className="text-white">{user?.email || 'Não definido'}</p>
-                  </div>
-                  <div>
-                    <label className="text-sm font-medium text-miun-text-secondary">
-                      Nome completo
-                    </label>
-                    <p className="text-white">{user?.fullName || 'Não definido'}</p>
+                    <p className="text-white">{profile?.bio || 'Não definido'}</p>
                   </div>
                   <div>
                     <label className="text-sm font-medium text-miun-text-secondary">
                       Localização
                     </label>
-                    <p className="text-white">{user?.location || 'Não definida'}</p>
+                    <p className="text-white">{profile?.location || 'Não definido'}</p>
                   </div>
                 </CardContent>
               </Card>
