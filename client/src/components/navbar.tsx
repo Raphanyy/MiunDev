@@ -22,33 +22,25 @@ export function Navbar() {
 
           {/* Desktop Navigation */}
           <nav className="hidden md:flex space-x-8">
-            <Link href="/app">
-              <a className={`transition-colors ${
-                location === '/app' ? 'text-white' : 'text-miun-text-secondary hover:text-orange-500'
-              }`}>
-                Início
-              </a>
+            <Link href="/app" className={`transition-colors ${
+              location === '/app' ? 'text-white' : 'text-miun-text-secondary hover:text-orange-500'
+            }`}>
+              Início
             </Link>
-            <Link href="/app/search">
-              <a className={`transition-colors ${
-                location === '/app/search' ? 'text-white' : 'text-miun-text-secondary hover:text-orange-500'
-              }`}>
-                Buscar
-              </a>
+            <Link href="/app/search" className={`transition-colors ${
+              location === '/app/search' ? 'text-white' : 'text-miun-text-secondary hover:text-orange-500'
+            }`}>
+              Buscar
             </Link>
-            <Link href="/app/favorites">
-              <a className={`transition-colors ${
-                location === '/app/favorites' ? 'text-white' : 'text-miun-text-secondary hover:text-orange-500'
-              }`}>
-                Favoritos
-              </a>
+            <Link href="/app/favorites" className={`transition-colors ${
+              location === '/app/favorites' ? 'text-white' : 'text-miun-text-secondary hover:text-orange-500'
+            }`}>
+              Favoritos
             </Link>
-            <Link href="/app/profile">
-              <a className={`transition-colors ${
-                location === '/app/profile' ? 'text-white' : 'text-miun-text-secondary hover:text-orange-500'
-              }`}>
-                Perfil
-              </a>
+            <Link href="/app/profile" className={`transition-colors ${
+              location === '/app/profile' ? 'text-white' : 'text-miun-text-secondary hover:text-orange-500'
+            }`}>
+              Perfil
             </Link>
           </nav>
 

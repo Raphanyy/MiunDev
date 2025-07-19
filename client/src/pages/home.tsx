@@ -112,6 +112,200 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {/* Melhores Experiências Section */}
+      <section className="py-12 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto">
+          <div className="flex items-center justify-between mb-8">
+            <h3 className="text-3xl font-bold gradient-text">Melhores Experiências</h3>
+            <div className="hidden md:block text-miun-text-secondary text-sm">
+              Experiências premium selecionadas
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
+            {/* Card 1 - Restaurante */}
+            <div className="relative bg-miun-card rounded-xl overflow-hidden border border-miun-border/30 hover:border-orange-500/50 transition-all duration-300 group cursor-pointer">
+              <div className="absolute top-3 right-3 z-10">
+                <div className="w-6 h-6 rounded-full premium-gradient flex items-center justify-center animate-pulse">
+                  <span className="text-white text-xs">⭐</span>
+                </div>
+              </div>
+              
+              <div className="aspect-[4/3] bg-gradient-to-br from-orange-500/20 to-pink-500/20 relative overflow-hidden">
+                <div className="absolute inset-0 opacity-30"></div>
+              </div>
+              
+              <div className="p-4">
+                <div className="flex items-center gap-2 mb-2">
+                  <span className="bg-orange-500/20 text-orange-500 px-2 py-1 rounded-full text-xs font-medium">
+                    Comida
+                  </span>
+                  <span className="text-miun-text-secondary text-xs">São Paulo</span>
+                </div>
+                
+                <h4 className="font-semibold text-white mb-2 group-hover:text-orange-500 transition-colors">
+                  Bistrô Premium
+                </h4>
+                
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-1">
+                    <Heart className="w-4 h-4 text-pink-500 fill-current" />
+                    <span className="text-sm text-miun-text-secondary">1.2k</span>
+                  </div>
+                  <div className="text-xs text-miun-text-secondary">
+                    Experiência única
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Card 2 - Hotel */}
+            <div className="relative bg-miun-card rounded-xl overflow-hidden border border-miun-border/30 hover:border-orange-500/50 transition-all duration-300 group cursor-pointer">
+              <div className="absolute top-3 right-3 z-10">
+                <div className="w-6 h-6 rounded-full premium-gradient flex items-center justify-center animate-pulse">
+                  <span className="text-white text-xs">⭐</span>
+                </div>
+              </div>
+              
+              <div className="aspect-[4/3] bg-gradient-to-br from-blue-500/20 to-purple-500/20 relative overflow-hidden">
+                <div className="absolute inset-0 opacity-30"></div>
+              </div>
+              
+              <div className="p-4">
+                <div className="flex items-center gap-2 mb-2">
+                  <span className="bg-blue-500/20 text-blue-400 px-2 py-1 rounded-full text-xs font-medium">
+                    Hotéis
+                  </span>
+                  <span className="text-miun-text-secondary text-xs">Rio de Janeiro</span>
+                </div>
+                
+                <h4 className="font-semibold text-white mb-2 group-hover:text-orange-500 transition-colors">
+                  Resort Luxo
+                </h4>
+                
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-1">
+                    <Heart className="w-4 h-4 text-pink-500 fill-current" />
+                    <span className="text-sm text-miun-text-secondary">890</span>
+                  </div>
+                  <div className="text-xs text-miun-text-secondary">
+                    Vista paradisíaca
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Card 3 - Lazer */}
+            <div className="relative bg-miun-card rounded-xl overflow-hidden border border-miun-border/30 hover:border-orange-500/50 transition-all duration-300 group cursor-pointer">
+              <div className="absolute top-3 right-3 z-10">
+                <div className="w-6 h-6 rounded-full premium-gradient flex items-center justify-center animate-pulse">
+                  <span className="text-white text-xs">⭐</span>
+                </div>
+              </div>
+              
+              <div className="aspect-[4/3] bg-gradient-to-br from-green-500/20 to-teal-500/20 relative overflow-hidden">
+                <div className="absolute inset-0 opacity-30"></div>
+              </div>
+              
+              <div className="p-4">
+                <div className="flex items-center gap-2 mb-2">
+                  <span className="bg-green-500/20 text-green-400 px-2 py-1 rounded-full text-xs font-medium">
+                    Lazer
+                  </span>
+                  <span className="text-miun-text-secondary text-xs">Belo Horizonte</span>
+                </div>
+                
+                <h4 className="font-semibold text-white mb-2 group-hover:text-orange-500 transition-colors">
+                  Parque Aventura
+                </h4>
+                
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-1">
+                    <Heart className="w-4 h-4 text-pink-500 fill-current" />
+                    <span className="text-sm text-miun-text-secondary">2.1k</span>
+                  </div>
+                  <div className="text-xs text-miun-text-secondary">
+                    Aventura radical
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Card 4 - Saúde */}
+            <div className="relative bg-miun-card rounded-xl overflow-hidden border border-miun-border/30 hover:border-orange-500/50 transition-all duration-300 group cursor-pointer">
+              <div className="absolute top-3 right-3 z-10">
+                <div className="w-6 h-6 rounded-full premium-gradient flex items-center justify-center animate-pulse">
+                  <span className="text-white text-xs">⭐</span>
+                </div>
+              </div>
+              
+              <div className="aspect-[4/3] bg-gradient-to-br from-red-500/20 to-pink-500/20 relative overflow-hidden">
+                <div className="absolute inset-0 opacity-30"></div>
+              </div>
+              
+              <div className="p-4">
+                <div className="flex items-center gap-2 mb-2">
+                  <span className="bg-red-500/20 text-red-400 px-2 py-1 rounded-full text-xs font-medium">
+                    Saúde
+                  </span>
+                  <span className="text-miun-text-secondary text-xs">Salvador</span>
+                </div>
+                
+                <h4 className="font-semibold text-white mb-2 group-hover:text-orange-500 transition-colors">
+                  Spa Wellness
+                </h4>
+                
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-1">
+                    <Heart className="w-4 h-4 text-pink-500 fill-current" />
+                    <span className="text-sm text-miun-text-secondary">650</span>
+                  </div>
+                  <div className="text-xs text-miun-text-secondary">
+                    Relaxamento total
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Card 5 - Serviços */}
+            <div className="relative bg-miun-card rounded-xl overflow-hidden border border-miun-border/30 hover:border-orange-500/50 transition-all duration-300 group cursor-pointer">
+              <div className="absolute top-3 right-3 z-10">
+                <div className="w-6 h-6 rounded-full premium-gradient flex items-center justify-center animate-pulse">
+                  <span className="text-white text-xs">⭐</span>
+                </div>
+              </div>
+              
+              <div className="aspect-[4/3] bg-gradient-to-br from-purple-500/20 to-indigo-500/20 relative overflow-hidden">
+                <div className="absolute inset-0 opacity-30"></div>
+              </div>
+              
+              <div className="p-4">
+                <div className="flex items-center gap-2 mb-2">
+                  <span className="bg-purple-500/20 text-purple-400 px-2 py-1 rounded-full text-xs font-medium">
+                    Serviços
+                  </span>
+                  <span className="text-miun-text-secondary text-xs">Brasília</span>
+                </div>
+                
+                <h4 className="font-semibold text-white mb-2 group-hover:text-orange-500 transition-colors">
+                  Studio Premium
+                </h4>
+                
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-1">
+                    <Heart className="w-4 h-4 text-pink-500 fill-current" />
+                    <span className="text-sm text-miun-text-secondary">1.5k</span>
+                  </div>
+                  <div className="text-xs text-miun-text-secondary">
+                    Qualidade excepcional
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
       {/* Featured Businesses */}
       <section className="py-12 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto">
