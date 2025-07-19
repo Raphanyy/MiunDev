@@ -124,19 +124,10 @@ function Landing() {
 
   return (
     <div className="min-h-screen bg-miun-black text-white dynamic-bg">
-      {/* Global Floating Particles */}
-      <div className="floating-particles">
-        {[...Array(25)].map((_, i) => (
-          <div
-            key={i}
-            className={`particle particle-${(i % 3) + 1}`}
-            style={{
-              left: `${Math.random() * 100}%`,
-              animationDelay: `${Math.random() * 20}s`,
-              animationDuration: `${20 + Math.random() * 15}s`
-            }}
-          />
-        ))}
+      {/* Simplified Background Effects */}
+      <div className="absolute inset-0 pointer-events-none opacity-30">
+        <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-orange-500/10 rounded-full blur-3xl"></div>
+        <div className="absolute bottom-1/4 right-1/4 w-64 h-64 bg-pink-500/10 rounded-full blur-3xl"></div>
       </div>
 
       {/* Header - Integrated with background */}
@@ -175,41 +166,13 @@ function Landing() {
         {/* Enhanced Background Elements */}
         <div className="absolute inset-0 bg-gradient-to-br from-miun-black/80 via-miun-dark/60 to-miun-black/80"></div>
         
-        {/* Floating Particles */}
-        <div className="floating-particles">
-          {[...Array(12)].map((_, i) => (
-            <div
-              key={i}
-              className={`particle particle-${(i % 3) + 1}`}
-              style={{
-                left: `${Math.random() * 100}%`,
-                animationDelay: `${Math.random() * 20}s`,
-                animationDuration: `${20 + Math.random() * 15}s`
-              }}
-            />
-          ))}
+        {/* Simplified Hero Background */}
+        <div className="absolute inset-0 opacity-20">
+          <div className="absolute top-20 left-1/3 w-48 h-48 bg-orange-500/20 rounded-full blur-2xl"></div>
+          <div className="absolute bottom-20 right-1/3 w-48 h-48 bg-pink-500/20 rounded-full blur-2xl"></div>
         </div>
 
-        {/* Morphing Blobs */}
-        <div className="morphing-blob blob-1"></div>
-        <div className="morphing-blob blob-2"></div>
-        <div className="morphing-blob blob-3"></div>
 
-        {/* Shooting Stars */}
-        {[...Array(3)].map((_, i) => (
-          <div
-            key={i}
-            className="shooting-star"
-            style={{
-              top: `${Math.random() * 50}%`,
-              animationDelay: `${i * 2}s`,
-              animationDuration: `${3 + Math.random() * 2}s`
-            }}
-          />
-        ))}
-
-        <div className="absolute top-20 left-1/4 w-72 h-72 bg-orange-500/5 rounded-full blur-3xl pulse-glow"></div>
-        <div className="absolute bottom-20 right-1/4 w-96 h-96 bg-pink-500/5 rounded-full blur-3xl pulse-glow"></div>
         
         <div className="relative max-w-5xl mx-auto text-center">
           <div className="mb-8 inline-flex items-center gap-2 px-4 py-2 bg-miun-card/50 backdrop-blur-sm rounded-full border border-miun-border/50">
@@ -218,10 +181,7 @@ function Landing() {
           </div>
           
           <h1 className="text-5xl md:text-7xl font-bold text-white mb-8 tracking-tight miun-brand">
-            <span className="inline-block animate-fade-in">M</span>
-            <span className="inline-block animate-fade-in animation-delay-100">i</span>
-            <span className="inline-block animate-fade-in animation-delay-200">u</span>
-            <span className="inline-block animate-fade-in animation-delay-300">n</span>
+            Miun
           </h1>
           
           <p className="text-4xl md:text-5xl gradient-text font-semibold mb-8 animate-fade-up heading-text">
@@ -272,25 +232,13 @@ function Landing() {
       {/* Features Section */}
       <section className="relative py-32 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-miun-black to-miun-dark overflow-hidden">
         {/* Enhanced Background Pattern */}
-        <div className="floating-particles">
-          {[...Array(8)].map((_, i) => (
-            <div
-              key={i + 20}
-              className={`particle particle-${(i % 3) + 1}`}
-              style={{
-                left: `${Math.random() * 100}%`,
-                animationDelay: `${Math.random() * 20}s`,
-                animationDuration: `${25 + Math.random() * 10}s`
-              }}
-            />
-          ))}
+        {/* Simplified section background */}
+        <div className="absolute inset-0 opacity-10">
+          <div className="absolute top-1/2 left-1/2 w-32 h-32 bg-orange-500/30 rounded-full blur-xl transform -translate-x-1/2 -translate-y-1/2"></div>
         </div>
-        <div className="absolute inset-0 opacity-5">
-          <div className="grid grid-cols-12 gap-4 h-full">
-            {[...Array(48)].map((_, i) => (
-              <div key={i} className="border-l border-orange-500/20 h-full"></div>
-            ))}
-          </div>
+        {/* Simplified grid pattern */}
+        <div className="absolute inset-0 opacity-5 pointer-events-none">
+          <div className="w-full h-full bg-gradient-to-r from-transparent via-orange-500/5 to-transparent"></div>
         </div>
         
         <div className="relative max-w-7xl mx-auto">

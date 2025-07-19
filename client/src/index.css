@@ -3,10 +3,8 @@
 @tailwind utilities;
 
 /* Performance optimizations */
-* {
-  transform: translateZ(0);
-  backface-visibility: hidden;
-  perspective: 1000px;
+.will-change-auto {
+  will-change: auto;
 }
 
 /* Reduce paint and layout operations */
