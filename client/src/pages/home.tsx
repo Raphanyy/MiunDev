@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import {
   UtensilsCrossed,
@@ -90,6 +90,18 @@ export default function Home() {
           />
         </div>
       </section>
+      {/* Exclusivo Miun - Premium Sponsored Section */}
+      <section className="py-16 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto">
+          <div className="text-center mb-8">
+            <h3 className="text-3xl font-bold gradient-text mb-2">Exclusivo Miun</h3>
+            <p className="text-miun-text-secondary text-sm">Ofertas premium selecionadas especialmente para você</p>
+          </div>
+
+          <ExclusiveMiunCarousel />
+        </div>
+      </section>
+
       {/* Categories Section */}
       <section className="py-12 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto">
@@ -595,6 +607,164 @@ export default function Home() {
         </div>
       </footer>
       <BottomNavigation />
+    </div>
+  );
+}
+
+// Premium Sponsored Carousel Component
+function ExclusiveMiunCarousel() {
+  const [currentAd, setCurrentAd] = useState(0);
+  const [fadeClass, setFadeClass] = useState('opacity-100');
+
+  const premiumAds = [
+    {
+      id: 1,
+      title: "Restaurante Michelin ⭐",
+      subtitle: "Experiência gastronômica única",
+      description: "Desfrute de um jantar exclusivo no melhor restaurante da cidade",
+      offer: "20% OFF na primeira visita",
+      gradient: "from-orange-500 via-red-500 to-pink-500",
+      bgGradient: "from-orange-500/20 to-pink-500/20",
+      buttonText: "Reservar Mesa",
+      tag: "EXCLUSIVO"
+    },
+    {
+      id: 2,
+      title: "Spa Premium Resort 🏖️",
+      subtitle: "Relaxamento total garantido",
+      description: "Pacote completo de bem-estar em resort 5 estrelas",
+      offer: "Até 40% OFF + massagem grátis",
+      gradient: "from-blue-500 via-teal-500 to-green-500",
+      bgGradient: "from-blue-500/20 to-green-500/20",
+      buttonText: "Ver Ofertas",
+      tag: "LIMITADO"
+    },
+    {
+      id: 3,
+      title: "Studio Fitness Elite 💪",
+      subtitle: "Transforme seu corpo e mente",
+      description: "Personal trainer exclusivo + nutricionista incluso",
+      offer: "3 meses pelo preço de 1",
+      gradient: "from-purple-500 via-indigo-500 to-blue-500",
+      bgGradient: "from-purple-500/20 to-blue-500/20",
+      buttonText: "Começar Hoje",
+      tag: "NOVO"
+    }
+  ];
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setFadeClass('opacity-0');
+      
+      setTimeout(() => {
+        setCurrentAd((prev) => (prev + 1) % premiumAds.length);
+        setFadeClass('opacity-100');
+      }, 300);
+    }, 4000);
+
+    return () => clearInterval(interval);
+  }, []);
+
+  const currentAdData = premiumAds[currentAd];
+
+  return (
+    <div className="relative">
+      {/* Main Premium Card */}
+      <div className={`relative bg-gradient-to-br ${currentAdData.bgGradient} backdrop-blur-xl rounded-3xl overflow-hidden border border-white/10 shadow-2xl transition-all duration-300 ${fadeClass}`}>
+        {/* Background Effects */}
+        <div className="absolute inset-0 bg-gradient-to-br from-black/20 via-transparent to-black/40"></div>
+        <div className="absolute inset-0 opacity-20">
+          <div className="absolute top-4 left-8 w-1 h-1 bg-white/60 rounded-full"></div>
+          <div className="absolute top-12 right-16 w-1 h-1 bg-white/40 rounded-full"></div>
+          <div className="absolute bottom-8 left-16 w-1 h-1 bg-white/50 rounded-full"></div>
+          <div className="absolute bottom-16 right-8 w-1 h-1 bg-white/30 rounded-full"></div>
+        </div>
+        
+        {/* Floating Premium Elements */}
+        <div className="absolute top-6 right-6 w-3 h-3 bg-white/30 rounded-full animate-pulse"></div>
+        <div className="absolute bottom-8 left-8 w-2 h-2 bg-white/20 rounded-full animate-pulse delay-300"></div>
+        <div className="absolute top-1/3 left-1/4 w-1 h-1 bg-white/40 rounded-full animate-bounce delay-500"></div>
+
+        {/* Content Container */}
+        <div className="relative z-10 p-8 md:p-12">
+          <div className="flex flex-col md:flex-row items-center gap-8">
+            {/* Left Content */}
+            <div className="flex-1 text-center md:text-left">
+              {/* Premium Tag */}
+              <div className="inline-flex items-center gap-2 mb-4">
+                <span className={`px-4 py-2 rounded-full text-xs font-bold text-white bg-gradient-to-r ${currentAdData.gradient} shadow-lg animate-pulse`}>
+                  {currentAdData.tag}
+                </span>
+                <div className="w-2 h-2 bg-white/60 rounded-full animate-pulse"></div>
+              </div>
+
+              {/* Title */}
+              <h4 className={`text-3xl md:text-4xl font-bold mb-3 bg-gradient-to-r ${currentAdData.gradient} bg-clip-text text-transparent`}>
+                {currentAdData.title}
+              </h4>
+
+              {/* Subtitle */}
+              <p className="text-white/90 text-lg md:text-xl mb-4 font-medium">
+                {currentAdData.subtitle}
+              </p>
+
+              {/* Description */}
+              <p className="text-white/70 mb-6 text-sm md:text-base leading-relaxed">
+                {currentAdData.description}
+              </p>
+
+              {/* Offer */}
+              <div className="mb-8">
+                <div className={`inline-block px-6 py-3 rounded-2xl bg-gradient-to-r ${currentAdData.gradient} text-white font-bold text-lg shadow-lg transform hover:scale-105 transition-transform duration-200`}>
+                  {currentAdData.offer}
+                </div>
+              </div>
+
+              {/* CTA Button */}
+              <button className={`group px-8 py-4 bg-gradient-to-r ${currentAdData.gradient} text-white font-bold rounded-2xl shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300 flex items-center gap-3 mx-auto md:mx-0`}>
+                {currentAdData.buttonText}
+                <svg className="w-5 h-5 group-hover:translate-x-1 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                </svg>
+              </button>
+            </div>
+
+            {/* Right Visual Element */}
+            <div className="flex-shrink-0">
+              <div className={`w-32 h-32 md:w-48 md:h-48 rounded-3xl bg-gradient-to-br ${currentAdData.gradient} opacity-20 relative overflow-hidden`}>
+                <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent"></div>
+                <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
+                  <div className={`w-16 h-16 md:w-24 md:h-24 rounded-2xl bg-gradient-to-br ${currentAdData.gradient} animate-pulse shadow-2xl`}></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Bottom Glow Line */}
+        <div className={`absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r ${currentAdData.gradient} opacity-60`}></div>
+      </div>
+
+      {/* Indicators */}
+      <div className="flex justify-center mt-6 gap-3">
+        {premiumAds.map((_, index) => (
+          <button
+            key={index}
+            onClick={() => {
+              setFadeClass('opacity-0');
+              setTimeout(() => {
+                setCurrentAd(index);
+                setFadeClass('opacity-100');
+              }, 300);
+            }}
+            className={`w-3 h-3 rounded-full transition-all duration-300 ${
+              index === currentAd 
+                ? `bg-gradient-to-r ${currentAdData.gradient} shadow-lg scale-125` 
+                : 'bg-white/30 hover:bg-white/50'
+            }`}
+          />
+        ))}
+      </div>
     </div>
   );
 }
