@@ -16,7 +16,7 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={Landing} />
-      <Route path="/business" component={BusinessSignup} />
+      <Route path="/business-signup" component={BusinessSignup} />
       <Route path="/app" component={Home} />
       <Route path="/app/search" component={Search} />
       <Route path="/app/favorites" component={Favorites} />
