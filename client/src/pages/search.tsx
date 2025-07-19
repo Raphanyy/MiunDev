@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useLocation } from 'wouter';
 import { Navbar } from '@/components/navbar';
 import { BottomNavigation } from '@/components/bottom-navigation';
+import { Footer } from '@/components/footer';
 import { SearchBar } from '@/components/search-bar';
 import { BusinessCard } from '@/components/business-card';
 import { Button } from '@/components/ui/button';
@@ -194,6 +195,7 @@ export default function Search() {
         </div>
       </section>
 
+      <Footer />
       <BottomNavigation />
     </div>
   );

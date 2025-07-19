@@ -4,6 +4,7 @@ import { Heart } from 'lucide-react';
 import { Navbar } from '@/components/navbar';
 import { BottomNavigation } from '@/components/bottom-navigation';
 import { BusinessCard } from '@/components/business-card';
+import { Footer } from '@/components/footer';
 import { Button } from '@/components/ui/button';
 import { Business } from '@shared/schema';
 
@@ -98,6 +99,7 @@ export default function Favorites() {
         </div>
       </section>
 
+      <Footer />
       <BottomNavigation />
     </div>
   );

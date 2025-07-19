@@ -14,6 +14,7 @@ import { SearchBar } from '@/components/search-bar';
 import { CategoryCard } from '@/components/category-card';
 import { BusinessCard } from '@/components/business-card';
 import { SubcategoryModal } from '@/components/subcategory-modal';
+import { Footer } from '@/components/footer';
 import { useGeolocation } from '@/hooks/use-geolocation';
 import { useLocation } from 'wouter';
 import { Business, Category, Subcategory } from '@shared/schema';
@@ -656,104 +657,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="bg-miun-card/20 border-t border-miun-border py-12 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-            <div className="md:col-span-1">
-              <h3 className="text-2xl font-bold gradient-text mb-4">Miun</h3>
-              <p className="text-miun-text-secondary text-sm mb-4">
-                Conectando você aos melhores negócios da sua região.
-              </p>
-              <div className="text-miun-text-secondary text-sm">
-                © 2024 Miun. Todos os direitos reservados.
-              </div>
-            </div>
-            <div>
-              <h4 className="text-lg font-semibold text-white mb-4">Categorias</h4>
-              <ul className="space-y-2 text-sm text-miun-text-secondary">
-                <li>
-                  <button
-                    onClick={() => handleCategoryClick("comida")}
-                    className="hover:text-orange-500 transition-colors"
-                  >
-                    Restaurantes
-                  </button>
-                </li>
-                <li>
-                  <button
-                    onClick={() => handleCategoryClick("lazer")}
-                    className="hover:text-orange-500 transition-colors"
-                  >
-                    Entretenimento
-                  </button>
-                </li>
-                <li>
-                  <button
-                    onClick={() => handleCategoryClick("mercados")}
-                    className="hover:text-orange-500 transition-colors"
-                  >
-                    Compras
-                  </button>
-                </li>
-                <li>
-                  <button
-                    onClick={() => handleCategoryClick("hoteis")}
-                    className="hover:text-orange-500 transition-colors"
-                  >
-                    Hospedagem
-                  </button>
-                </li>
-              </ul>
-            </div>
-            <div>
-              <h4 className="text-lg font-semibold text-white mb-4">Suporte</h4>
-              <ul className="space-y-2 text-sm text-miun-text-secondary">
-                <li>
-                  <a href="#" className="hover:text-orange-500 transition-colors">
-                    Central de ajuda
-                  </a>
-                </li>
-                <li>
-                  <a href="#" className="hover:text-orange-500 transition-colors">
-                    Contato
-                  </a>
-                </li>
-                <li>
-                  <a href="#" className="hover:text-orange-500 transition-colors">
-                    Termos de uso
-                  </a>
-                </li>
-                <li>
-                  <a href="#" className="hover:text-orange-500 transition-colors">
-                    Privacidade
-                  </a>
-                </li>
-              </ul>
-            </div>
-            <div>
-              <h4 className="text-lg font-semibold text-white mb-4">Conecte-se</h4>
-              <div className="flex space-x-4">
-                <a href="#" className="text-miun-text-secondary hover:text-orange-500 transition-colors">
-                  <span className="sr-only">Instagram</span>
-                  📸
-                </a>
-                <a href="#" className="text-miun-text-secondary hover:text-orange-500 transition-colors">
-                  <span className="sr-only">Facebook</span>
-                  📘
-                </a>
-                <a href="#" className="text-miun-text-secondary hover:text-orange-500 transition-colors">
-                  <span className="sr-only">Twitter</span>
-                  🐦
-                </a>
-              </div>
-            </div>
-          </div>
-          <div className="border-t border-miun-border mt-8 pt-8 text-center text-miun-text-secondary text-sm">
-            <p>&copy; 2024 Miun. Todos os direitos reservados.</p>
-          </div>
-        </div>
-      </footer>
+      <Footer />
       <BottomNavigation />
 
       {/* Subcategory Modal */}

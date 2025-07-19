@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { User, MapPin, Star, Heart, Settings, LogOut } from 'lucide-react';
 import { Navbar } from '@/components/navbar';
 import { BottomNavigation } from '@/components/bottom-navigation';
+import { Footer } from '@/components/footer';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -211,6 +212,7 @@ export default function Profile() {
         </div>
       </section>
 
+      <Footer />
       <BottomNavigation />
     </div>
   );
