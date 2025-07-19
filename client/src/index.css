@@ -50,6 +50,14 @@ body {
   will-change: opacity;
 }
 
+/* Gradient text utility */
+.gradient-text {
+  background: linear-gradient(135deg, #FF5E3A, #FD2062);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
 /* Optimize animations */
 @media (prefers-reduced-motion: no-preference) {
   .smooth-transition {
