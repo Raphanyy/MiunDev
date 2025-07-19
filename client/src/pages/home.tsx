@@ -186,7 +186,7 @@ export default function Home() {
                           São Paulo
                         </span>
                       </div>
-                      <h4 className="font-bold text-white mb-3 text-lg group-hover:text-transparent group-hover:bg-gradient-to-r group-hover:from-orange-400 group-hover:to-pink-400 group-hover:bg-clip-text transition-all duration-300">
+                      <h4 className="font-bold text-white mb-3 text-lg group-hover:text-transparent group-hover:bg-gradient-to-r group-hover:from-[#FF5E3A] group-hover:to-[#FD2062] group-hover:bg-clip-text transition-all duration-300">
                         Bistrô Premium
                       </h4>
                       <div className="flex items-center justify-between">
@@ -234,7 +234,7 @@ export default function Home() {
                           São Paulo
                         </span>
                       </div>
-                      <h4 className="font-bold text-white mb-3 text-lg group-hover:text-transparent group-hover:bg-gradient-to-r group-hover:from-pink-400 group-hover:to-purple-400 group-hover:bg-clip-text transition-all duration-300">
+                      <h4 className="font-bold text-white mb-3 text-lg group-hover:text-transparent group-hover:bg-gradient-to-r group-hover:from-[#FF5E3A] group-hover:to-[#FD2062] group-hover:bg-clip-text transition-all duration-300">
                         Game Arena VIP
                       </h4>
                       <div className="flex items-center justify-between">
@@ -282,7 +282,7 @@ export default function Home() {
                           São Paulo
                         </span>
                       </div>
-                      <h4 className="font-bold text-white mb-3 text-lg group-hover:text-transparent group-hover:bg-gradient-to-r group-hover:from-blue-400 group-hover:to-cyan-400 group-hover:bg-clip-text transition-all duration-300">
+                      <h4 className="font-bold text-white mb-3 text-lg group-hover:text-transparent group-hover:bg-gradient-to-r group-hover:from-[#FF5E3A] group-hover:to-[#FD2062] group-hover:bg-clip-text transition-all duration-300">
                         Super Premium
                       </h4>
                       <div className="flex items-center justify-between">
@@ -330,7 +330,7 @@ export default function Home() {
                           São Paulo
                         </span>
                       </div>
-                      <h4 className="font-bold text-white mb-3 text-lg group-hover:text-transparent group-hover:bg-gradient-to-r group-hover:from-purple-400 group-hover:to-indigo-400 group-hover:bg-clip-text transition-all duration-300">
+                      <h4 className="font-bold text-white mb-3 text-lg group-hover:text-transparent group-hover:bg-gradient-to-r group-hover:from-[#FF5E3A] group-hover:to-[#FD2062] group-hover:bg-clip-text transition-all duration-300">
                         Resort Luxo
                       </h4>
                       <div className="flex items-center justify-between">
@@ -378,7 +378,7 @@ export default function Home() {
                           São Paulo
                         </span>
                       </div>
-                      <h4 className="font-bold text-white mb-3 text-lg group-hover:text-transparent group-hover:bg-gradient-to-r group-hover:from-green-400 group-hover:to-emerald-400 group-hover:bg-clip-text transition-all duration-300">
+                      <h4 className="font-bold text-white mb-3 text-lg group-hover:text-transparent group-hover:bg-gradient-to-r group-hover:from-[#FF5E3A] group-hover:to-[#FD2062] group-hover:bg-clip-text transition-all duration-300">
                         Spa Wellness
                       </h4>
                       <div className="flex items-center justify-between">
