@@ -1,4 +1,4 @@
-import { useState, useEffect, memo, useMemo } from 'react';
+import { useState, useEffect, memo, useMemo, useCallback } from 'react';
 import { useLocation } from 'wouter';
 import { 
   ArrowRight, 
@@ -22,7 +22,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 
-export default function Landing() {
+function Landing() {
   const [, setLocation] = useLocation();
   const [activeTab, setActiveTab] = useState<'usuarios' | 'negocios'>('usuarios');
   const [scrolled, setScrolled] = useState(false);
@@ -30,21 +30,31 @@ export default function Landing() {
 
   useEffect(() => {
     let scrollTimeout: NodeJS.Timeout;
+    let ticking = false;
     
     const handleScroll = () => {
-      const offset = window.scrollY;
-      
-      // Set scrolling state for smooth intermediate transition
-      setScrolling(true);
-      clearTimeout(scrollTimeout);
-      
-      // Update scrolled state based on scroll position
-      setScrolled(offset > 50);
-      
-      // Clear scrolling state after scroll ends
-      scrollTimeout = setTimeout(() => {
-        setScrolling(false);
-      }, 150);
+      if (!ticking) {
+        requestAnimationFrame(() => {
+          const offset = window.scrollY;
+          
+          // Only update if there's a meaningful change
+          const newScrolled = offset > 50;
+          if (newScrolled !== scrolled) {
+            setScrolled(newScrolled);
+          }
+          
+          // Throttle scrolling state updates
+          setScrolling(true);
+          clearTimeout(scrollTimeout);
+          
+          scrollTimeout = setTimeout(() => {
+            setScrolling(false);
+          }, 150);
+          
+          ticking = false;
+        });
+        ticking = true;
+      }
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
@@ -52,9 +62,9 @@ export default function Landing() {
       window.removeEventListener('scroll', handleScroll);
       clearTimeout(scrollTimeout);
     };
-  }, []);
+  }, [scrolled]);
 
-  const features = [
+  const features = useMemo(() => [
     {
       icon: Search,
       title: 'Busca Inteligente',
@@ -85,25 +95,25 @@ export default function Landing() {
       title: 'Mobile First',
       description: 'Interface otimizada para celular, mas funciona perfeitamente em qualquer dispositivo.'
     }
-  ];
+  ], []);
 
-  const businessBenefits = [
+  const businessBenefits = useMemo(() => [
     'Aumente sua visibilidade local',
     'Conecte-se com novos clientes',
     'Gerencie avaliações e feedback',
     'Analytics detalhados de performance',
     'Suporte dedicado para negócios',
     'Ferramentas de marketing integradas'
-  ];
+  ], []);
 
-  const userBenefits = [
+  const userBenefits = useMemo(() => [
     'Descubra novos lugares incríveis',
     'Economize tempo com busca inteligente',
     'Compartilhe suas experiências',
     'Acesse informações atualizadas',
     'Interface simples e intuitiva',
     'Completamente gratuito'
-  ];
+  ], []);
 
   const stats = [
     { number: '25K+', label: 'Estabelecimentos' },
@@ -557,3 +567,5 @@ export default function Landing() {
     </div>
   );
 }
+
+export default memo(Landing);
