@@ -433,7 +433,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.put("/api/profile", authenticateToken, async (req: any, res) => {
     try {
       const userId = req.user.userId;
-      const profile = await storage.updateUserProfile(userId, req.body);
+      
+      // Verificar se o perfil já existe
+      const existingProfile = await storage.getUserProfile(userId);
+      
+      let profile;
+      if (existingProfile) {
+        // Atualizar perfil existente
+        profile = await storage.updateUserProfile(userId, req.body);
+      } else {
+        // Criar novo perfil se não existir
+        const profileData = { ...req.body, userId };
+        profile = await storage.createUserProfile(profileData);
+      }
+      
       res.json(profile);
     } catch (error) {
       console.error("Error updating profile:", error);

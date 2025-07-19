@@ -78,6 +78,7 @@ export const searchHistory = pgTable("search_history", {
 export const userProfiles = pgTable("user_profiles", {
   id: serial("id").primaryKey(),
   userId: integer("user_id").references(() => users.id).unique(),
+  displayName: text("display_name"), // nome de exibição
   firstName: text("first_name"),
   lastName: text("last_name"),
   email: text("email"),
