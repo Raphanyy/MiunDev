@@ -394,7 +394,7 @@ export default function Landing() {
               <div className="pt-4">
                 <Button 
                   size="lg"
-                  onClick={() => setLocation('/app')}
+                  onClick={() => setLocation(activeTab === 'usuarios' ? '/register' : '/business')}
                   className="premium-gradient text-white hover:shadow-xl hover:shadow-orange-500/25 text-lg px-8 py-6 transition-all duration-300 hover:scale-105"
                 >
                   {activeTab === 'usuarios' ? 'Começar a Explorar' : 'Cadastrar Negócio'}
@@ -459,11 +459,11 @@ export default function Landing() {
           <div className="flex flex-col sm:flex-row gap-6 justify-center mb-10">
             <Button 
               size="lg"
-              onClick={() => setLocation('/app')}
+              onClick={() => setLocation('/register')}
               className="premium-gradient text-white hover:shadow-xl hover:shadow-orange-500/25 text-xl px-12 py-6 transition-all duration-300 hover:scale-105"
             >
               <Zap className="mr-2 w-6 h-6" />
-              Começar Grátis Agora
+              Começe Explorando Hoje
               <ArrowRight className="ml-2 w-6 h-6" />
             </Button>
             <Button 
