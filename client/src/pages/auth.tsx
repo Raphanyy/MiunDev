@@ -74,13 +74,8 @@ export default function Auth() {
 
   const loginMutation = useMutation({
     mutationFn: async (data: LoginForm) => {
-      return await apiRequest('/api/auth/login', {
-        method: 'POST',
-        body: JSON.stringify(data),
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      });
+      const response = await apiRequest('POST', '/api/auth/login', data);
+      return await response.json();
     },
     onSuccess: (data) => {
       localStorage.setItem('token', data.token);
@@ -106,13 +101,8 @@ export default function Auth() {
 
   const registerMutation = useMutation({
     mutationFn: async (data: RegisterForm) => {
-      return await apiRequest('/api/auth/register', {
-        method: 'POST',
-        body: JSON.stringify(data),
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      });
+      const response = await apiRequest('POST', '/api/auth/register', data);
+      return await response.json();
     },
     onSuccess: (data) => {
       localStorage.setItem('token', data.token);

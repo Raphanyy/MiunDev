@@ -68,15 +68,8 @@ export default function CompleteProfile() {
 
   const completeMutation = useMutation({
     mutationFn: async (data: ProfileCompletionForm) => {
-      const token = localStorage.getItem('token');
-      return await apiRequest('/api/auth/complete-profile', {
-        method: 'POST',
-        body: JSON.stringify(data),
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`,
-        },
-      });
+      const response = await apiRequest('POST', '/api/auth/complete-profile', data);
+      return await response.json();
     },
     onSuccess: (data) => {
       toast({
