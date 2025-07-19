@@ -116,11 +116,45 @@ export default function Landing() {
         </div>
       </header>
       {/* Hero Section */}
-      <section className="relative py-32 px-4 sm:px-6 lg:px-8 overflow-hidden">
-        {/* Background Elements */}
-        <div className="absolute inset-0 bg-gradient-to-br from-miun-black via-miun-dark to-miun-black"></div>
-        <div className="absolute top-20 left-1/4 w-72 h-72 bg-orange-500/5 rounded-full blur-3xl animate-pulse"></div>
-        <div className="absolute bottom-20 right-1/4 w-96 h-96 bg-pink-500/5 rounded-full blur-3xl animate-pulse"></div>
+      <section className="relative py-32 px-4 sm:px-6 lg:px-8 overflow-hidden animated-gradient">
+        {/* Enhanced Background Elements */}
+        <div className="absolute inset-0 bg-gradient-to-br from-miun-black/80 via-miun-dark/60 to-miun-black/80"></div>
+        
+        {/* Floating Particles */}
+        <div className="floating-particles">
+          {[...Array(12)].map((_, i) => (
+            <div
+              key={i}
+              className={`particle particle-${(i % 3) + 1}`}
+              style={{
+                left: `${Math.random() * 100}%`,
+                animationDelay: `${Math.random() * 20}s`,
+                animationDuration: `${20 + Math.random() * 15}s`
+              }}
+            />
+          ))}
+        </div>
+
+        {/* Morphing Blobs */}
+        <div className="morphing-blob blob-1"></div>
+        <div className="morphing-blob blob-2"></div>
+        <div className="morphing-blob blob-3"></div>
+
+        {/* Shooting Stars */}
+        {[...Array(3)].map((_, i) => (
+          <div
+            key={i}
+            className="shooting-star"
+            style={{
+              top: `${Math.random() * 50}%`,
+              animationDelay: `${i * 2}s`,
+              animationDuration: `${3 + Math.random() * 2}s`
+            }}
+          />
+        ))}
+
+        <div className="absolute top-20 left-1/4 w-72 h-72 bg-orange-500/5 rounded-full blur-3xl pulse-glow"></div>
+        <div className="absolute bottom-20 right-1/4 w-96 h-96 bg-pink-500/5 rounded-full blur-3xl pulse-glow"></div>
         
         <div className="relative max-w-5xl mx-auto text-center">
           <div className="mb-8 inline-flex items-center gap-2 px-4 py-2 bg-miun-card/50 backdrop-blur-sm rounded-full border border-miun-border/50">
@@ -181,8 +215,21 @@ export default function Landing() {
         </div>
       </section>
       {/* Features Section */}
-      <section className="relative py-32 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-miun-black to-miun-dark">
-        {/* Background Pattern */}
+      <section className="relative py-32 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-miun-black to-miun-dark overflow-hidden">
+        {/* Enhanced Background Pattern */}
+        <div className="floating-particles">
+          {[...Array(8)].map((_, i) => (
+            <div
+              key={i + 20}
+              className={`particle particle-${(i % 3) + 1}`}
+              style={{
+                left: `${Math.random() * 100}%`,
+                animationDelay: `${Math.random() * 20}s`,
+                animationDuration: `${25 + Math.random() * 10}s`
+              }}
+            />
+          ))}
+        </div>
         <div className="absolute inset-0 opacity-5">
           <div className="grid grid-cols-12 gap-4 h-full">
             {[...Array(48)].map((_, i) => (
