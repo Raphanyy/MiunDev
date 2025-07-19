@@ -21,9 +21,9 @@ export function SubcategoryModal({ category, isOpen, onClose, onSubcategorySelec
 
   return (
     <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-      <div className="bg-miun-dark border border-miun-border rounded-3xl max-w-2xl w-full max-h-[80vh] overflow-hidden">
+      <div className="bg-miun-dark border border-miun-border rounded-3xl max-w-2xl w-full max-h-[80vh] flex flex-col overflow-hidden">
         {/* Header */}
-        <div className="relative p-6 border-b border-miun-border bg-gradient-to-r from-orange-500/10 to-pink-500/10">
+        <div className="relative p-6 border-b border-miun-border bg-gradient-to-r from-orange-500/10 to-pink-500/10 flex-shrink-0">
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-2xl font-bold text-white mb-1">{category.name}</h2>
@@ -41,7 +41,7 @@ export function SubcategoryModal({ category, isOpen, onClose, onSubcategorySelec
         </div>
 
         {/* Content */}
-        <div className="p-6">
+        <div className="flex-1 overflow-y-auto p-6">
           {isLoading ? (
             <div className="flex items-center justify-center py-12">
               <div className="w-8 h-8 border-2 border-orange-500 border-t-transparent rounded-full animate-spin"></div>
