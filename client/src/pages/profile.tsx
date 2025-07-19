@@ -10,6 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { UserProfile, SearchHistory, Category } from '@shared/schema';
 import { apiRequest } from '@/lib/queryClient';
 import { useToast } from '@/hooks/use-toast';
@@ -24,6 +25,8 @@ export default function Profile() {
     email: '',
     phone: '',
   });
+  const [isPreferencesModalOpen, setIsPreferencesModalOpen] = useState(false);
+  const [selectedCategories, setSelectedCategories] = useState<number[]>([]);
   const [, setLocation] = useLocation();
   const queryClient = useQueryClient();
   const { toast } = useToast();
@@ -57,6 +60,11 @@ export default function Profile() {
     queryKey: ['/api/categories'],
   });
 
+  // Fetch user's current category preferences
+  const { data: userPreferences } = useQuery<Category[]>({
+    queryKey: ['/api/user/category-preferences'],
+  });
+
   // Individual field update mutation
   const updateFieldMutation = useMutation({
     mutationFn: async ({ field, value }: { field: string; value: string }) => {
@@ -86,6 +94,28 @@ export default function Profile() {
     },
   });
 
+  // Category preferences mutation
+  const updatePreferencesMutation = useMutation({
+    mutationFn: async (categoryIds: number[]) => {
+      return await apiRequest('POST', '/api/user/category-preferences', { categoryIds });
+    },
+    onSuccess: () => {
+      toast({
+        title: "Preferências atualizadas",
+        description: "Suas preferências de categorias foram salvas com sucesso.",
+      });
+      setIsPreferencesModalOpen(false);
+      queryClient.invalidateQueries({ queryKey: ['/api/user/category-preferences'] });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Erro ao salvar",
+        description: error.message || "Erro ao salvar preferências",
+        variant: "destructive",
+      });
+    },
+  });
+
   // Initialize edit values when profile loads
   useEffect(() => {
     if (profile) {
@@ -99,9 +129,28 @@ export default function Profile() {
     }
   }, [profile]);
 
+  // Initialize selected categories when user preferences load
+  useEffect(() => {
+    if (userPreferences) {
+      setSelectedCategories(userPreferences.map(cat => cat.id));
+    }
+  }, [userPreferences]);
+
   const handleLogout = () => {
     localStorage.removeItem('token');
     setLocation('/');
+  };
+
+  const handleCategoryToggle = (categoryId: number) => {
+    setSelectedCategories(prev => 
+      prev.includes(categoryId) 
+        ? prev.filter(id => id !== categoryId)
+        : [...prev, categoryId]
+    );
+  };
+
+  const handleSavePreferences = () => {
+    updatePreferencesMutation.mutate(selectedCategories);
   };
 
   
@@ -502,29 +551,84 @@ export default function Profile() {
                   </p>
                 </CardHeader>
                 <CardContent>
-                  <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-                    {categories?.map((category) => (
-                      <div
-                        key={category.id}
-                        className="flex items-center space-x-3 p-4 rounded-xl border border-miun-border/50 bg-miun-dark/30 hover:border-miun-orange/70 hover:bg-miun-dark/50 transition-all duration-300 cursor-pointer group shadow-sm hover:shadow-md"
-                      >
-                        <input
-                          type="checkbox"
-                          id={`category-${category.id}`}
-                          className="w-4 h-4 rounded border-miun-border bg-miun-dark text-miun-orange focus:ring-miun-orange/50 focus:ring-2 transition-all"
-                        />
-                        <label
-                          htmlFor={`category-${category.id}`}
-                          className="flex-1 text-sm font-medium text-miun-text-secondary group-hover:text-white transition-colors cursor-pointer"
-                        >
-                          {category.name}
-                        </label>
+                  {userPreferences && userPreferences.length > 0 ? (
+                    <div className="space-y-3">
+                      <div className="flex flex-wrap gap-2">
+                        {userPreferences.map((category) => (
+                          <div
+                            key={category.id}
+                            className="px-3 py-2 bg-gradient-to-r from-miun-orange to-miun-pink text-black text-sm font-medium rounded-full shadow-sm"
+                          >
+                            {category.name}
+                          </div>
+                        ))}
                       </div>
-                    ))}
-                  </div>
-                  <Button className="w-full mt-4 gradient-bg hover:opacity-90">
-                    Salvar Preferências
-                  </Button>
+                    </div>
+                  ) : (
+                    <div className="text-center py-6">
+                      <Star className="w-8 h-8 text-miun-text-muted mx-auto mb-2" />
+                      <p className="text-miun-text-secondary text-sm">
+                        Nenhuma categoria selecionada ainda
+                      </p>
+                    </div>
+                  )}
+                  
+                  <Dialog open={isPreferencesModalOpen} onOpenChange={setIsPreferencesModalOpen}>
+                    <DialogTrigger asChild>
+                      <Button className="w-full mt-4 gradient-bg hover:opacity-90">
+                        <Settings className="w-4 h-4 mr-2" />
+                        Editar Preferências
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent className="sm:max-w-md bg-miun-card border-miun-border">
+                      <DialogHeader>
+                        <DialogTitle className="flex items-center gap-2">
+                          <Star className="w-5 h-5 text-miun-orange" />
+                          Editar Preferências de Categorias
+                        </DialogTitle>
+                        <DialogDescription>
+                          Selecione suas categorias favoritas para personalizar sua experiência no Miun
+                        </DialogDescription>
+                      </DialogHeader>
+                      
+                      <div className="mt-4 space-y-3 max-h-80 overflow-y-auto">
+                        {categories?.map((category) => (
+                          <div
+                            key={category.id}
+                            className="flex items-center space-x-3 p-3 rounded-lg border border-miun-border/50 bg-miun-dark/30 hover:border-miun-orange/70 hover:bg-miun-dark/50 transition-all duration-300 cursor-pointer group"
+                            onClick={() => handleCategoryToggle(category.id)}
+                          >
+                            <input
+                              type="checkbox"
+                              checked={selectedCategories.includes(category.id)}
+                              onChange={() => handleCategoryToggle(category.id)}
+                              className="w-4 h-4 rounded border-miun-border bg-miun-dark text-miun-orange focus:ring-miun-orange/50 focus:ring-2 transition-all"
+                            />
+                            <label className="flex-1 text-sm font-medium text-miun-text-secondary group-hover:text-white transition-colors cursor-pointer">
+                              {category.name}
+                            </label>
+                          </div>
+                        ))}
+                      </div>
+                      
+                      <div className="flex gap-3 mt-6">
+                        <Button
+                          variant="outline"
+                          onClick={() => setIsPreferencesModalOpen(false)}
+                          className="flex-1 border-miun-border text-miun-text-secondary hover:text-white"
+                        >
+                          Cancelar
+                        </Button>
+                        <Button
+                          onClick={handleSavePreferences}
+                          disabled={updatePreferencesMutation.isPending}
+                          className="flex-1 gradient-bg hover:opacity-90"
+                        >
+                          {updatePreferencesMutation.isPending ? "Salvando..." : "Salvar"}
+                        </Button>
+                      </div>
+                    </DialogContent>
+                  </Dialog>
                 </CardContent>
               </Card>
 

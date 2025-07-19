@@ -454,6 +454,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // User Category Preferences endpoints (protected - individual por usuário)
+  app.get("/api/user/category-preferences", authenticateToken, async (req: any, res) => {
+    try {
+      const userId = req.user.userId;
+      const preferences = await storage.getUserCategoryPreferences(userId);
+      res.json(preferences);
+    } catch (error) {
+      console.error("Error fetching user category preferences:", error);
+      res.status(500).json({ message: "Failed to fetch category preferences" });
+    }
+  });
+
+  app.post("/api/user/category-preferences", authenticateToken, async (req: any, res) => {
+    try {
+      const userId = req.user.userId;
+      const { categoryIds } = req.body;
+      
+      if (!Array.isArray(categoryIds)) {
+        return res.status(400).json({ message: "categoryIds must be an array" });
+      }
+      
+      await storage.setUserCategoryPreferences(userId, categoryIds);
+      res.json({ message: "Category preferences updated successfully" });
+    } catch (error) {
+      console.error("Error updating category preferences:", error);
+      res.status(500).json({ message: "Failed to update category preferences" });
+    }
+  });
+
   // User Stats (protected - individual por usuário)
   app.get("/api/user/stats", authenticateToken, async (req: any, res) => {
     try {

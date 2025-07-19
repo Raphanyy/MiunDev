@@ -92,6 +92,14 @@ export const userProfiles = pgTable("user_profiles", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// Preferências de categorias do usuário
+export const userCategoryPreferences = pgTable("user_category_preferences", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").references(() => users.id),
+  categoryId: integer("category_id").references(() => categories.id),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 // Insert schemas
 export const insertUserSchema = createInsertSchema(users).omit({
   id: true,
@@ -152,6 +160,11 @@ export const insertUserProfileSchema = createInsertSchema(userProfiles).omit({
   updatedAt: true,
 });
 
+export const insertUserCategoryPreferenceSchema = createInsertSchema(userCategoryPreferences).omit({
+  id: true,
+  createdAt: true,
+});
+
 // Relações
 export const usersRelations = relations(users, ({ one, many }) => ({
   profile: one(userProfiles, {
@@ -161,6 +174,7 @@ export const usersRelations = relations(users, ({ one, many }) => ({
   favorites: many(favorites),
   reviews: many(reviews),
   searchHistory: many(searchHistory),
+  categoryPreferences: many(userCategoryPreferences),
 }));
 
 export const userProfilesRelations = relations(userProfiles, ({ one }) => ({
@@ -197,6 +211,17 @@ export const businessesRelations = relations(businesses, ({ one, many }) => ({
   reviews: many(reviews),
 }));
 
+export const userCategoryPreferencesRelations = relations(userCategoryPreferences, ({ one }) => ({
+  user: one(users, {
+    fields: [userCategoryPreferences.userId],
+    references: [users.id],
+  }),
+  category: one(categories, {
+    fields: [userCategoryPreferences.categoryId],
+    references: [categories.id],
+  }),
+}));
+
 // Types
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
@@ -221,5 +246,8 @@ export type InsertSearchHistory = z.infer<typeof insertSearchHistorySchema>;
 
 export type UserProfile = typeof userProfiles.$inferSelect;
 export type InsertUserProfile = z.infer<typeof insertUserProfileSchema>;
+
+export type UserCategoryPreference = typeof userCategoryPreferences.$inferSelect;
+export type InsertUserCategoryPreference = z.infer<typeof insertUserCategoryPreferenceSchema>;
 
 

@@ -7,6 +7,7 @@ import {
   reviews,
   searchHistory,
   userProfiles,
+  userCategoryPreferences,
   type User,
   type Category,
   type Subcategory,
@@ -15,6 +16,7 @@ import {
   type Review,
   type SearchHistory,
   type UserProfile,
+  type UserCategoryPreference,
   type InsertUser,
   type InsertCategory,
   type InsertSubcategory,
@@ -23,6 +25,7 @@ import {
   type InsertReview,
   type InsertSearchHistory,
   type InsertUserProfile,
+  type InsertUserCategoryPreference,
 } from "@shared/schema";
 
 export interface IStorage {
@@ -76,6 +79,10 @@ export interface IStorage {
   getUserProfile(userId: number): Promise<UserProfile | undefined>;
   createUserProfile(profile: InsertUserProfile): Promise<UserProfile>;
   updateUserProfile(userId: number, profile: Partial<InsertUserProfile>): Promise<UserProfile>;
+
+  // User Category Preferences
+  getUserCategoryPreferences(userId: number): Promise<Category[]>;
+  setUserCategoryPreferences(userId: number, categoryIds: number[]): Promise<void>;
 }
 
 // MemStorage removido - usando apenas DatabaseStorage
@@ -302,6 +309,38 @@ export class DatabaseStorage implements IStorage {
       .where(eq(userProfiles.userId, userId))
       .returning();
     return profile;
+  }
+
+  // User Category Preferences Methods
+  async getUserCategoryPreferences(userId: number): Promise<Category[]> {
+    const result = await db
+      .select({
+        category: categories,
+      })
+      .from(userCategoryPreferences)
+      .innerJoin(categories, eq(userCategoryPreferences.categoryId, categories.id))
+      .where(eq(userCategoryPreferences.userId, userId));
+    
+    return result.map(r => r.category);
+  }
+
+  async setUserCategoryPreferences(userId: number, categoryIds: number[]): Promise<void> {
+    // Remove todas as preferências existentes do usuário
+    await db
+      .delete(userCategoryPreferences)
+      .where(eq(userCategoryPreferences.userId, userId));
+    
+    // Adiciona as novas preferências
+    if (categoryIds.length > 0) {
+      const preferences = categoryIds.map(categoryId => ({
+        userId,
+        categoryId,
+      }));
+      
+      await db
+        .insert(userCategoryPreferences)
+        .values(preferences);
+    }
   }
 }
 
