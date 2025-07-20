@@ -14,6 +14,7 @@ import Favorites from "./pages/favorites";
 import Profile from "./pages/profile";
 import ProfileAdvanced from "./pages/profile-advanced";
 import BusinessDetails from "./pages/business-details";
+import Explorar from "./pages/explorar";
 import NotFound from "./pages/not-found";
 
 function Router() {
@@ -44,6 +45,11 @@ function Router() {
       <Route path="/app/profile">
         <ProtectedRoute>
           <ProfileAdvanced />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/app/explorar">
+        <ProtectedRoute>
+          <Explorar />
         </ProtectedRoute>
       </Route>
       <Route path="/app/business/:id">
