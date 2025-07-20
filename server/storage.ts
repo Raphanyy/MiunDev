@@ -795,10 +795,10 @@ export class PostgreSQLStorage implements IStorage {
     }).from(businesses);
 
     return {
-      totalBusinesses: businessCount.count || 0,
-      totalUsers: userCount.count || 0,
-      averageRating: avgRating.avg || 0,
-      totalCities: cityCount.count || 0,
+      totalBusinesses: Number(businessCount.count) || 0,
+      totalUsers: Number(userCount.count) || 0,
+      averageRating: Number(avgRating.avg) || 0,
+      totalCities: Number(cityCount.count) || 0,
     };
   }
 }

@@ -663,7 +663,7 @@ export default function Home() {
             </div>
             <div className="text-center">
               <div className="text-4xl font-bold text-white mb-2">
-                {stats?.averageRating.toFixed(1) || "0.0"}
+                {stats?.averageRating ? Number(stats.averageRating).toFixed(1) : "0.0"}
               </div>
               <div className="text-miun-text-secondary">Avaliação</div>
             </div>
