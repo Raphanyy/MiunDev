@@ -97,6 +97,43 @@ body > #root > * {
   overflow-x: hidden;
 }
 
+/* Critical fix for page duplication - Force single render */
+.min-h-screen {
+  display: block !important;
+  contain: layout !important;
+  isolation: isolate !important;
+}
+
+/* Prevent any CSS that might cause visual duplication */
+* {
+  transform-style: flat !important;
+}
+
+/* Ensure footer terminates page properly */
+footer {
+  display: block !important;
+  clear: both !important;
+  overflow: hidden !important;
+}
+
+footer::after {
+  content: "" !important;
+  display: table !important;
+  clear: both !important;
+  height: 0 !important;
+  overflow: hidden !important;
+  font-size: 0 !important;
+  line-height: 0 !important;
+}
+
+/* Ensure page container has proper boundaries */
+.page-container,
+[class*="min-h-screen"] {
+  position: relative !important;
+  isolation: isolate !important;
+  contain: layout style !important;
+}
+
 /* Webkit scrollbar styling for smoother appearance */
 ::-webkit-scrollbar {
   width: 8px;
