@@ -14,13 +14,18 @@ const authenticateUser = async (req: any, res: any, next: any) => {
     }
 
     const token = authHeader.substring(7);
-    const decoded = verifyToken(token);
+    console.log('Authenticating token:', token.substring(0, 20) + '...');
     
-    if (!decoded) {
+    const decoded = verifyToken(token);
+    console.log('Decoded token payload:', decoded);
+    
+    if (!decoded || !decoded.userId) {
       return res.status(401).json({ error: 'Token inválido ou expirado' });
     }
 
     const user = await storage.getUser(decoded.userId);
+    console.log('Found user for ID', decoded.userId, ':', user ? user.username : 'not found');
+    
     if (!user) {
       return res.status(401).json({ error: 'Usuário não encontrado' });
     }
@@ -28,6 +33,7 @@ const authenticateUser = async (req: any, res: any, next: any) => {
     req.user = user;
     next();
   } catch (error) {
+    console.error('Authentication error:', error);
     res.status(401).json({ error: 'Erro de autenticação' });
   }
 };
