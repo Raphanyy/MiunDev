@@ -135,7 +135,7 @@ export default function Login() {
                         <Input
                           type="email"
                           placeholder="seu@email.com"
-                          className="bg-miun-card/50 border-miun-border/20 text-white placeholder-miun-text-secondary focus:border-orange-500/50"
+                          className="!bg-black border-gray-600 !text-white !placeholder-gray-400 focus:border-orange-500/50"
                           {...field}
                         />
                       </FormControl>
@@ -155,7 +155,7 @@ export default function Login() {
                           <Input
                             type={showPassword ? 'text' : 'password'}
                             placeholder="Sua senha"
-                            className="bg-miun-card/50 border-miun-border/20 text-white placeholder-miun-text-secondary focus:border-orange-500/50 pr-10"
+                            className="!bg-black border-gray-600 !text-white !placeholder-gray-400 focus:border-orange-500/50 pr-10"
                             {...field}
                           />
                           <Button

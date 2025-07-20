@@ -133,7 +133,7 @@ export default function Register() {
                           <Input
                             type="text"
                             placeholder="nome_usuario"
-                            className="bg-miun-card/50 border-miun-border/20 text-white placeholder-miun-text-secondary focus:border-orange-500/50 pl-10"
+                            className="!bg-black border-gray-600 !text-white !placeholder-gray-400 focus:border-orange-500/50 pl-10"
                             {...field}
                           />
                         </div>
@@ -155,7 +155,7 @@ export default function Register() {
                           <Input
                             type="email"
                             placeholder="seu@email.com"
-                            className="bg-miun-card/50 border-miun-border/20 text-white placeholder-miun-text-secondary focus:border-orange-500/50 pl-10"
+                            className="!bg-black border-gray-600 !text-white !placeholder-gray-400 focus:border-orange-500/50 pl-10"
                             {...field}
                           />
                         </div>
@@ -177,7 +177,7 @@ export default function Register() {
                           <Input
                             type={showPassword ? 'text' : 'password'}
                             placeholder="Mínimo 6 caracteres"
-                            className="bg-miun-card/50 border-miun-border/20 text-white placeholder-miun-text-secondary focus:border-orange-500/50 pl-10 pr-10"
+                            className="!bg-black border-gray-600 !text-white !placeholder-gray-400 focus:border-orange-500/50 pl-10 pr-10"
                             {...field}
                           />
                           <Button
