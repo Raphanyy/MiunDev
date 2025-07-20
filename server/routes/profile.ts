@@ -72,10 +72,10 @@ router.put('/', authenticateUser, async (req: any, res) => {
       }
     }
 
-    // Check if profile picture is being removed (set to empty string or null)
+    // PROFILE-SPECIFIC: Check if profile picture is being removed (set to empty string or null)
     if (updates.hasOwnProperty('profilePicture') && (!updates.profilePicture || updates.profilePicture.trim() === '')) {
-      // If user had a profile picture before, delete the old file
-      if (req.user.profilePicture) {
+      // Only delete if it's a profile image file
+      if (req.user.profilePicture && req.user.profilePicture.startsWith('/uploads/profiles/')) {
         try {
           const oldFilename = path.basename(req.user.profilePicture);
           const uploadsDir = path.join(process.cwd(), 'uploads', 'profiles');
@@ -84,12 +84,12 @@ router.put('/', authenticateUser, async (req: any, res) => {
           try {
             await fs.access(oldFilePath);
             await fs.unlink(oldFilePath);
-            console.log(`Deleted profile image: ${oldFilePath}`);
+            console.log(`[PROFILE] Deleted removed profile image: ${oldFilePath}`);
           } catch (deleteError) {
-            console.log(`Could not delete file ${oldFilePath}:`, deleteError);
+            console.log(`[PROFILE] Could not delete file ${oldFilePath}:`, deleteError);
           }
         } catch (error) {
-          console.error('Error deleting old profile picture:', error);
+          console.error('[PROFILE] Error deleting old profile picture:', error);
         }
       }
     }

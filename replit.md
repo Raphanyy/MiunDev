@@ -113,3 +113,13 @@ RESTful endpoints organized by resource:
 - Stateless session management
 - Optimized bundle sizes with tree shaking
 - Image optimization and lazy loading for business photos
+
+## File Management Features
+
+### Profile Image Upload System
+- **Automatic cleanup**: Profile images are automatically deleted when replaced or removed
+- **Storage optimization**: Only one profile image per user is maintained at any time
+- **Scope limitation**: Automatic deletion only applies to profile images (/uploads/profiles/)
+- **Preview system**: Users see immediate preview before confirming changes
+- **Validation**: File type (images only) and size (5MB max) restrictions
+- **Error handling**: Graceful fallback if file deletion fails

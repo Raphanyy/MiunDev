@@ -70,7 +70,31 @@ const authenticateUser = async (req: any, res: any, next: any) => {
   }
 };
 
-// POST /api/upload/profile-image - Upload profile image
+// Helper function to delete old profile image (only for profile context)
+const deleteOldProfileImage = async (oldImageUrl: string) => {
+  try {
+    // Only delete if it's a profile image (starts with /uploads/profiles/)
+    if (!oldImageUrl.startsWith('/uploads/profiles/')) {
+      console.log(`Skipping deletion - not a profile image: ${oldImageUrl}`);
+      return;
+    }
+
+    const oldFilename = path.basename(oldImageUrl);
+    const oldFilePath = path.join(uploadsDir, oldFilename);
+    
+    try {
+      await fs.access(oldFilePath);
+      await fs.unlink(oldFilePath);
+      console.log(`[PROFILE] Deleted old profile image: ${oldFilePath}`);
+    } catch (deleteError) {
+      console.log(`[PROFILE] Could not delete file ${oldFilePath}:`, deleteError);
+    }
+  } catch (error) {
+    console.error('[PROFILE] Error processing old profile picture:', error);
+  }
+};
+
+// POST /api/upload/profile-image - Upload profile image (with automatic cleanup)
 router.post('/profile-image', authenticateUser, upload.single('profileImage'), async (req: any, res) => {
   try {
     if (!req.file) {
@@ -80,26 +104,9 @@ router.post('/profile-image', authenticateUser, upload.single('profileImage'), a
     // Get current user to check for existing profile picture
     const currentUser = await userStorage.getUser(req.user.id);
     
-    // If user has an existing profile picture, delete the old file
+    // PROFILE-SPECIFIC: Delete old profile image if exists
     if (currentUser?.profilePicture) {
-      try {
-        // Extract filename from URL (e.g., "/uploads/profiles/profile-123.jpg" -> "profile-123.jpg")
-        const oldFilename = path.basename(currentUser.profilePicture);
-        const oldFilePath = path.join(uploadsDir, oldFilename);
-        
-        // Check if old file exists and delete it
-        try {
-          await fs.access(oldFilePath);
-          await fs.unlink(oldFilePath);
-          console.log(`Deleted old profile image: ${oldFilePath}`);
-        } catch (deleteError) {
-          // File doesn't exist or couldn't be deleted - log but continue
-          console.log(`Could not delete old file ${oldFilePath}:`, deleteError);
-        }
-      } catch (error) {
-        console.error('Error processing old profile picture:', error);
-        // Continue with upload even if deletion fails
-      }
+      await deleteOldProfileImage(currentUser.profilePicture);
     }
 
     // Generate URL for the uploaded file
