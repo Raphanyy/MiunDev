@@ -203,6 +203,8 @@ export default function ProfileAdvanced() {
   });
 
   const onProfileSubmit = (data: UpdateProfileData) => {
+    console.log('Form submitted with data:', data);
+    console.log('Form errors:', profileForm.formState.errors);
     updateProfileMutation.mutate(data);
   };
 
@@ -271,9 +273,7 @@ export default function ProfileAdvanced() {
     },
   });
 
-  const onSubmit = (data: UpdateProfileData) => {
-    updateProfileMutation.mutate(data);
-  };
+
 
   const handleCategoryToggle = (categoryId: number) => {
     setSelectedCategoryIds(prev => {
@@ -530,6 +530,11 @@ export default function ProfileAdvanced() {
                         type="submit"
                         className="w-full bg-gradient-to-r from-orange-500 to-pink-500 text-white"
                         disabled={updateProfileMutation.isPending}
+                        onClick={() => {
+                          console.log('Button clicked');
+                          console.log('Form values:', profileForm.getValues());
+                          console.log('Form valid:', profileForm.formState.isValid);
+                        }}
                       >
                         {updateProfileMutation.isPending ? 'Salvando...' : 'Salvar Alterações'}
                       </Button>

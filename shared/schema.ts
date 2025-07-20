@@ -97,12 +97,12 @@ export const loginSchema = z.object({
 
 // Profile schemas
 export const updateProfileSchema = z.object({
-  fullName: z.string().min(1, "Nome completo é obrigatório").optional(),
-  displayName: z.string().min(1, "Nome de exibição é obrigatório").optional(),
+  fullName: z.string().optional(),
+  displayName: z.string().optional(),
   email: z.string().email("E-mail inválido").optional(),
   phone: z.string().optional(),
   bio: z.string().max(500, "Bio deve ter no máximo 500 caracteres").optional(),
-  profilePicture: z.string().url("URL da foto inválida").optional(),
+  profilePicture: z.string().optional(),
   location: z.string().optional(),
 });
 
