@@ -73,6 +73,8 @@ export default function ProfileAdvanced() {
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [selectedCategoryIds, setSelectedCategoryIds] = useState<number[]>([]);
   const [uploadingImage, setUploadingImage] = useState(false);
+  const [previewImage, setPreviewImage] = useState<string | null>(null);
+  const [pendingImageFile, setPendingImageFile] = useState<File | null>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -234,11 +236,12 @@ export default function ProfileAdvanced() {
       
       toast({
         title: "Sucesso",
-        description: "Foto atualizada com sucesso!",
+        description: "Imagem carregada! Clique em 'Salvar Alterações' para confirmar.",
       });
 
-      // Refresh profile data
-      queryClient.invalidateQueries({ queryKey: ['/api/profile'] });
+      // Clear preview and pending file
+      setPreviewImage(null);
+      setPendingImageFile(null);
     } catch (error) {
       console.error('Error uploading image:', error);
       toast({
@@ -246,6 +249,9 @@ export default function ProfileAdvanced() {
         description: "Erro ao fazer upload da imagem",
         variant: "destructive",
       });
+      // Reset preview on error
+      setPreviewImage(null);
+      setPendingImageFile(null);
     } finally {
       setUploadingImage(false);
     }
@@ -274,12 +280,24 @@ export default function ProfileAdvanced() {
         return;
       }
 
+      // Create preview URL
+      const previewUrl = URL.createObjectURL(file);
+      setPreviewImage(previewUrl);
+      setPendingImageFile(file);
+
+      // Upload the image
       handleImageUpload(file);
     }
   };
 
   const onProfileSubmit = (data: UpdateProfileData) => {
     updateProfileMutation.mutate(data);
+    // Clear preview after successful submission
+    setPreviewImage(null);
+    setPendingImageFile(null);
+    if (previewImage) {
+      URL.revokeObjectURL(previewImage);
+    }
   };
 
   const onPasswordSubmit = (data: UpdatePasswordData) => {
@@ -367,6 +385,13 @@ export default function ProfileAdvanced() {
     if (editMode) {
       setEditMode(false);
       profileForm.reset();
+      // Clear preview when canceling edit
+      setPreviewImage(null);
+      setPendingImageFile(null);
+      // Clear any pending URL objects to avoid memory leaks
+      if (previewImage) {
+        URL.revokeObjectURL(previewImage);
+      }
     } else {
       setEditMode(true);
       // Update form with current values
@@ -432,25 +457,48 @@ export default function ProfileAdvanced() {
               <div className="flex flex-col md:flex-row items-center gap-6">
                 <div className="relative">
                   <Avatar className="w-24 h-24">
-                    <AvatarImage src={userProfile.profilePicture || undefined} />
+                    <AvatarImage src={previewImage || userProfile.profilePicture || undefined} />
                     <AvatarFallback className="bg-miun-card text-2xl">
                       {userProfile.displayName?.charAt(0) || userProfile.username.charAt(0)}
                     </AvatarFallback>
                   </Avatar>
+                  {previewImage && (
+                    <div className="absolute -top-1 -right-1 bg-green-500 text-white text-xs px-2 py-1 rounded-full">
+                      Prévia
+                    </div>
+                  )}
                   {editMode && (
-                    <Button
-                      type="button"
-                      size="sm"
-                      className="absolute -bottom-2 -right-2 rounded-full p-2 bg-orange-500 hover:bg-orange-600"
-                      onClick={() => fileInputRef.current?.click()}
-                      disabled={uploadingImage}
-                    >
-                      {uploadingImage ? (
-                        <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
-                      ) : (
-                        <Camera className="w-4 h-4" />
+                    <>
+                      <Button
+                        type="button"
+                        size="sm"
+                        className="absolute -bottom-2 -right-2 rounded-full p-2 bg-orange-500 hover:bg-orange-600"
+                        onClick={() => fileInputRef.current?.click()}
+                        disabled={uploadingImage}
+                      >
+                        {uploadingImage ? (
+                          <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+                        ) : (
+                          <Camera className="w-4 h-4" />
+                        )}
+                      </Button>
+                      {previewImage && (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="destructive"
+                          className="absolute -top-2 -left-2 rounded-full p-1 w-6 h-6"
+                          onClick={() => {
+                            URL.revokeObjectURL(previewImage);
+                            setPreviewImage(null);
+                            setPendingImageFile(null);
+                            profileForm.setValue('profilePicture', userProfile?.profilePicture || '');
+                          }}
+                        >
+                          <X className="w-3 h-3" />
+                        </Button>
                       )}
-                    </Button>
+                    </>
                   )}
                 </div>
 
@@ -462,6 +510,13 @@ export default function ProfileAdvanced() {
                     <User className="w-4 h-4 mr-2" />
                     <span>@{userProfile.username}</span>
                   </div>
+                  {previewImage && editMode && (
+                    <div className="mb-4 p-3 bg-green-500/10 border border-green-500/20 rounded-lg">
+                      <p className="text-green-400 text-sm">
+                        Nova foto selecionada! Clique em "Salvar Alterações" para confirmar.
+                      </p>
+                    </div>
+                  )}
                   {userProfile.bio && (
                     <p className="text-miun-text-secondary mb-4">{userProfile.bio}</p>
                   )}
