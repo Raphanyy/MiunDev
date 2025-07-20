@@ -25,6 +25,7 @@ export interface IStorage {
   getUserByUsername(username: string): Promise<User | undefined>;
   getUserByEmail(email: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
+  updateUser(id: number, updates: Partial<User>): Promise<User | undefined>;
 
   // Categories
   getCategories(): Promise<Category[]>;
@@ -206,14 +207,27 @@ export class MemStorage implements IStorage {
     const user: User = {
       id: this.currentUserId++,
       username: insertUser.username,
+      displayName: insertUser.displayName || null,
       email: insertUser.email,
       password: insertUser.password,
+      phone: insertUser.phone || null,
+      bio: insertUser.bio || null,
+      profilePicture: insertUser.profilePicture || null,
       fullName: insertUser.fullName || null,
       location: insertUser.location || null,
       createdAt: new Date(),
     };
     this.users.set(user.id, user);
     return user;
+  }
+
+  async updateUser(id: number, updates: Partial<User>): Promise<User | undefined> {
+    const user = this.users.get(id);
+    if (!user) return undefined;
+    
+    const updatedUser = { ...user, ...updates };
+    this.users.set(id, updatedUser);
+    return updatedUser;
   }
 
   // Categories

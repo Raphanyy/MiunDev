@@ -13,8 +13,8 @@ import { Business, Category } from '@shared/schema';
 export default function Search() {
   const [, setLocation] = useLocation();
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState<string>('');
-  const [priceRange, setPriceRange] = useState<string>('');
+  const [selectedCategory, setSelectedCategory] = useState<string>('all');
+  const [priceRange, setPriceRange] = useState<string>('all');
   const [sortBy, setSortBy] = useState<string>('distance');
 
   // Get URL params
@@ -87,7 +87,7 @@ export default function Search() {
                   <SelectValue placeholder="Categoria" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">Todas as categorias</SelectItem>
+                  <SelectItem value="all">Todas as categorias</SelectItem>
                   {categories.map((category) => (
                     <SelectItem key={category.id} value={category.slug}>
                       {category.name}
@@ -102,7 +102,7 @@ export default function Search() {
                   <SelectValue placeholder="Faixa de preço" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">Qualquer preço</SelectItem>
+                  <SelectItem value="all">Qualquer preço</SelectItem>
                   <SelectItem value="budget">Econômico (R$ 0-30)</SelectItem>
                   <SelectItem value="moderate">Moderado (R$ 30-80)</SelectItem>
                   <SelectItem value="expensive">Caro (R$ 80+)</SelectItem>

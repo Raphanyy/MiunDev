@@ -5,8 +5,12 @@ import { z } from "zod";
 export const users = pgTable("users", {
   id: serial("id").primaryKey(),
   username: text("username").notNull().unique(),
+  displayName: text("display_name"),
   email: text("email").notNull().unique(),
   password: text("password").notNull(),
+  phone: text("phone"),
+  bio: text("bio"),
+  profilePicture: text("profile_picture"),
   fullName: text("full_name"),
   location: text("location"),
   createdAt: timestamp("created_at").defaultNow(),
@@ -83,6 +87,24 @@ export const loginSchema = z.object({
   password: z.string().min(1, "Senha é obrigatória"),
 });
 
+// Profile schemas
+export const updateProfileSchema = z.object({
+  displayName: z.string().min(1, "Nome de exibição é obrigatório").optional(),
+  email: z.string().email("E-mail inválido").optional(),
+  phone: z.string().optional(),
+  bio: z.string().max(500, "Bio deve ter no máximo 500 caracteres").optional(),
+  profilePicture: z.string().url("URL da foto inválida").optional(),
+});
+
+export const updatePasswordSchema = z.object({
+  currentPassword: z.string().min(1, "Senha atual é obrigatória"),
+  newPassword: z.string().min(6, "Nova senha deve ter pelo menos 6 caracteres"),
+  confirmPassword: z.string().min(1, "Confirmação de senha é obrigatória"),
+}).refine((data) => data.newPassword === data.confirmPassword, {
+  message: "Senhas não coincidem",
+  path: ["confirmPassword"],
+});
+
 export const insertCategorySchema = createInsertSchema(categories).omit({
   id: true,
 });
@@ -128,3 +150,7 @@ export type InsertReview = z.infer<typeof insertReviewSchema>;
 // Auth types
 export type RegisterData = z.infer<typeof registerSchema>;
 export type LoginData = z.infer<typeof loginSchema>;
+
+// Profile types
+export type UpdateProfileData = z.infer<typeof updateProfileSchema>;
+export type UpdatePasswordData = z.infer<typeof updatePasswordSchema>;

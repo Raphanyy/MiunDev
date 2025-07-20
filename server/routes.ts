@@ -3,10 +3,14 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertBusinessSchema, insertCategorySchema, insertSubcategorySchema, insertFavoriteSchema, insertReviewSchema } from "@shared/schema";
 import authRoutes from "./routes/auth";
+import profileRoutes from "./routes/profile";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth routes
   app.use("/api/auth", authRoutes);
+  
+  // Profile routes
+  app.use("/api/profile", profileRoutes);
 
   // Categories
   app.get("/api/categories", async (req, res) => {

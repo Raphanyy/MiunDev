@@ -1,0 +1,119 @@
+Desenvolver ou melhorar a sessão de perfil do usuário.
+Cada usuário deve ter um perfil completo, com as seguintes funções:
+
+📑 FUNCIONALIDADES NECESSÁRIAS:
+Dados do Perfil:
+Username (único e fixo, definido no cadastro)
+
+Nome de exibição (pode ser alterado a qualquer momento)
+
+E-mail (pode ser alterado, único)
+
+Senha (pode ser alterada mediante verificação da senha atual)
+
+Telefone (opcional, pode alterar)
+
+Bio (opcional, pode alterar)
+
+Foto de perfil (upload ou alteração)
+
+Preferências e Favoritos:
+Ver lista de restaurantes favoritos (adicionar e remover).
+
+Selecionar e editar suas categorias de preferência (comidas, lazer, serviços, etc.).
+
+🛠️ BANCO DE DADOS ATUALIZADO (PRISMA SUGERIDO):
+prisma
+Copiar
+Editar
+model User {
+  id             Int       @id @default(autoincrement())
+  username       String    @unique    // Fixo após cadastro
+  displayName    String               // Nome público, pode ser alterado
+  email          String    @unique
+  password       String
+  phone          String?
+  bio            String?
+  profilePicture String?
+  categories     Category[] @relation("UserCategories")
+  favorites      Favorite[] 
+  createdAt      DateTime  @default(now())
+}
+🚩 ENDPOINTS NECESSÁRIOS (ATUALIZADO):
+GET /api/user/profile
+Retorna as informações completas do usuário.
+
+PUT /api/user/profile
+Atualiza as seguintes informações:
+
+Nome de Exibição (displayName)
+
+E-mail
+
+Telefone
+
+Bio
+
+Foto de Perfil (profilePicture)
+
+PUT /api/user/password
+Atualiza a senha mediante verificação da senha antiga.
+
+GET /api/user/favorites
+Lista os restaurantes favoritos.
+
+POST /api/user/favorites/{id}
+Adiciona ou remove restaurante dos favoritos.
+
+PUT /api/user/categories
+Atualiza categorias de interesse do usuário.
+
+DELETE /api/user/account
+Exclui a conta e todos os dados associados.
+
+🔐 REGRAS DE SEGURANÇA:
+Username não pode ser alterado.
+
+Validação de senha atual antes de alterar e-mail ou senha.
+
+Proteção JWT em todas as rotas.
+
+Upload seguro para imagem (formatos e tamanho limitado).
+
+🎨 TELA DE PERFIL (SUGESTÃO DE DIVISÃO):
+🖼️ Dados Pessoais
+Nome de exibição
+
+E-mail
+
+Telefone
+
+Bio
+
+Foto de perfil
+
+Alterar senha
+
+❤️ Favoritos
+Lista de restaurantes salvos
+
+Opção de remover
+
+🔖 Preferências
+Seleção de categorias de interesse
+
+🚨 Conta
+Botão para excluir conta com confirmação dupla
+
+🔄 FLUXO ESPERADO:
+Exibir informações completas do perfil.
+
+Permitir edições rápidas nos dados permitidos.
+
+Listar favoritos e preferências.
+
+Facilitar a exclusão da conta.
+
+Atualizar o banco de dados em tempo real.
+
+Atualizar foto de perfil e categorias sem recarregar página.
