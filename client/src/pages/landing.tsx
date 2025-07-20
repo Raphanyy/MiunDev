@@ -28,6 +28,33 @@ export default function Landing() {
   const [scrolled, setScrolled] = useState(false);
   const [scrolling, setScrolling] = useState(false);
 
+  // Check if user is already logged in and redirect to app
+  useEffect(() => {
+    const checkAuthAndRedirect = async () => {
+      const token = localStorage.getItem('auth_token');
+      if (token) {
+        try {
+          const response = await fetch('/api/profile', {
+            headers: {
+              'Authorization': `Bearer ${token}`,
+            },
+          });
+          
+          if (response.ok) {
+            // User is authenticated, redirect to app
+            setLocation('/app');
+          }
+        } catch (error) {
+          // Token is invalid, remove it
+          localStorage.removeItem('auth_token');
+          localStorage.removeItem('currentUser');
+        }
+      }
+    };
+
+    checkAuthAndRedirect();
+  }, [setLocation]);
+
   useEffect(() => {
     let scrollTimeout: NodeJS.Timeout;
     

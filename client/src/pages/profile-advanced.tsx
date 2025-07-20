@@ -34,6 +34,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useToast } from '@/hooks/use-toast';
+import LogoutButton from '@/components/LogoutButton';
 import { updateProfileSchema, updatePasswordSchema, updateUserCategoriesSchema, type UpdateProfileData, type UpdatePasswordData, type UpdateUserCategoriesData } from '@shared/schema';
 
 interface UserProfile {
@@ -768,15 +769,16 @@ export default function ProfileAdvanced() {
                 </CardContent>
                 </Card>
 
-                {/* Placeholder for additional security content */}
+                {/* Session Management */}
                 <Card className="bg-miun-card/50 backdrop-blur-sm border-miun-border/20">
                   <CardHeader>
-                    <CardTitle className="text-white">Configurações</CardTitle>
+                    <CardTitle className="text-white">Sessão</CardTitle>
+                    <CardDescription className="text-miun-text-secondary">
+                      Gerencie sua sessão atual
+                    </CardDescription>
                   </CardHeader>
                   <CardContent>
-                    <p className="text-miun-text-secondary">
-                      Outras configurações de segurança estarão disponíveis em breve.
-                    </p>
+                    <LogoutButton variant="outline" showText={true} />
                   </CardContent>
                 </Card>
               </div>

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
@@ -16,6 +16,33 @@ export default function Login() {
   const [, setLocation] = useLocation();
   const [showPassword, setShowPassword] = useState(false);
   const { toast } = useToast();
+
+  // Check if user is already logged in and redirect to app
+  useEffect(() => {
+    const checkAuthAndRedirect = async () => {
+      const token = localStorage.getItem('auth_token');
+      if (token) {
+        try {
+          const response = await fetch('/api/profile', {
+            headers: {
+              'Authorization': `Bearer ${token}`,
+            },
+          });
+          
+          if (response.ok) {
+            // User is authenticated, redirect to app
+            setLocation('/app');
+          }
+        } catch (error) {
+          // Token is invalid, remove it
+          localStorage.removeItem('auth_token');
+          localStorage.removeItem('currentUser');
+        }
+      }
+    };
+
+    checkAuthAndRedirect();
+  }, [setLocation]);
 
   const form = useForm<LoginData>({
     resolver: zodResolver(loginSchema),
