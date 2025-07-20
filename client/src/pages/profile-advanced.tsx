@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -17,7 +17,8 @@ import {
   X,
   MapPin,
   Tags,
-  Check
+  Check,
+  Upload
 } from 'lucide-react';
 import { Navbar } from '@/components/navbar';
 import { BottomNavigation } from '@/components/bottom-navigation';
@@ -71,8 +72,10 @@ export default function ProfileAdvanced() {
   const [showPasswordDialog, setShowPasswordDialog] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [selectedCategoryIds, setSelectedCategoryIds] = useState<number[]>([]);
+  const [uploadingImage, setUploadingImage] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Get auth token
   const getAuthToken = () => {
@@ -202,9 +205,80 @@ export default function ProfileAdvanced() {
     },
   });
 
+  // Upload image function
+  const handleImageUpload = async (file: File) => {
+    setUploadingImage(true);
+    try {
+      const token = getAuthToken();
+      if (!token) throw new Error('Token não encontrado');
+
+      const formData = new FormData();
+      formData.append('profileImage', file);
+
+      const response = await fetch('/api/upload/profile-image', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+        },
+        body: formData,
+      });
+
+      if (!response.ok) {
+        throw new Error('Erro ao fazer upload da imagem');
+      }
+
+      const result = await response.json();
+      
+      // Update profile with new image URL
+      profileForm.setValue('profilePicture', result.imageUrl);
+      
+      toast({
+        title: "Sucesso",
+        description: "Foto atualizada com sucesso!",
+      });
+
+      // Refresh profile data
+      queryClient.invalidateQueries({ queryKey: ['/api/profile'] });
+    } catch (error) {
+      console.error('Error uploading image:', error);
+      toast({
+        title: "Erro",
+        description: "Erro ao fazer upload da imagem",
+        variant: "destructive",
+      });
+    } finally {
+      setUploadingImage(false);
+    }
+  };
+
+  const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      // Validate file type
+      if (!file.type.startsWith('image/')) {
+        toast({
+          title: "Erro",
+          description: "Apenas arquivos de imagem são permitidos",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      // Validate file size (5MB max)
+      if (file.size > 5 * 1024 * 1024) {
+        toast({
+          title: "Erro",
+          description: "A imagem deve ter no máximo 5MB",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      handleImageUpload(file);
+    }
+  };
+
   const onProfileSubmit = (data: UpdateProfileData) => {
-    console.log('Form submitted with data:', data);
-    console.log('Form errors:', profileForm.formState.errors);
     updateProfileMutation.mutate(data);
   };
 
@@ -365,10 +439,17 @@ export default function ProfileAdvanced() {
                   </Avatar>
                   {editMode && (
                     <Button
+                      type="button"
                       size="sm"
                       className="absolute -bottom-2 -right-2 rounded-full p-2 bg-orange-500 hover:bg-orange-600"
+                      onClick={() => fileInputRef.current?.click()}
+                      disabled={uploadingImage}
                     >
-                      <Camera className="w-4 h-4" />
+                      {uploadingImage ? (
+                        <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+                      ) : (
+                        <Camera className="w-4 h-4" />
+                      )}
                     </Button>
                   )}
                 </div>
@@ -530,11 +611,6 @@ export default function ProfileAdvanced() {
                         type="submit"
                         className="w-full bg-gradient-to-r from-orange-500 to-pink-500 text-white"
                         disabled={updateProfileMutation.isPending}
-                        onClick={() => {
-                          console.log('Button clicked');
-                          console.log('Form values:', profileForm.getValues());
-                          console.log('Form valid:', profileForm.formState.isValid);
-                        }}
                       >
                         {updateProfileMutation.isPending ? 'Salvando...' : 'Salvar Alterações'}
                       </Button>
@@ -839,6 +915,15 @@ export default function ProfileAdvanced() {
           </Tabs>
         </div>
       </section>
+
+      {/* Hidden file input for image upload */}
+      <input
+        type="file"
+        ref={fileInputRef}
+        onChange={handleFileSelect}
+        accept="image/*"
+        style={{ display: 'none' }}
+      />
 
       <Footer />
       <BottomNavigation />
