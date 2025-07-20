@@ -40,9 +40,6 @@ export default function BusinessSignup() {
   const [scrolling, setScrolling] = useState(false);
   
   useEffect(() => {
-    document.documentElement.style.scrollBehavior = 'smooth';
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-    
     let scrollTimeout: NodeJS.Timeout;
     
     const handleScroll = () => {
@@ -65,7 +62,6 @@ export default function BusinessSignup() {
     return () => {
       window.removeEventListener('scroll', handleScroll);
       clearTimeout(scrollTimeout);
-      document.documentElement.style.scrollBehavior = 'auto';
     };
   }, []);
 

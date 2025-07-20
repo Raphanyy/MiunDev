@@ -8,8 +8,6 @@ interface SearchBarProps {
   placeholder?: string;
   location?: string;
   onLocationChange?: () => void;
-  value?: string;
-  onFocus?: () => void;
 }
 
 export function SearchBar({
@@ -17,10 +15,8 @@ export function SearchBar({
   placeholder = "Buscar por local ou categoria...",
   location = "São Paulo, SP",
   onLocationChange,
-  value = '',
-  onFocus,
 }: SearchBarProps) {
-  const [query, setQuery] = useState(value);
+  const [query, setQuery] = useState('');
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -33,9 +29,8 @@ export function SearchBar({
         <div className="flex">
           <Input
             type="text"
-            value={value || query}
+            value={query}
             onChange={(e) => setQuery(e.target.value)}
-            onFocus={onFocus}
             placeholder={placeholder}
             className="flex-1 px-6 py-4 bg-miun-card border border-miun-border rounded-l-2xl text-white placeholder-miun-text-secondary focus:border-orange-500 focus:ring-1 focus:ring-orange-500/50"
           />

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useParams } from 'wouter';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -27,16 +27,6 @@ export default function BusinessDetails() {
   
   const [isFavorited, setIsFavorited] = useState(false);
   const [showAllReviews, setShowAllReviews] = useState(false);
-
-  // Smooth scroll effect when component mounts
-  useEffect(() => {
-    document.documentElement.style.scrollBehavior = 'smooth';
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-    
-    return () => {
-      document.documentElement.style.scrollBehavior = 'auto';
-    };
-  }, []);
 
   // Fetch business details
   const { data: business, isLoading } = useQuery<Business & { categoryName?: string; distance?: number }>({
@@ -96,6 +86,7 @@ export default function BusinessDetails() {
             <div className="h-4 bg-miun-border rounded w-1/2" />
           </div>
         </div>
+        <BottomNavigation />
       </div>
     );
   }

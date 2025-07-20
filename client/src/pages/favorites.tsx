@@ -1,4 +1,3 @@
-import { useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useLocation } from 'wouter';
 import { Heart } from 'lucide-react';
@@ -12,28 +11,18 @@ import { Business } from '@shared/schema';
 export default function Favorites() {
   const [, setLocation] = useLocation();
 
-  // Smooth scroll effect when component mounts
-  useEffect(() => {
-    document.documentElement.style.scrollBehavior = 'smooth';
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-    
-    return () => {
-      document.documentElement.style.scrollBehavior = 'auto';
-    };
-  }, []);
-
   // Fetch user's favorite businesses
   const { data: favoriteBusinesses = [], isLoading } = useQuery<(Business & { categoryName?: string; distance?: number; isFavorited: boolean })[]>({
     queryKey: ['/api/favorites'],
   });
 
   const handleBusinessClick = (businessId: number) => {
-    setLocation(`/business/${businessId}`);
+    setLocation(`/app/business/${businessId}`);
   };
 
   const handleToggleFavorite = (businessId: number) => {
-    // Implementar remoção de favorito com API individual
-    console.log('Remove favorite for business:', businessId);
+    // TODO: Implement favorite toggle API call
+    console.log('Toggle favorite for business:', businessId);
   };
 
   return (
@@ -94,21 +83,16 @@ export default function Favorites() {
             </>
           ) : (
             <div className="text-center py-12">
-              <div className="w-16 h-16 mx-auto mb-4 bg-miun-card rounded-full flex items-center justify-center">
-                <Heart className="w-8 h-8 text-miun-text-muted" />
-              </div>
-              <h3 className="text-xl font-semibold mb-2">Nenhum favorito ainda</h3>
-              <p className="text-miun-text-secondary text-lg mb-4">
-                Você ainda não tem negócios favoritos.
+              <Heart className="w-16 h-16 text-miun-text-secondary mx-auto mb-4" />
+              <h3 className="text-xl font-semibold mb-4">Nenhum favorito ainda</h3>
+              <p className="text-miun-text-secondary mb-6 max-w-md mx-auto">
+                Explore estabelecimentos e adicione-os aos seus favoritos para encontrá-los facilmente depois.
               </p>
-              <p className="text-miun-text-muted">
-                Explore nossa plataforma e adicione seus locais favoritos!
-              </p>
-              <Button 
-                onClick={() => setLocation('/search')} 
-                className="mt-6 gradient-bg hover:opacity-90"
+              <Button
+                onClick={() => setLocation('/app/search')}
+                className="gradient-bg text-white hover:opacity-90"
               >
-                Explorar negócios
+                Descobrir estabelecimentos
               </Button>
             </div>
           )}
