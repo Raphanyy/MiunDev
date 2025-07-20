@@ -75,7 +75,7 @@ export default function ProfileAdvanced() {
 
   // Get auth token
   const getAuthToken = () => {
-    return localStorage.getItem('authToken');
+    return localStorage.getItem('auth_token');
   };
 
   // Fetch user profile
@@ -206,6 +206,29 @@ export default function ProfileAdvanced() {
   const onPasswordSubmit = (data: UpdatePasswordData) => {
     updatePasswordMutation.mutate(data);
   };
+
+  // Fetch user categories
+  const { data: userCategoriesData, isLoading: categoriesLoading } = useQuery<UserCategoriesResponse>({
+    queryKey: ['/api/profile/categories'],
+    queryFn: async () => {
+      const token = getAuthToken();
+      if (!token) throw new Error('Token não encontrado');
+      
+      const response = await fetch('/api/profile/categories', {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+        },
+      });
+      
+      if (!response.ok) {
+        throw new Error('Erro ao carregar categorias');
+      }
+      
+      const data = await response.json();
+      setSelectedCategoryIds(data.selectedCategoryIds || []);
+      return data;
+    },
+  });
 
   // Update categories mutation
   const updateCategoriesMutation = useMutation({
