@@ -96,7 +96,6 @@ export default function BusinessDetails() {
             <div className="h-4 bg-miun-border rounded w-1/2" />
           </div>
         </div>
-        <BottomNavigation />
       </div>
     );
   }

@@ -2,20 +2,99 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Smooth scrolling for all pages */
+/* Smooth scrolling and proper layout */
 html {
   scroll-behavior: smooth;
   overflow-x: hidden;
+  height: 100%;
 }
 
 body {
   scroll-behavior: smooth;
   overflow-x: hidden;
+  min-height: 100vh;
+  position: relative;
+  margin: 0;
+  padding: 0;
 }
 
-/* Enhanced smooth scrolling for better performance */
+/* Prevent any duplicate content or layout issues */
+#root {
+  min-height: 100vh;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* Ensure proper page boundaries */
+.page-container {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  max-width: 100vw;
+}
+
+/* Fix for mobile bottom navigation spacing */
+.mobile-page-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Prevent page duplication and layout issues */
 * {
-  scroll-behavior: smooth;
+  box-sizing: border-box;
+}
+
+/* Fix viewport and layout boundaries */
+.min-h-screen {
+  min-height: 100vh !important;
+  position: relative;
+}
+
+/* Ensure proper page termination */
+footer {
+  clear: both;
+  position: relative;
+  z-index: 1;
+}
+
+/* Prevent content overflow that could cause duplication */
+body, html {
+  overflow-x: hidden !important;
+}
+
+/* Fix for any potential layout shifts */
+.page-wrapper {
+  width: 100%;
+  max-width: 100vw;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* Specific fix for page duplication issue */
+.page-container {
+  display: block;
+  overflow: hidden;
+  position: relative;
+}
+
+.page-container::after {
+  content: '';
+  display: block;
+  clear: both;
+  height: 0;
+  overflow: hidden;
+}
+
+/* Ensure Footer is properly terminated */
+footer::after {
+  content: '';
+  display: table;
+  clear: both;
+}
+
+/* Force proper page boundaries */
+body > #root > * {
+  width: 100%;
+  overflow-x: hidden;
 }
 
 /* Webkit scrollbar styling for smoother appearance */
