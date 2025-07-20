@@ -1,0 +1,117 @@
+Criar o sistema completo de Login e Cadastro de Usuário (lado do usuário).
+Tecnologias sugeridas: Next.js, Prisma ORM, PostgreSQL, bcrypt para senha, JWT para autenticação.
+
+🔧 Funcionalidades necessárias:
+Cadastro de Usuário:
+Campos obrigatórios:
+
+Nome de Usuário (username)
+
+E-mail
+
+Senha
+
+Regras:
+
+Não pode haver e-mails duplicados no banco de dados.
+
+Não pode haver nomes de usuário duplicados no banco de dados.
+
+Senha deve ser criptografada (usar bcrypt).
+
+Validar e-mail com regex antes de criar.
+
+Login de Usuário:
+Campos obrigatórios:
+
+E-mail
+
+Senha
+
+Regras:
+
+Verificar se o e-mail existe.
+
+Comparar senha criptografada com o hash armazenado.
+
+Gerar um JWT Token ao logar corretamente.
+
+🗃️ Banco de Dados (Prisma Model Example):
+prisma
+Copiar
+Editar
+model User {
+  id        Int      @id @default(autoincrement())
+  username  String   @unique
+  email     String   @unique
+  password  String
+  createdAt DateTime @default(now())
+}
+🚩 Endpoints:
+POST /api/auth/register
+Body esperado:
+
+json
+Copiar
+Editar
+{
+  "username": "nome_usuario",
+  "email": "usuario@email.com",
+  "password": "senha"
+}
+Verifica duplicação de e-mail e username.
+
+Criptografa a senha.
+
+Cria o usuário.
+
+POST /api/auth/login
+Body esperado:
+
+json
+Copiar
+Editar
+{
+  "email": "usuario@email.com",
+  "password": "senha"
+}
+Valida usuário e senha.
+
+Retorna um token JWT se correto.
+
+🔒 Segurança:
+Senhas armazenadas sempre com bcrypt.
+
+JWT Token com expiração de 7 dias.
+
+Não exibir mensagens que entreguem se o e-mail existe ou não (segurança).
+
+✅ Fluxo Esperado:
+Usuário preenche formulário de cadastro:
+
+username, email, senha
+
+Se tudo válido, cria usuário e responde 201.
+
+Usuário preenche formulário de login:
+
+email, senha
+
+Se válido, responde 200 + JWT token.
+
+📂 Estrutura sugerida:
+kotlin
+Copiar
+Editar
+/pages/api/auth/
+ ├─ register.ts  (POST)
+ ├─ login.ts     (POST)
+ /lib/
+ ├─ prisma.ts    (instância PrismaClient)
+ ├─ auth.ts      (funções JWT, bcrypt)
+🛑 Mensagens de erro:
+E-mail ou usuário já existe: 409 Conflict.
+
+E-mail ou senha inválidos: 401 Unauthorized.
+
+Campos obrigatórios faltando: 400 Bad Request.
