@@ -2,863 +2,213 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Smooth scrolling and proper layout */
-html {
-  scroll-behavior: smooth;
-  overflow-x: hidden;
-  height: 100%;
+/* Root CSS Variables - Miun Brand Colors */
+:root {
+  /* Miun Brand Colors */
+  --miun-black: #000000;
+  --miun-dark: #1a1a1a;
+  --miun-card: #1e1e1e;
+  --miun-border: #333333;
+  --miun-text-primary: #ffffff;
+  --miun-text-secondary: #a0a0a0;
+  
+  /* Miun Gradient Colors */
+  --miun-orange: #FF5E3A;
+  --miun-pink: #FD2062;
+  
+  /* Layout */
+  --max-width: 1280px;
+  --border-radius: 12px;
 }
 
-body {
-  scroll-behavior: smooth;
-  overflow-x: hidden;
-  min-height: 100vh;
-  position: relative;
+/* Base Styles */
+* {
   margin: 0;
   padding: 0;
-}
-
-/* Prevent any duplicate content or layout issues */
-#root {
-  min-height: 100vh;
-  position: relative;
-  overflow-x: hidden;
-}
-
-/* Ensure proper page boundaries */
-.page-container {
-  position: relative;
-  overflow: hidden;
-  width: 100%;
-  max-width: 100vw;
-}
-
-/* Fix for mobile bottom navigation spacing */
-.mobile-page-bottom {
-  padding-bottom: env(safe-area-inset-bottom, 0px);
-}
-
-/* Prevent page duplication and layout issues */
-* {
   box-sizing: border-box;
 }
 
-/* Fix viewport and layout boundaries */
-.min-h-screen {
-  min-height: 100vh !important;
-  position: relative;
+html {
+  font-family: "Nunito", system-ui, sans-serif;
+  scroll-behavior: smooth;
 }
 
-/* Ensure proper page termination */
-footer {
-  clear: both;
-  position: relative;
-  z-index: 1;
+body {
+  background-color: var(--miun-black);
+  color: var(--miun-text-primary);
+  font-family: "Nunito", system-ui, sans-serif;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-/* Prevent content overflow that could cause duplication */
-body, html {
-  overflow-x: hidden !important;
-}
-
-/* Fix for any potential layout shifts */
-.page-wrapper {
-  width: 100%;
-  max-width: 100vw;
-  overflow-x: hidden;
-  position: relative;
-}
-
-/* Specific fix for page duplication issue */
-.page-container {
-  display: block;
-  overflow: hidden;
-  position: relative;
-}
-
-.page-container::after {
-  content: '';
-  display: block;
-  clear: both;
-  height: 0;
-  overflow: hidden;
-}
-
-/* Critical fix for page duplication - Force single render */
-.min-h-screen {
-  display: block !important;
-  contain: layout !important;
-  isolation: isolate !important;
-}
-
-/* Prevent any CSS that might cause visual duplication */
-* {
-  transform-style: flat !important;
-}
-
-/* Ensure footer terminates page properly */
-footer {
-  display: block !important;
-  clear: both !important;
-  overflow: hidden !important;
-}
-
-footer::after {
-  content: "" !important;
-  display: table !important;
-  clear: both !important;
-  height: 0 !important;
-  overflow: hidden !important;
-  font-size: 0 !important;
-  line-height: 0 !important;
-}
-
-/* Ensure page container has proper boundaries */
-.page-container,
-[class*="min-h-screen"] {
-  position: relative !important;
-  isolation: isolate !important;
-  contain: layout style !important;
-}
-
-/* Force proper page boundaries */
-body > #root > * {
-  width: 100%;
-  overflow-x: hidden;
-}
-
-/* Webkit scrollbar styling for smoother appearance */
-::-webkit-scrollbar {
-  width: 8px;
-}
-
-::-webkit-scrollbar-track {
-  background: rgba(0, 0, 0, 0.1);
-}
-
-::-webkit-scrollbar-thumb {
-  background: rgba(255, 94, 58, 0.3);
-  border-radius: 4px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 94, 58, 0.5);
-}
-
-/* Performance optimizations */
-.will-change-auto {
-  will-change: auto;
-}
-
-/* Reduce paint and layout operations */
-.will-change-transform {
-  will-change: transform;
-}
-
-.will-change-opacity {
-  will-change: opacity;
-}
-
-/* Gradient text utility */
+/* Miun Custom Components */
 .gradient-text {
-  background: linear-gradient(135deg, #FF5E3A, #FD2062);
+  background: linear-gradient(135deg, var(--miun-orange) 0%, var(--miun-pink) 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
 
-/* Optimize animations */
-@media (prefers-reduced-motion: no-preference) {
-  .smooth-transition {
-    transition: all 0.2s ease-out;
+.premium-gradient {
+  background: linear-gradient(135deg, var(--miun-orange) 0%, var(--miun-pink) 100%);
+}
+
+.premium-card {
+  background: var(--miun-card);
+  border: 1px solid var(--miun-border);
+  border-radius: var(--border-radius);
+  backdrop-filter: blur(10px);
+}
+
+.premium-feature-card {
+  background: linear-gradient(135deg, var(--miun-card) 0%, rgba(255, 94, 58, 0.05) 100%);
+  border: 1px solid var(--miun-border);
+  border-radius: var(--border-radius);
+  transition: all 0.3s ease;
+}
+
+.premium-feature-card:hover {
+  border-color: var(--miun-orange);
+  box-shadow: 0 8px 32px rgba(255, 94, 58, 0.15);
+  transform: translateY(-2px);
+}
+
+.miun-brand {
+  font-family: "Nunito", system-ui, sans-serif;
+  font-weight: 800;
+}
+
+.heading-text {
+  font-family: "Nunito", system-ui, sans-serif;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* Utility Classes */
+.miun-black { background-color: var(--miun-black); }
+.miun-dark { background-color: var(--miun-dark); }
+.miun-card { background-color: var(--miun-card); }
+.miun-border { border-color: var(--miun-border); }
+.miun-text-primary { color: var(--miun-text-primary); }
+.miun-text-secondary { color: var(--miun-text-secondary); }
+
+/* Layout Components */
+.container-miun {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+@media (min-width: 640px) {
+  .container-miun {
+    padding: 0 2rem;
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  * {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
+/* Navigation */
+.navbar-glass {
+  background: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--miun-border);
 }
 
-:root {
-  --background: hsl(0, 0%, 0%);
-  --foreground: hsl(0, 0%, 100%);
-  --muted: hsl(0, 0%, 10%);
-  --muted-foreground: hsl(0, 0%, 64%);
-  --popover: hsl(0, 0%, 6%);
-  --popover-foreground: hsl(0, 0%, 100%);
-  --card: hsl(0, 0%, 10%);
-  --card-foreground: hsl(0, 0%, 100%);
-  --border: hsl(0, 0%, 15%);
-  --input: hsl(0, 0%, 15%);
-  --primary: hsl(15, 100%, 61%);
-  --primary-foreground: hsl(0, 0%, 100%);
-  --secondary: hsl(0, 0%, 15%);
-  --secondary-foreground: hsl(0, 0%, 100%);
-  --accent: hsl(0, 0%, 15%);
-  --accent-foreground: hsl(0, 0%, 100%);
-  --destructive: hsl(0, 84%, 60%);
-  --destructive-foreground: hsl(0, 0%, 100%);
-  --ring: hsl(15, 100%, 61%);
-  --radius: 0.75rem;
-  
-  /* Custom Miun colors */
-  --miun-black: hsl(0, 0%, 0%);
-  --miun-dark: hsl(0, 0%, 4%);
-  --miun-card: hsl(0, 0%, 10%);
-  --miun-border: hsl(0, 0%, 15%);
-  --miun-text-secondary: hsl(0, 0%, 65%);
-  --miun-orange: hsl(15, 100%, 61%);
-  --miun-pink: hsl(342, 98%, 61%);
-  
-  /* Miun brand font */
-  --font-miun: 'Nunito', sans-serif;
+/* Cards and Components */
+.business-card {
+  background: var(--miun-card);
+  border: 1px solid var(--miun-border);
+  border-radius: var(--border-radius);
+  overflow: hidden;
+  transition: all 0.3s ease;
 }
 
-.dark {
-  --background: hsl(0, 0%, 0%);
-  --foreground: hsl(0, 0%, 100%);
-  --muted: hsl(0, 0%, 10%);
-  --muted-foreground: hsl(0, 0%, 64%);
-  --popover: hsl(0, 0%, 6%);
-  --popover-foreground: hsl(0, 0%, 100%);
-  --card: hsl(0, 0%, 10%);
-  --card-foreground: hsl(0, 0%, 100%);
-  --border: hsl(0, 0%, 15%);
-  --input: hsl(0, 0%, 15%);
-  --primary: hsl(15, 100%, 61%);
-  --primary-foreground: hsl(0, 0%, 100%);
-  --secondary: hsl(0, 0%, 15%);
-  --secondary-foreground: hsl(0, 0%, 100%);
-  --accent: hsl(0, 0%, 15%);
-  --accent-foreground: hsl(0, 0%, 100%);
-  --destructive: hsl(0, 84%, 60%);
-  --destructive-foreground: hsl(0, 0%, 100%);
-  --ring: hsl(15, 100%, 61%);
+.business-card:hover {
+  border-color: var(--miun-orange);
+  box-shadow: 0 8px 32px rgba(255, 94, 58, 0.15);
 }
 
-@layer base {
-  * {
-    @apply border-border;
-  }
-
-  body {
-    @apply antialiased bg-background text-foreground;
-    font-family: 'Nunito', sans-serif;
-  }
+.category-card {
+  background: var(--miun-card);
+  border: 1px solid var(--miun-border);
+  border-radius: var(--border-radius);
+  padding: 1rem;
+  text-align: center;
+  transition: all 0.3s ease;
+  cursor: pointer;
 }
 
-@layer components {
-  .gradient-text {
-    @apply bg-gradient-to-r from-[#FF5E3A] to-[#FD2062] bg-clip-text text-transparent;
+.category-card:hover {
+  border-color: var(--miun-orange);
+  background: linear-gradient(135deg, var(--miun-card) 0%, rgba(255, 94, 58, 0.1) 100%);
+}
+
+/* Authentication Forms */
+.auth-container {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--miun-black);
+  padding: 1rem;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 400px;
+  background: var(--miun-card);
+  border: 1px solid var(--miun-border);
+  border-radius: var(--border-radius);
+  padding: 2rem;
+}
+
+/* Buttons */
+.btn-primary {
+  background: linear-gradient(135deg, var(--miun-orange) 0%, var(--miun-pink) 100%);
+  color: white;
+  border: none;
+  border-radius: var(--border-radius);
+  padding: 0.75rem 1.5rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.btn-primary:hover {
+  box-shadow: 0 8px 32px rgba(255, 94, 58, 0.3);
+  transform: translateY(-1px);
+}
+
+/* Mobile Responsiveness */
+@media (max-width: 768px) {
+  .mobile-padding {
+    padding-bottom: 5rem;
   }
   
-  .gradient-bg {
-    @apply bg-gradient-to-r from-[#FF5E3A] to-[#FD2062];
-  }
-
-  /* Input styling fixes - Global overrides for form inputs */
-  input {
-    color: #ffffff !important;
-    background-color: rgba(40, 40, 40, 0.9) !important;
-    border: 1px solid rgba(100, 100, 100, 0.4) !important;
-    border-radius: 8px !important;
-    caret-color: #ffffff !important;
-  }
-
-  input::placeholder {
-    color: rgba(255, 255, 255, 0.7) !important;
-  }
-
-  input:focus,
-  input:active {
-    color: #ffffff !important;
-    background-color: rgba(50, 50, 50, 0.95) !important;
-    border-color: #FF5E3A !important;
-    box-shadow: 0 0 0 2px rgba(255, 94, 58, 0.3) !important;
-    outline: none !important;
-    caret-color: #ffffff !important;
-  }
-
-  /* Force text color during typing */
-  input[type="email"]:not(:placeholder-shown),
-  input[type="text"]:not(:placeholder-shown),
-  input[type="password"]:not(:placeholder-shown) {
-    color: #ffffff !important;
-    caret-color: #ffffff !important;
-  }
-
-  /* Specific targeting for Shadcn input components */
-  .bg-miun-card input,
-  .bg-miun-card\\\/50 input,
-  [class*="bg-miun"] input {
-    color: #ffffff !important;
-    background-color: rgba(40, 40, 40, 0.9) !important;
-    border-color: rgba(100, 100, 100, 0.4) !important;
-    caret-color: #ffffff !important;
-  }
-  
-  .miun-brand {
-    font-family: var(--font-miun);
-    font-weight: 700;
-    letter-spacing: -0.02em;
-  }
-  
-  .main-text {
-    font-family: 'Nunito', sans-serif;
-    font-weight: 600;
-  }
-  
-  .heading-text {
-    font-family: 'Nunito', sans-serif;
-    font-weight: 700;
-  }
-
-  /* Dynamic Background Effects */
-  .floating-particles {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-    pointer-events: none;
-    z-index: 1;
-  }
-
-  /* Global Dynamic Background for All Dark Sections */
-  .dynamic-bg {
-    position: relative;
-    background: linear-gradient(-45deg, #000000, #1a1a1a, #0a0a0a, #2a2a2a);
-    background-size: 400% 400%;
-    animation: gradientShift 15s ease infinite;
-  }
-
-  @keyframes gradientShift {
-    0% {
-      background-position: 0% 50%;
-    }
-    50% {
-      background-position: 100% 50%;
-    }
-    100% {
-      background-position: 0% 50%;
-    }
-  }
-
-  .dynamic-bg::before {
-    content: '';
-    position: absolute;
-    top: 0;
+  .mobile-nav {
+    position: fixed;
+    bottom: 0;
     left: 0;
     right: 0;
-    bottom: 0;
-    background: radial-gradient(circle at 20% 50%, rgba(255, 94, 58, 0.03) 0%, transparent 50%),
-                radial-gradient(circle at 80% 20%, rgba(253, 32, 98, 0.03) 0%, transparent 50%),
-                radial-gradient(circle at 40% 80%, rgba(255, 179, 71, 0.02) 0%, transparent 50%);
-    pointer-events: none;
-    z-index: 1;
-  }
-
-  /* Navbar Scroll Effect - Smooth Transition */
-  .navbar-scroll {
-    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-    backdrop-filter: blur(16px);
-    background: rgba(0, 0, 0, 0.85);
-    border-bottom: 1px solid rgba(255, 94, 58, 0.3);
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
-    transform: translateY(0);
-  }
-
-  .navbar-transparent {
-    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-    background: rgba(0, 0, 0, 0.1);
-    border-bottom: 1px solid transparent;
-    box-shadow: 0 0 0 rgba(0, 0, 0, 0);
-    backdrop-filter: blur(0px);
-    transform: translateY(0);
-  }
-
-  /* Smooth scroll detection with intermediate states */
-  .navbar-scrolling {
-    transition: all 0.2s ease-out;
-    background: rgba(0, 0, 0, 0.4);
-    backdrop-filter: blur(8px);
-    border-bottom: 1px solid rgba(255, 94, 58, 0.1);
-  }
-
-  /* Ensure z-index hierarchy for proper layering */
-  .dynamic-bg .floating-particles {
-    z-index: 1;
-  }
-
-  .dynamic-bg .relative {
-    z-index: 10;
-  }
-
-  /* Prevent navbar flicker during scroll */
-  .navbar-scroll,
-  .navbar-transparent,
-  .navbar-scrolling {
-    will-change: background-color, backdrop-filter, box-shadow, border-color;
-    backface-visibility: hidden;
-    -webkit-backface-visibility: hidden;
-  }
-
-  /* Fallback for browsers that don't support backdrop-filter */
-  @supports not (backdrop-filter: blur(10px)) {
-    .navbar-scroll {
-      background: rgba(0, 0, 0, 0.9);
-    }
-    .navbar-scrolling {
-      background: rgba(0, 0, 0, 0.6);
-    }
-  }
-
-  .particle {
-    position: absolute;
-    border-radius: 50%;
-    opacity: 0.1;
-    animation: float 20s infinite linear;
-  }
-
-  .particle-1 {
-    width: 8px;
-    height: 8px;
-    background: #FF5E3A;
-    animation-delay: 0s;
-    animation-duration: 25s;
-  }
-
-  .particle-2 {
-    width: 6px;
-    height: 6px;
-    background: #FD2062;
-    animation-delay: 5s;
-    animation-duration: 30s;
-  }
-
-  .particle-3 {
-    width: 4px;
-    height: 4px;
-    background: #FFB347;
-    animation-delay: 10s;
-    animation-duration: 35s;
-  }
-
-  @keyframes float {
-    0% {
-      transform: translateY(100vh) rotate(0deg);
-      opacity: 0;
-    }
-    10% {
-      opacity: 0.1;
-    }
-    90% {
-      opacity: 0.1;
-    }
-    100% {
-      transform: translateY(-100vh) rotate(360deg);
-      opacity: 0;
-    }
-  }
-
-  /* Animated Gradient Background */
-  .animated-gradient {
-    background: linear-gradient(-45deg, #000000, #1a1a1a, #0a0a0a, #2a2a2a);
-    background-size: 400% 400%;
-    animation: gradientShift 15s ease infinite;
-  }
-
-  @keyframes gradientShift {
-    0% {
-      background-position: 0% 50%;
-    }
-    50% {
-      background-position: 100% 50%;
-    }
-    100% {
-      background-position: 0% 50%;
-    }
-  }
-
-  /* Pulsing Glow Effects */
-  .pulse-glow {
-    animation: pulseGlow 4s ease-in-out infinite alternate;
-  }
-
-  @keyframes pulseGlow {
-    from {
-      box-shadow: 0 0 20px rgba(255, 94, 58, 0.2);
-    }
-    to {
-      box-shadow: 0 0 40px rgba(255, 94, 58, 0.4), 0 0 60px rgba(253, 32, 98, 0.2);
-    }
-  }
-
-  /* Shooting Stars Effect */
-  .shooting-star {
-    position: absolute;
-    width: 2px;
-    height: 2px;
-    background: linear-gradient(45deg, #FF5E3A, #FD2062);
-    border-radius: 50%;
-    opacity: 0;
-    animation: shootingStar 3s linear infinite;
-  }
-
-  @keyframes shootingStar {
-    0% {
-      transform: translateX(-100px) translateY(-100px);
-      opacity: 0;
-    }
-    10% {
-      opacity: 1;
-    }
-    90% {
-      opacity: 1;
-    }
-    100% {
-      transform: translateX(calc(100vw + 100px)) translateY(calc(100vh + 100px));
-      opacity: 0;
-    }
-  }
-
-  /* Morphing Blob Background */
-  .morphing-blob {
-    position: absolute;
-    border-radius: 50%;
-    filter: blur(40px);
-    animation: morph 20s ease-in-out infinite;
-    opacity: 0.1;
-  }
-
-  .blob-1 {
-    width: 200px;
-    height: 200px;
-    background: linear-gradient(45deg, #FF5E3A, #FD2062);
-    top: 20%;
-    left: 10%;
-    animation-delay: 0s;
-  }
-
-  .blob-2 {
-    width: 300px;
-    height: 300px;
-    background: linear-gradient(135deg, #FD2062, #FFB347);
-    top: 60%;
-    right: 15%;
-    animation-delay: 7s;
-  }
-
-  .blob-3 {
-    width: 150px;
-    height: 150px;
-    background: linear-gradient(225deg, #FFB347, #FF5E3A);
-    bottom: 30%;
-    left: 60%;
-    animation-delay: 14s;
-  }
-
-  @keyframes morph {
-    0%, 100% {
-      transform: scale(1) rotate(0deg);
-      border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
-    }
-    25% {
-      transform: scale(1.2) rotate(90deg);
-      border-radius: 30% 60% 70% 40% / 50% 60% 30% 60%;
-    }
-    50% {
-      transform: scale(0.8) rotate(180deg);
-      border-radius: 70% 30% 60% 40% / 40% 70% 60% 50%;
-    }
-    75% {
-      transform: scale(1.1) rotate(270deg);
-      border-radius: 40% 70% 30% 60% / 70% 40% 50% 30%;
-    }
-  }
-  
-  .premium-gradient {
-    @apply bg-gradient-to-r from-[#FF5E3A] via-[#FF7A3A] to-[#FD2062] relative overflow-hidden;
-  }
-  
-  .premium-gradient::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: -100%;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
-    transition: left 0.6s;
-  }
-  
-  .premium-gradient:hover::before {
-    left: 100%;
-  }
-  
-  .premium-card {
-    @apply bg-miun-card backdrop-blur-sm border border-miun-border rounded-2xl transition-all duration-300 ease-out hover:border-orange-500 hover:shadow-lg hover:shadow-orange-500/20;
-    background-color: rgba(255, 255, 255, 0.05);
-  }
-  
-  .premium-feature-card {
-    @apply bg-miun-card backdrop-blur-sm border border-miun-border rounded-2xl p-6 transition-all duration-300 ease-out hover:border-orange-500/50 hover:shadow-lg hover:shadow-orange-500/10;
-    background-color: rgba(255, 255, 255, 0.05);
-    position: relative;
-    overflow: hidden;
-  }
-  
-  .premium-feature-card::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: -100%;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255, 94, 58, 0.1), transparent);
-    transition: left 0.8s ease-out;
-  }
-  
-  .premium-feature-card:hover::before {
-    left: 100%;
-  }
-  
-  /* Enhanced button animations */
-  .premium-button-shimmer {
-    position: relative;
-    overflow: hidden;
-  }
-  
-  .premium-button-shimmer::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: -100%;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
-    transition: left 0.5s;
-  }
-  
-  .premium-button-shimmer:hover::before {
-    left: 100%;
-  }
-  
-  /* Floating animation */
-  .float-animation {
-    animation: float 3s ease-in-out infinite;
-  }
-  
-  @keyframes float {
-    0%, 100% { transform: translateY(0px); }
-    50% { transform: translateY(-10px); }
-  }
-  
-  /* Pulse glow effect */
-  .pulse-glow {
-    animation: pulseGlow 2s infinite;
-  }
-  
-  @keyframes pulseGlow {
-    0%, 100% { box-shadow: 0 0 20px rgba(255, 94, 58, 0.3); }
-    50% { box-shadow: 0 0 40px rgba(255, 94, 58, 0.6); }
-  }
-  
-  .card-hover {
-    @apply transition-all duration-300 ease-out hover:scale-[1.02] hover:shadow-lg hover:shadow-orange-500/20;
-  }
-  
-  .business-card {
-    @apply bg-card border border-border transition-all duration-300 ease-out hover:border-orange-500 hover:shadow-lg hover:shadow-orange-500/15;
-  }
-  
-  .category-card {
-    @apply bg-miun-card border border-miun-border rounded-xl p-4 text-center transition-all duration-300 ease-out hover:border-orange-500 hover:bg-orange-500/10 cursor-pointer relative overflow-hidden;
-  }
-  
-  .category-card::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: -100%;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255, 94, 58, 0.1), transparent);
-    transition: left 0.5s;
-  }
-
-  .category-card:hover::before {
-    left: 100%;
-  }
-  
-  .category-icon {
-    @apply w-6 h-6 text-white transition-all duration-300 group-hover:scale-110;
-  }
-  
-  /* Premium Animations */
-  .animate-fade-in {
-    animation: fadeIn 0.8s ease-out forwards;
-    opacity: 0;
-  }
-  
-  .animate-fade-up {
-    animation: fadeUp 0.8s ease-out forwards;
-    opacity: 0;
-  }
-  
-  .animation-delay-100 {
-    animation-delay: 0.1s;
-  }
-  
-  .animation-delay-200 {
-    animation-delay: 0.2s;
-  }
-  
-  .animation-delay-300 {
-    animation-delay: 0.3s;
-  }
-  
-  .animation-delay-500 {
-    animation-delay: 0.5s;
-  }
-  
-  .animation-delay-700 {
-    animation-delay: 0.7s;
-  }
-  
-  /* Premium Hover Effects */
-  .hover-glow:hover {
-    box-shadow: 0 0 30px rgba(255, 94, 58, 0.3);
-  }
-  
-  .hover-lift:hover {
-    transform: translateY(-2px);
-  }
-  
-  .text-shimmer {
-    background: linear-gradient(45deg, #FF5E3A, #FD2062, #FF5E3A);
-    background-size: 200% 200%;
-    animation: shimmer 2s ease-in-out infinite;
-  }
-  
-  @keyframes fadeIn {
-    from {
-      opacity: 0;
-      transform: translateY(20px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-  
-  @keyframes fadeUp {
-    from {
-      opacity: 0;
-      transform: translateY(40px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-  
-  @keyframes shimmer {
-    0% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
-    100% { background-position: 0% 50%; }
-  }
-  
-  /* Smooth Scroll */
-  html {
-    scroll-behavior: smooth;
-  }
-  
-  /* Enhanced backdrop blur for better browser support */
-  .backdrop-blur-xl {
-    backdrop-filter: blur(24px);
-    -webkit-backdrop-filter: blur(24px);
-  }
-  
-  .backdrop-blur-sm {
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
-  }
-}
-
-@layer utilities {
-  .text-miun-text-secondary {
-    color: var(--miun-text-secondary);
-  }
-  
-  .bg-miun-black {
-    background-color: var(--miun-black);
-  }
-  
-  .bg-miun-dark {
-    background-color: var(--miun-dark);
-  }
-  
-  .bg-miun-card {
-    background-color: var(--miun-card);
-  }
-  
-  .border-miun-border {
-    border-color: var(--miun-border);
-  }
-  
-  .text-miun-orange {
-    color: var(--miun-orange);
-  }
-}
-
-  /* Infinite scroll animation for cards */
-  .animate-scroll-left {
-    animation: scrollLeft 30s linear infinite;
-  }
-
-  @keyframes scrollLeft {
-    0% {
-      transform: translateX(0);
-    }
-    100% {
-      transform: translateX(-50%);
-    }
-  }
-
-  /* Premium carousel card styling */
-  .carousel-card {
-    position: relative;
-    transition: all 0.4s ease;
-    margin: 4px;
-    z-index: 1;
-  }
-
-  .carousel-card:hover {
+    background: var(--miun-card);
+    border-top: 1px solid var(--miun-border);
     z-index: 50;
-    transform: translateY(-2px);
   }
+}
 
-  /* Ensure carousel container doesn't clip hover effects */
-  .carousel-container {
-    position: relative;
-    z-index: 1;
-  }
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
 
-  .carousel-container .flex {
-    position: relative;
-    z-index: 2;
-  }
+::-webkit-scrollbar-track {
+  background: var(--miun-dark);
+}
 
-  /* Line clamp utility for text truncation */
-  .line-clamp-2 {
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
+::-webkit-scrollbar-thumb {
+  background: var(--miun-border);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--miun-orange);
+}
