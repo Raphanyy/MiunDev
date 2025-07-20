@@ -10,7 +10,7 @@ import Auth from "./pages/auth";
 import Register from "./pages/register";
 import BusinessSignup from "./pages/business-signup";
 
-import Home from "./pages/home";
+import Home from "./pages/home-clean";
 import Search from "./pages/search";
 import Favorites from "./pages/favorites";
 import Profile from "./pages/profile";
