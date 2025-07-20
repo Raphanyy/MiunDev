@@ -5,14 +5,8 @@ import { z } from "zod";
 export const users = pgTable("users", {
   id: serial("id").primaryKey(),
   username: text("username").notNull().unique(),
-  displayName: text("display_name"),
   email: text("email").notNull().unique(),
   password: text("password").notNull(),
-  phone: text("phone"),
-  bio: text("bio"),
-  profilePicture: text("profile_picture"),
-  fullName: text("full_name"),
-  location: text("location"),
   createdAt: timestamp("created_at").defaultNow(),
 });
 

@@ -5,6 +5,7 @@ import {
   businesses,
   favorites,
   reviews,
+  userCategories,
   type User,
   type Category,
   type Subcategory,
@@ -20,6 +21,9 @@ import {
   type UserCategory,
   type InsertUserCategory,
 } from "@shared/schema";
+import { drizzle } from "drizzle-orm/neon-http";
+import { neon } from "@neondatabase/serverless";
+import { eq, ilike, desc, sql } from "drizzle-orm";
 
 export interface IStorage {
   // Users
@@ -458,4 +462,345 @@ export class MemStorage implements IStorage {
   }
 }
 
-export const storage = new MemStorage();
+// PostgreSQL Storage Implementation
+export class PostgreSQLStorage implements IStorage {
+  private db: ReturnType<typeof drizzle>;
+
+  constructor() {
+    const sql = neon(process.env.DATABASE_URL!);
+    this.db = drizzle(sql);
+    this.seedData();
+  }
+
+  private async seedData() {
+    try {
+      // Check if categories exist
+      const existingCategories = await this.db.select().from(categories).limit(1);
+      
+      if (existingCategories.length === 0) {
+        // Seed categories
+        const categoriesData = [
+          { name: "Comida", slug: "comida", icon: "utensils", description: "Restaurantes, bares e cafés", businessCount: 120 },
+          { name: "Lazer", slug: "lazer", icon: "gamepad", description: "Entretenimento e diversão", businessCount: 85 },
+          { name: "Mercados", slug: "mercados", icon: "shopping-cart", description: "Supermercados e lojas", businessCount: 43 },
+          { name: "Hotéis", slug: "hoteis", icon: "bed", description: "Hospedagem e hotelaria", businessCount: 12 },
+          { name: "Saúde", slug: "saude", icon: "heart", description: "Clínicas e farmácias", businessCount: 29 },
+          { name: "Serviços", slug: "servicos", icon: "wrench", description: "Serviços diversos", businessCount: 67 },
+        ];
+
+        await this.db.insert(categories).values(categoriesData);
+      }
+
+      // Check if businesses exist
+      const existingBusinesses = await this.db.select().from(businesses).limit(1);
+      
+      if (existingBusinesses.length === 0) {
+        // Get category IDs for seeding businesses
+        const allCategories = await this.db.select().from(categories);
+        const comidaCategory = allCategories.find(cat => cat.slug === 'comida');
+        const lazerCategory = allCategories.find(cat => cat.slug === 'lazer');
+        
+        if (comidaCategory && lazerCategory) {
+          const businessesData = [
+            {
+              name: "Restaurante Villa",
+              description: "Culinária italiana autêntica",
+              categoryId: comidaCategory.id,
+              address: "Rua das Flores, 123",
+              latitude: "-23.5505199",
+              longitude: "-46.6333094",
+              phone: "(11) 3456-7890",
+              email: "contato@villa.com.br",
+              rating: "4.5",
+              reviewCount: 89,
+              priceRange: "R$ 45-80",
+              imageUrl: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=600&h=400&fit=crop",
+              isActive: true
+            },
+            {
+              name: "Café Central",
+              description: "Cafeteria aconchegante no centro",
+              categoryId: comidaCategory.id,
+              address: "Av. Paulista, 1000",
+              latitude: "-23.5618000",
+              longitude: "-46.6563000",
+              phone: "(11) 2345-6789",
+              email: "central@cafe.com.br",
+              rating: "4.2",
+              reviewCount: 156,
+              priceRange: "R$ 15-35",
+              imageUrl: "https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=600&h=400&fit=crop",
+              isActive: true
+            },
+            {
+              name: "Cinema Plaza",
+              description: "Salas modernas e confortáveis",
+              categoryId: lazerCategory.id,
+              address: "Shopping Plaza, Piso 3",
+              latitude: "-23.5489000",
+              longitude: "-46.6388000",
+              phone: "(11) 4567-8901",
+              email: "contato@cinemaplaza.com.br",
+              rating: "4.0",
+              reviewCount: 203,
+              priceRange: "R$ 20-45",
+              imageUrl: "https://images.unsplash.com/photo-1489185078293-20500d97364b?w=600&h=400&fit=crop",
+              isActive: true
+            }
+          ];
+
+          await this.db.insert(businesses).values(businessesData);
+        }
+      }
+    } catch (error) {
+      console.error('Error seeding data:', error);
+    }
+  }
+
+  // Users
+  async getUser(id: number): Promise<User | undefined> {
+    const result = await this.db.select().from(users).where(eq(users.id, id)).limit(1);
+    return result[0];
+  }
+
+  async getUserByUsername(username: string): Promise<User | undefined> {
+    const result = await this.db.select().from(users).where(eq(users.username, username)).limit(1);
+    return result[0];
+  }
+
+  async getUserByEmail(email: string): Promise<User | undefined> {
+    const result = await this.db.select().from(users).where(eq(users.email, email)).limit(1);
+    return result[0];
+  }
+
+  async createUser(user: InsertUser): Promise<User> {
+    const result = await this.db.insert(users).values(user).returning();
+    return result[0];
+  }
+
+  async updateUser(id: number, updates: Partial<User>): Promise<User | undefined> {
+    const result = await this.db.update(users).set(updates).where(eq(users.id, id)).returning();
+    return result[0];
+  }
+
+  // Categories
+  async getCategories(): Promise<Category[]> {
+    return await this.db.select().from(categories);
+  }
+
+  async getCategoryBySlug(slug: string): Promise<Category | undefined> {
+    const result = await this.db.select().from(categories).where(eq(categories.slug, slug)).limit(1);
+    return result[0];
+  }
+
+  async createCategory(category: InsertCategory): Promise<Category> {
+    const result = await this.db.insert(categories).values(category).returning();
+    return result[0];
+  }
+
+  // Subcategories
+  async getSubcategories(): Promise<Subcategory[]> {
+    return await this.db.select().from(subcategories);
+  }
+
+  async getSubcategoriesByCategory(categoryId: number): Promise<Subcategory[]> {
+    return await this.db.select().from(subcategories).where(eq(subcategories.categoryId, categoryId));
+  }
+
+  async getSubcategoryBySlug(slug: string): Promise<Subcategory | undefined> {
+    const result = await this.db.select().from(subcategories).where(eq(subcategories.slug, slug)).limit(1);
+    return result[0];
+  }
+
+  async createSubcategory(subcategory: InsertSubcategory): Promise<Subcategory> {
+    const result = await this.db.insert(subcategories).values(subcategory).returning();
+    return result[0];
+  }
+
+  // Businesses
+  async getBusinesses(): Promise<Business[]> {
+    return await this.db.select().from(businesses).where(eq(businesses.isActive, true));
+  }
+
+  async getBusiness(id: number): Promise<Business | undefined> {
+    const result = await this.db.select().from(businesses).where(eq(businesses.id, id)).limit(1);
+    return result[0];
+  }
+
+  async getFeaturedBusinesses(): Promise<Business[]> {
+    return await this.db.select().from(businesses)
+      .where(eq(businesses.isActive, true))
+      .orderBy(desc(businesses.rating))
+      .limit(6);
+  }
+
+  async searchBusinesses(query: string, categoryId?: number): Promise<Business[]> {
+    let queryBuilder = this.db.select().from(businesses)
+      .where(eq(businesses.isActive, true));
+
+    if (query) {
+      queryBuilder = queryBuilder.where(
+        sql`${businesses.name} ILIKE ${`%${query}%`} OR ${businesses.description} ILIKE ${`%${query}%`}`
+      );
+    }
+
+    if (categoryId) {
+      queryBuilder = queryBuilder.where(eq(businesses.categoryId, categoryId));
+    }
+
+    return await queryBuilder;
+  }
+
+  async createBusiness(business: InsertBusiness): Promise<Business> {
+    const result = await this.db.insert(businesses).values(business).returning();
+    return result[0];
+  }
+
+  // Favorites
+  async getUserFavorites(userId: number): Promise<Business[]> {
+    const result = await this.db.select({
+      id: businesses.id,
+      name: businesses.name,
+      description: businesses.description,
+      categoryId: businesses.categoryId,
+      address: businesses.address,
+      latitude: businesses.latitude,
+      longitude: businesses.longitude,
+      phone: businesses.phone,
+      website: businesses.website,
+      email: businesses.email,
+      rating: businesses.rating,
+      reviewCount: businesses.reviewCount,
+      priceRange: businesses.priceRange,
+      imageUrl: businesses.imageUrl,
+      isActive: businesses.isActive,
+      createdAt: businesses.createdAt
+    })
+    .from(favorites)
+    .innerJoin(businesses, eq(favorites.businessId, businesses.id))
+    .where(eq(favorites.userId, userId));
+    
+    return result;
+  }
+
+  async addFavorite(favorite: InsertFavorite): Promise<Favorite> {
+    const result = await this.db.insert(favorites).values(favorite).returning();
+    return result[0];
+  }
+
+  async removeFavorite(userId: number, businessId: number): Promise<void> {
+    await this.db.delete(favorites)
+      .where(
+        sql`${favorites.userId} = ${userId} AND ${favorites.businessId} = ${businessId}`
+      );
+  }
+
+  async isFavorited(userId: number, businessId: number): Promise<boolean> {
+    const result = await this.db.select().from(favorites)
+      .where(
+        sql`${favorites.userId} = ${userId} AND ${favorites.businessId} = ${businessId}`
+      )
+      .limit(1);
+    return result.length > 0;
+  }
+
+  // Reviews
+  async getBusinessReviews(businessId: number): Promise<Review[]> {
+    return await this.db.select().from(reviews).where(eq(reviews.businessId, businessId));
+  }
+
+  async createReview(review: InsertReview): Promise<Review> {
+    const result = await this.db.insert(reviews).values(review).returning();
+    return result[0];
+  }
+
+  // User Categories
+  async getUserCategories(userId: number): Promise<Category[]> {
+    const result = await this.db.select({
+      id: categories.id,
+      name: categories.name,
+      slug: categories.slug,
+      icon: categories.icon,
+      description: categories.description,
+      businessCount: categories.businessCount
+    })
+    .from(userCategories)
+    .innerJoin(categories, eq(userCategories.categoryId, categories.id))
+    .where(eq(userCategories.userId, userId));
+    
+    return result;
+  }
+
+  async updateUserCategories(userId: number, categoryIds: number[]): Promise<void> {
+    // Remove existing preferences
+    await this.db.delete(userCategories).where(eq(userCategories.userId, userId));
+    
+    // Add new preferences
+    if (categoryIds.length > 0) {
+      const userCategoryData = categoryIds.map(categoryId => ({
+        userId,
+        categoryId
+      }));
+      await this.db.insert(userCategories).values(userCategoryData);
+    }
+  }
+
+  // Business filtering by user preferences
+  async getBusinessesByUserPreferences(userId: number): Promise<Business[]> {
+    const userCats = await this.getUserCategories(userId);
+    const userCategoryIds = userCats.map(cat => cat.id);
+    
+    if (userCategoryIds.length === 0) {
+      return await this.getBusinesses();
+    }
+
+    return await this.db.select().from(businesses)
+      .where(
+        sql`${businesses.isActive} = true AND ${businesses.categoryId} IN (${sql.join(userCategoryIds, sql`, `)})`
+      );
+  }
+
+  async getFeaturedBusinessesByUserPreferences(userId: number): Promise<Business[]> {
+    const userCats = await this.getUserCategories(userId);
+    const userCategoryIds = userCats.map(cat => cat.id);
+    
+    if (userCategoryIds.length === 0) {
+      return await this.getFeaturedBusinesses();
+    }
+
+    return await this.db.select().from(businesses)
+      .where(
+        sql`${businesses.isActive} = true AND ${businesses.categoryId} IN (${sql.join(userCategoryIds, sql`, `)}) AND CAST(${businesses.rating} AS DECIMAL) >= 4.0`
+      )
+      .orderBy(desc(businesses.rating))
+      .limit(6);
+  }
+
+  // Stats
+  async getStats(): Promise<{
+    totalBusinesses: number;
+    totalUsers: number;
+    averageRating: number;
+    totalCities: number;
+  }> {
+    const [businessCount] = await this.db.select({ count: sql<number>`count(*)` }).from(businesses);
+    const [userCount] = await this.db.select({ count: sql<number>`count(*)` }).from(users);
+    const [avgRating] = await this.db.select({ 
+      avg: sql<number>`AVG(CAST(${businesses.rating} AS DECIMAL))` 
+    }).from(businesses);
+    
+    // Count distinct cities from business addresses (simplified)
+    const [cityCount] = await this.db.select({ 
+      count: sql<number>`COUNT(DISTINCT ${businesses.address})` 
+    }).from(businesses);
+
+    return {
+      totalBusinesses: businessCount.count || 0,
+      totalUsers: userCount.count || 0,
+      averageRating: avgRating.avg || 0,
+      totalCities: cityCount.count || 0,
+    };
+  }
+}
+
+export const storage = new PostgreSQLStorage();
