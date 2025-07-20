@@ -104,11 +104,13 @@ export default function ProfileAdvanced() {
   const profileForm = useForm<UpdateProfileData>({
     resolver: zodResolver(updateProfileSchema),
     defaultValues: {
+      fullName: userProfile?.fullName || '',
       displayName: userProfile?.displayName || '',
       email: userProfile?.email || '',
       phone: userProfile?.phone || '',
       bio: userProfile?.bio || '',
       profilePicture: userProfile?.profilePicture || '',
+      location: userProfile?.location || '',
     },
   });
 
@@ -294,11 +296,13 @@ export default function ProfileAdvanced() {
     } else {
       setEditMode(true);
       // Update form with current values
+      profileForm.setValue('fullName', userProfile?.fullName || '');
       profileForm.setValue('displayName', userProfile?.displayName || '');
       profileForm.setValue('email', userProfile?.email || '');
       profileForm.setValue('phone', userProfile?.phone || '');
       profileForm.setValue('bio', userProfile?.bio || '');
       profileForm.setValue('profilePicture', userProfile?.profilePicture || '');
+      profileForm.setValue('location', userProfile?.location || '');
     }
   };
 
@@ -415,6 +419,24 @@ export default function ProfileAdvanced() {
                     <form onSubmit={profileForm.handleSubmit(onProfileSubmit)} className="space-y-4">
                       <FormField
                         control={profileForm.control}
+                        name="fullName"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel className="text-white">Nome completo</FormLabel>
+                            <FormControl>
+                              <Input
+                                placeholder="Seu nome completo"
+                                className="!bg-black !text-white border-miun-border/20"
+                                {...field}
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <FormField
+                        control={profileForm.control}
                         name="displayName"
                         render={({ field }) => (
                           <FormItem>
@@ -422,7 +444,7 @@ export default function ProfileAdvanced() {
                             <FormControl>
                               <Input
                                 placeholder="Como você quer ser chamado"
-                                className="bg-miun-card/50 border-miun-border/20 text-white"
+                                className="!bg-black !text-white border-miun-border/20"
                                 {...field}
                               />
                             </FormControl>
@@ -441,7 +463,7 @@ export default function ProfileAdvanced() {
                               <Input
                                 type="email"
                                 placeholder="seu@email.com"
-                                className="bg-miun-card/50 border-miun-border/20 text-white"
+                                className="!bg-black !text-white border-miun-border/20"
                                 {...field}
                               />
                             </FormControl>
@@ -459,7 +481,7 @@ export default function ProfileAdvanced() {
                             <FormControl>
                               <Input
                                 placeholder="(11) 99999-9999"
-                                className="bg-miun-card/50 border-miun-border/20 text-white"
+                                className="!bg-black !text-white border-miun-border/20"
                                 {...field}
                               />
                             </FormControl>
@@ -477,7 +499,25 @@ export default function ProfileAdvanced() {
                             <FormControl>
                               <Textarea
                                 placeholder="Conte um pouco sobre você..."
-                                className="bg-miun-card/50 border-miun-border/20 text-white min-h-[100px]"
+                                className="!bg-black !text-white border-miun-border/20 min-h-[100px]"
+                                {...field}
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <FormField
+                        control={profileForm.control}
+                        name="location"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel className="text-white">Localização</FormLabel>
+                            <FormControl>
+                              <Input
+                                placeholder="Sua cidade, estado"
+                                className="!bg-black !text-white border-miun-border/20"
                                 {...field}
                               />
                             </FormControl>
@@ -498,6 +538,10 @@ export default function ProfileAdvanced() {
                 ) : (
                   <div className="space-y-4">
                     <div>
+                      <label className="text-sm font-medium text-miun-text-secondary">Nome completo</label>
+                      <p className="text-white">{userProfile.fullName || 'Não definido'}</p>
+                    </div>
+                    <div>
                       <label className="text-sm font-medium text-miun-text-secondary">Nome de exibição</label>
                       <p className="text-white">{userProfile.displayName || 'Não definido'}</p>
                     </div>
@@ -512,6 +556,10 @@ export default function ProfileAdvanced() {
                     <div>
                       <label className="text-sm font-medium text-miun-text-secondary">Bio</label>
                       <p className="text-white">{userProfile.bio || 'Não definida'}</p>
+                    </div>
+                    <div>
+                      <label className="text-sm font-medium text-miun-text-secondary">Localização</label>
+                      <p className="text-white">{userProfile.location || 'Não definida'}</p>
                     </div>
                   </div>
                 )}
