@@ -96,16 +96,7 @@
   }
 
   /* Dynamic Background Effects */
-  .floating-particles {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-    pointer-events: none;
-    z-index: 1;
-  }
+
 
   /* Global Dynamic Background for All Dark Sections */
   .dynamic-bg {
@@ -168,14 +159,7 @@
     border-bottom: 1px solid rgba(255, 94, 58, 0.1);
   }
 
-  /* Ensure z-index hierarchy for proper layering */
-  .dynamic-bg .floating-particles {
-    z-index: 1;
-  }
 
-  .dynamic-bg .relative {
-    z-index: 10;
-  }
 
   /* Prevent navbar flicker during scroll */
   .navbar-scroll,
@@ -196,53 +180,7 @@
     }
   }
 
-  .particle {
-    position: absolute;
-    border-radius: 50%;
-    opacity: 0.1;
-    animation: float 20s infinite linear;
-  }
 
-  .particle-1 {
-    width: 8px;
-    height: 8px;
-    background: #FF5E3A;
-    animation-delay: 0s;
-    animation-duration: 25s;
-  }
-
-  .particle-2 {
-    width: 6px;
-    height: 6px;
-    background: #FD2062;
-    animation-delay: 5s;
-    animation-duration: 30s;
-  }
-
-  .particle-3 {
-    width: 4px;
-    height: 4px;
-    background: #FFB347;
-    animation-delay: 10s;
-    animation-duration: 35s;
-  }
-
-  @keyframes float {
-    0% {
-      transform: translateY(100vh) rotate(0deg);
-      opacity: 0;
-    }
-    10% {
-      opacity: 0.1;
-    }
-    90% {
-      opacity: 0.1;
-    }
-    100% {
-      transform: translateY(-100vh) rotate(360deg);
-      opacity: 0;
-    }
-  }
 
   /* Animated Gradient Background */
   .animated-gradient {
@@ -277,88 +215,9 @@
     }
   }
 
-  /* Shooting Stars Effect */
-  .shooting-star {
-    position: absolute;
-    width: 2px;
-    height: 2px;
-    background: linear-gradient(45deg, #FF5E3A, #FD2062);
-    border-radius: 50%;
-    opacity: 0;
-    animation: shootingStar 3s linear infinite;
-  }
 
-  @keyframes shootingStar {
-    0% {
-      transform: translateX(-100px) translateY(-100px);
-      opacity: 0;
-    }
-    10% {
-      opacity: 1;
-    }
-    90% {
-      opacity: 1;
-    }
-    100% {
-      transform: translateX(calc(100vw + 100px)) translateY(calc(100vh + 100px));
-      opacity: 0;
-    }
-  }
 
-  /* Morphing Blob Background */
-  .morphing-blob {
-    position: absolute;
-    border-radius: 50%;
-    filter: blur(40px);
-    animation: morph 20s ease-in-out infinite;
-    opacity: 0.1;
-  }
 
-  .blob-1 {
-    width: 200px;
-    height: 200px;
-    background: linear-gradient(45deg, #FF5E3A, #FD2062);
-    top: 20%;
-    left: 10%;
-    animation-delay: 0s;
-  }
-
-  .blob-2 {
-    width: 300px;
-    height: 300px;
-    background: linear-gradient(135deg, #FD2062, #FFB347);
-    top: 60%;
-    right: 15%;
-    animation-delay: 7s;
-  }
-
-  .blob-3 {
-    width: 150px;
-    height: 150px;
-    background: linear-gradient(225deg, #FFB347, #FF5E3A);
-    bottom: 30%;
-    left: 60%;
-    animation-delay: 14s;
-  }
-
-  @keyframes morph {
-    0%, 100% {
-      transform: scale(1) rotate(0deg);
-      border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
-    }
-    25% {
-      transform: scale(1.2) rotate(90deg);
-      border-radius: 30% 60% 70% 40% / 50% 60% 30% 60%;
-    }
-    50% {
-      transform: scale(0.8) rotate(180deg);
-      border-radius: 70% 30% 60% 40% / 40% 70% 60% 50%;
-    }
-    75% {
-      transform: scale(1.1) rotate(270deg);
-      border-radius: 40% 70% 30% 60% / 70% 40% 50% 30%;
-    }
-  }
   
   .premium-gradient {
     @apply bg-gradient-to-r from-[#FF5E3A] via-[#FF7A3A] to-[#FD2062] relative overflow-hidden;
