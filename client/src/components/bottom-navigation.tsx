@@ -45,9 +45,11 @@ export function BottomNavigation() {
 
         {/* Central Explorar Button */}
         <Link href="/app/explorar">
-          <button className="flex flex-col items-center py-2 px-4 group">
-            <Sparkles className="w-6 h-6 mb-1 sparkle-nav-icon group-hover:scale-110 transition-transform duration-300" />
-            <div className="w-1 h-1 rounded-full bg-transparent group-hover:bg-orange-500/30 transition-all duration-300"></div>
+          <button className="flex flex-col items-center py-2 px-4 group relative">
+            <div className="relative">
+              <Sparkles className="w-6 h-6 mb-1 sparkle-nav-icon group-hover:scale-125 transition-all duration-500 ease-out" />
+            </div>
+            <div className="w-1 h-1 rounded-full bg-transparent group-hover:bg-orange-500/50 transition-all duration-300"></div>
           </button>
         </Link>
 

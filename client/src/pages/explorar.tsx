@@ -47,9 +47,11 @@ export default function Explorar() {
 
       <div className="relative z-10 flex flex-col items-center justify-center min-h-screen px-4">
         <div className="text-center max-w-4xl mx-auto">
-          {/* Premium Sparkle Icon */}
+          {/* Ultra Premium Sparkle Icon */}
           <div className="relative mb-12 flex justify-center">
-            <Sparkles className="w-24 h-24 premium-sparkle-icon" />
+            <div className="relative">
+              <Sparkles className="w-28 h-28 premium-sparkle-icon" />
+            </div>
           </div>
           
           {/* Premium Badge */}
