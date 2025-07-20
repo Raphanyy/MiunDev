@@ -158,6 +158,13 @@ export default function ProfileAdvanced() {
       });
       setEditMode(false);
       queryClient.invalidateQueries({ queryKey: ['/api/profile'] });
+      
+      // Clear preview after successful save
+      if (previewImage) {
+        URL.revokeObjectURL(previewImage);
+      }
+      setPreviewImage(null);
+      setPendingImageFile(null);
     },
     onError: (error: any) => {
       toast({
@@ -231,7 +238,7 @@ export default function ProfileAdvanced() {
 
       const result = await response.json();
       
-      // Update profile with new image URL
+      // Update form with new image URL but keep preview
       profileForm.setValue('profilePicture', result.imageUrl);
       
       toast({
@@ -239,9 +246,7 @@ export default function ProfileAdvanced() {
         description: "Imagem carregada! Clique em 'Salvar Alterações' para confirmar.",
       });
 
-      // Clear preview and pending file
-      setPreviewImage(null);
-      setPendingImageFile(null);
+      // Keep preview visible - don't clear it here
     } catch (error) {
       console.error('Error uploading image:', error);
       toast({
@@ -249,7 +254,10 @@ export default function ProfileAdvanced() {
         description: "Erro ao fazer upload da imagem",
         variant: "destructive",
       });
-      // Reset preview on error
+      // Reset preview only on error
+      if (previewImage) {
+        URL.revokeObjectURL(previewImage);
+      }
       setPreviewImage(null);
       setPendingImageFile(null);
     } finally {
@@ -292,12 +300,6 @@ export default function ProfileAdvanced() {
 
   const onProfileSubmit = (data: UpdateProfileData) => {
     updateProfileMutation.mutate(data);
-    // Clear preview after successful submission
-    setPreviewImage(null);
-    setPendingImageFile(null);
-    if (previewImage) {
-      URL.revokeObjectURL(previewImage);
-    }
   };
 
   const onPasswordSubmit = (data: UpdatePasswordData) => {
