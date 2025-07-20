@@ -61,6 +61,10 @@ export interface IStorage {
   getUserCategories(userId: number): Promise<Category[]>;
   updateUserCategories(userId: number, categoryIds: number[]): Promise<void>;
 
+  // Business filtering by user preferences
+  getBusinessesByUserPreferences(userId: number): Promise<Business[]>;
+  getFeaturedBusinessesByUserPreferences(userId: number): Promise<Business[]>;
+
   // Stats
   getStats(): Promise<{
     totalBusinesses: number;
@@ -425,6 +429,32 @@ export class MemStorage implements IStorage {
       };
       this.userCategories.set(userCategory.id, userCategory);
     }
+  }
+
+  // Business filtering by user preferences
+  async getBusinessesByUserPreferences(userId: number): Promise<Business[]> {
+    const userCategories = await this.getUserCategories(userId);
+    const userCategoryIds = userCategories.map(cat => cat.id);
+    
+    if (userCategoryIds.length === 0) {
+      // If user has no preferences, return all businesses
+      return Array.from(this.businesses.values());
+    }
+
+    // Filter businesses by user's preferred categories
+    return Array.from(this.businesses.values()).filter(business => 
+      business.categoryId && userCategoryIds.includes(business.categoryId)
+    );
+  }
+
+  async getFeaturedBusinessesByUserPreferences(userId: number): Promise<Business[]> {
+    const preferredBusinesses = await this.getBusinessesByUserPreferences(userId);
+    
+    // Return top-rated businesses from user's preferred categories
+    return preferredBusinesses
+      .filter(business => business.rating && parseFloat(business.rating) >= 4.0)
+      .sort((a, b) => parseFloat(b.rating || '0') - parseFloat(a.rating || '0'))
+      .slice(0, 6);
   }
 }
 

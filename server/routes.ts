@@ -22,6 +22,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Featured businesses (with optional user preference filtering)
+  app.get("/api/businesses/featured", async (req, res) => {
+    try {
+      const userId = req.query.userId as string;
+      
+      if (userId && !isNaN(parseInt(userId))) {
+        // Return personalized featured businesses based on user preferences
+        const businesses = await storage.getFeaturedBusinessesByUserPreferences(parseInt(userId));
+        res.json(businesses);
+      } else {
+        // Return general featured businesses
+        const businesses = await storage.getFeaturedBusinesses();
+        res.json(businesses);
+      }
+    } catch (error) {
+      console.error("Error fetching featured businesses:", error);
+      res.status(500).json({ error: "Erro interno do servidor" });
+    }
+  });
+
   // Subcategories
   app.get("/api/subcategories", async (req, res) => {
     try {
@@ -46,11 +66,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Businesses
+  // Businesses (with optional user preference filtering)
   app.get("/api/businesses", async (req, res) => {
     try {
-      const businesses = await storage.getBusinesses();
-      res.json(businesses);
+      const { userId, preferredOnly = "false" } = req.query;
+      
+      if (userId && preferredOnly === "true" && !isNaN(parseInt(userId as string))) {
+        // Return businesses based on user preferences
+        const businesses = await storage.getBusinessesByUserPreferences(parseInt(userId as string));
+        res.json(businesses);
+      } else {
+        // Return all businesses
+        const businesses = await storage.getBusinesses();
+        res.json(businesses);
+      }
     } catch (error) {
       res.status(500).json({ message: "Failed to fetch businesses" });
     }
@@ -58,10 +87,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get("/api/businesses/featured", async (req, res) => {
     try {
-      const businesses = await storage.getFeaturedBusinesses();
-      res.json(businesses);
+      const userId = req.query.userId as string;
+      
+      if (userId && !isNaN(parseInt(userId))) {
+        // Return personalized featured businesses based on user preferences
+        const businesses = await storage.getFeaturedBusinessesByUserPreferences(parseInt(userId));
+        res.json(businesses);
+      } else {
+        // Return general featured businesses
+        const businesses = await storage.getFeaturedBusinesses();
+        res.json(businesses);
+      }
     } catch (error) {
-      res.status(500).json({ message: "Failed to fetch featured businesses" });
+      console.error("Error fetching featured businesses:", error);
+      res.status(500).json({ error: "Erro interno do servidor" });
     }
   });
 

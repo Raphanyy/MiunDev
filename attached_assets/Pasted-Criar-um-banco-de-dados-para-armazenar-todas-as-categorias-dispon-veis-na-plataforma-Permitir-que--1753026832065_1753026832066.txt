@@ -1,0 +1,156 @@
+Criar um banco de dados para armazenar todas as categorias disponíveis na plataforma.
+
+Permitir que o usuário selecione suas categorias de preferência diretamente dentro da área de perfil.
+
+Permitir que essas categorias influenciem a navegação e a interação do usuário na plataforma, como filtros, recomendações e exibição de conteúdos.
+
+Estabelecer as conexões necessárias entre as tabelas para que o sistema consiga relacionar:
+Usuário → Categorias
+Categorias → Conteúdos da plataforma (ex.: Restaurantes, Lojas, Locais).
+
+🛠️ ESTRUTURA DE BANCO DE DADOS (PRISMA ORM):
+1️⃣ Tabela User:
+prisma
+Copiar
+Editar
+model User {
+  id             Int        @id @default(autoincrement())
+  username       String     @unique
+  displayName    String
+  email          String     @unique
+  password       String
+  phone          String?
+  bio            String?
+  profilePicture String?
+  categories     Category[] @relation("UserCategories")
+  favorites      Favorite[]
+  createdAt      DateTime   @default(now())
+}
+2️⃣ Tabela Category:
+prisma
+Copiar
+Editar
+model Category {
+  id    Int    @id @default(autoincrement())
+  name  String @unique
+  users User[] @relation("UserCategories")
+  places Place[] // Exemplo: restaurantes, negócios, etc.
+}
+3️⃣ Tabela Place (ou Locais / Negócios / Restaurantes):
+prisma
+Copiar
+Editar
+model Place {
+  id          Int       @id @default(autoincrement())
+  name        String
+  description String?
+  category    Category  @relation(fields: [categoryId], references: [id])
+  categoryId  Int
+  createdAt   DateTime  @default(now())
+}
+🔗 RELACIONAMENTOS:
+User	N para N	Category
+Category	1 para N	Place
+
+🚩 ENDPOINTS PARA O PERFIL DO USUÁRIO:
+🔍 1️⃣ Listar todas as categorias disponíveis:
+typescript
+Copiar
+Editar
+GET /api/categories
+Resposta:
+
+json
+Copiar
+Editar
+["Comida", "Lazer", "Mercados", "Hotéis", "Saúde", "Serviços"]
+🔄 2️⃣ Atualizar categorias de interesse do usuário:
+typescript
+Copiar
+Editar
+PUT /api/user/categories
+Payload:
+
+json
+Copiar
+Editar
+{
+  "categories": ["Comida", "Lazer", "Saúde"]
+}
+🔎 3️⃣ Buscar categorias já selecionadas pelo usuário:
+typescript
+Copiar
+Editar
+GET /api/user/categories
+Resposta:
+
+json
+Copiar
+Editar
+{
+  "selectedCategories": ["Comida", "Lazer"]
+}
+📲 FUNCIONALIDADES DENTRO DO PERFIL (NA INTERFACE):
+Aba "Preferências":
+Exibir todas as categorias como cards ou checkbox.
+
+As selecionadas devem ficar visivelmente marcadas.
+
+O usuário pode alterar a qualquer momento.
+
+Botão "Salvar Preferências".
+
+🧭 FUNCIONALIDADES NA PLATAFORMA (INTERAÇÃO DO USUÁRIO):
+1️⃣ Explorar negócios ou lugares filtrados pelas suas preferências:
+typescript
+Copiar
+Editar
+GET /api/places?categories=Comida,Lazer
+Retornar somente locais, negócios e experiências que estejam conectados às categorias selecionadas.
+
+2️⃣ Personalização de experiência:
+Ao acessar a home ou página de sugestões, as preferências do usuário filtram automaticamente o que será exibido.
+
+Sugestões, banners e filtros destacados com as preferências.
+
+🔒 SEGURANÇA:
+Todas rotas protegidas por JWT.
+
+As categorias são globais (mantidas apenas por admin).
+
+As preferências são específicas por usuário.
+
+🛑 REGRA DE NEGÓCIO:
+Nome das categorias deve ser único e controlado por admin.
+
+Usuário pode selecionar ou remover quantas quiser.
+
+As preferências impactam diretamente as sugestões e filtros exibidos.
+
+💡 EXEMPLO DE COMO O USUÁRIO VÊ NA PLATAFORMA:
+Na aba "Preferências" do Perfil:
+
+css
+Copiar
+Editar
+[✔] Comida
+[✔] Lazer
+[ ] Saúde
+[ ] Mercados
+[✔] Hotéis
+[ ] Serviços
+
+[Salvar Preferências]
+Na tela de Explorar ou Home:
+
+diff
+Copiar
+Editar
+Sugestões para você:
+- Restaurante X (Comida)
+- Hotel Y (Hotéis)
+- Evento Z (Lazer)
+🚀 BENEFÍCIOS ESPERADOS:
+✅ Usuário sente controle total sobre suas preferências.
+✅ Plataforma mais relevante, personalizada e engajadora.
+✅ Permite filtrar o conteúdo do sistema em tempo real por interesse do usuário.

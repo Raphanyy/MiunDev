@@ -42,9 +42,29 @@ export default function Home() {
     queryKey: ['/api/categories'],
   });
 
-  // Fetch featured businesses
+  // Fetch featured businesses with personalization
   const { data: featuredBusinesses = [] } = useQuery<(Business & { categoryName?: string; distance?: number; isFavorited?: boolean })[]>({
     queryKey: ['/api/businesses/featured'],
+    queryFn: async () => {
+      const token = localStorage.getItem('auth_token');
+      let url = '/api/businesses/featured';
+      
+      // Add user ID for personalized recommendations if logged in
+      if (token) {
+        try {
+          const tokenPayload = JSON.parse(atob(token.split('.')[1]));
+          url += `?userId=${tokenPayload.userId}`;
+        } catch (error) {
+          console.error('Error parsing token:', error);
+        }
+      }
+      
+      const response = await fetch(url);
+      if (!response.ok) {
+        throw new Error('Failed to fetch featured businesses');
+      }
+      return response.json();
+    },
   });
 
   // Stats

@@ -8,6 +8,8 @@ import { SearchBar } from '@/components/search-bar';
 import { BusinessCard } from '@/components/business-card';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Switch } from '@/components/ui/switch';
+import { Label } from '@/components/ui/label';
 import { Business, Category } from '@shared/schema';
 
 export default function Search() {
@@ -16,6 +18,7 @@ export default function Search() {
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [priceRange, setPriceRange] = useState<string>('all');
   const [sortBy, setSortBy] = useState<string>('distance');
+  const [preferredOnly, setPreferredOnly] = useState<boolean>(false);
 
   // Get URL params
   useEffect(() => {
@@ -34,8 +37,35 @@ export default function Search() {
 
   // Search businesses
   const { data: searchResults = [], isLoading } = useQuery<(Business & { categoryName?: string; distance?: number; isFavorited?: boolean })[]>({
-    queryKey: ['/api/businesses/search', searchQuery, selectedCategory, priceRange, sortBy],
-    enabled: searchQuery.length > 0 || selectedCategory.length > 0,
+    queryKey: ['/api/businesses/search', searchQuery, selectedCategory, priceRange, sortBy, preferredOnly],
+    queryFn: async () => {
+      const params = new URLSearchParams();
+      if (searchQuery) params.append('q', searchQuery);
+      if (selectedCategory && selectedCategory !== 'all') params.append('category', selectedCategory);
+      if (priceRange && priceRange !== 'all') params.append('priceRange', priceRange);
+      
+      // Add user preference filtering
+      if (preferredOnly) {
+        const token = localStorage.getItem('auth_token');
+        if (token) {
+          try {
+            const tokenPayload = JSON.parse(atob(token.split('.')[1]));
+            params.append('userId', tokenPayload.userId.toString());
+            params.append('preferredOnly', 'true');
+          } catch (error) {
+            console.error('Error parsing token:', error);
+          }
+        }
+      }
+      
+      const url = params.toString() ? `/api/businesses?${params.toString()}` : '/api/businesses';
+      const response = await fetch(url);
+      if (!response.ok) {
+        throw new Error('Failed to fetch businesses');
+      }
+      return response.json();
+    },
+    enabled: searchQuery.length > 0 || selectedCategory.length > 0 || preferredOnly,
   });
 
   const handleSearch = (query: string) => {
@@ -56,6 +86,7 @@ export default function Search() {
     setSelectedCategory('');
     setPriceRange('');
     setSortBy('distance');
+    setPreferredOnly(false);
   };
 
   return (
@@ -121,6 +152,21 @@ export default function Search() {
                   <SelectItem value="price">Preço</SelectItem>
                 </SelectContent>
               </Select>
+
+              {/* User Preferences Filter */}
+              {localStorage.getItem('auth_token') && (
+                <div className="flex items-center space-x-2 bg-miun-card border border-miun-border rounded-lg px-4 py-2">
+                  <Switch
+                    id="preferred-only"
+                    checked={preferredOnly}
+                    onCheckedChange={setPreferredOnly}
+                    className="data-[state=checked]:bg-orange-500"
+                  />
+                  <Label htmlFor="preferred-only" className="text-white text-sm cursor-pointer">
+                    Apenas minhas preferências
+                  </Label>
+                </div>
+              )}
             </div>
 
             {/* Clear Filters */}
