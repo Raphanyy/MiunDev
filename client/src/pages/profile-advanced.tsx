@@ -500,6 +500,23 @@ export default function ProfileAdvanced() {
                           <X className="w-3 h-3" />
                         </Button>
                       )}
+                      {!previewImage && userProfile?.profilePicture && editMode && (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="destructive"
+                          className="absolute -top-2 -left-2 rounded-full p-1 w-6 h-6"
+                          onClick={() => {
+                            profileForm.setValue('profilePicture', '');
+                            toast({
+                              title: "Foto removida",
+                              description: "Clique em 'Salvar Alterações' para confirmar a remoção.",
+                            });
+                          }}
+                        >
+                          <X className="w-3 h-3" />
+                        </Button>
+                      )}
                     </>
                   )}
                 </div>

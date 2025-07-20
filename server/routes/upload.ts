@@ -3,6 +3,7 @@ import multer from 'multer';
 import path from 'path';
 import fs from 'fs/promises';
 import { verifyToken } from '../lib/auth';
+import { storage as userStorage } from '../storage';
 
 const router = Router();
 
@@ -74,6 +75,31 @@ router.post('/profile-image', authenticateUser, upload.single('profileImage'), a
   try {
     if (!req.file) {
       return res.status(400).json({ error: 'Nenhum arquivo enviado' });
+    }
+
+    // Get current user to check for existing profile picture
+    const currentUser = await userStorage.getUser(req.user.id);
+    
+    // If user has an existing profile picture, delete the old file
+    if (currentUser?.profilePicture) {
+      try {
+        // Extract filename from URL (e.g., "/uploads/profiles/profile-123.jpg" -> "profile-123.jpg")
+        const oldFilename = path.basename(currentUser.profilePicture);
+        const oldFilePath = path.join(uploadsDir, oldFilename);
+        
+        // Check if old file exists and delete it
+        try {
+          await fs.access(oldFilePath);
+          await fs.unlink(oldFilePath);
+          console.log(`Deleted old profile image: ${oldFilePath}`);
+        } catch (deleteError) {
+          // File doesn't exist or couldn't be deleted - log but continue
+          console.log(`Could not delete old file ${oldFilePath}:`, deleteError);
+        }
+      } catch (error) {
+        console.error('Error processing old profile picture:', error);
+        // Continue with upload even if deletion fails
+      }
     }
 
     // Generate URL for the uploaded file

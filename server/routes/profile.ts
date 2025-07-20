@@ -2,6 +2,8 @@ import { Router } from 'express';
 import { updateProfileSchema, updatePasswordSchema, updateUserCategoriesSchema, type UpdateProfileData, type UpdatePasswordData, type UpdateUserCategoriesData } from '@shared/schema';
 import { hashPassword, comparePassword, verifyToken } from '../lib/auth';
 import { storage } from '../storage';
+import path from 'path';
+import fs from 'fs/promises';
 
 const router = Router();
 
@@ -67,6 +69,28 @@ router.put('/', authenticateUser, async (req: any, res) => {
       const existingUser = await storage.getUserByEmail(updates.email);
       if (existingUser && existingUser.id !== req.user.id) {
         return res.status(409).json({ error: 'E-mail já está em uso' });
+      }
+    }
+
+    // Check if profile picture is being removed (set to empty string or null)
+    if (updates.hasOwnProperty('profilePicture') && (!updates.profilePicture || updates.profilePicture.trim() === '')) {
+      // If user had a profile picture before, delete the old file
+      if (req.user.profilePicture) {
+        try {
+          const oldFilename = path.basename(req.user.profilePicture);
+          const uploadsDir = path.join(process.cwd(), 'uploads', 'profiles');
+          const oldFilePath = path.join(uploadsDir, oldFilename);
+          
+          try {
+            await fs.access(oldFilePath);
+            await fs.unlink(oldFilePath);
+            console.log(`Deleted profile image: ${oldFilePath}`);
+          } catch (deleteError) {
+            console.log(`Could not delete file ${oldFilePath}:`, deleteError);
+          }
+        } catch (error) {
+          console.error('Error deleting old profile picture:', error);
+        }
       }
     }
 
