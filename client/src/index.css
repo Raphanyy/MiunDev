@@ -84,19 +84,6 @@ body, html {
   overflow: hidden;
 }
 
-/* Ensure Footer is properly terminated */
-footer::after {
-  content: '';
-  display: table;
-  clear: both;
-}
-
-/* Force proper page boundaries */
-body > #root > * {
-  width: 100%;
-  overflow-x: hidden;
-}
-
 /* Critical fix for page duplication - Force single render */
 .min-h-screen {
   display: block !important;
@@ -132,6 +119,12 @@ footer::after {
   position: relative !important;
   isolation: isolate !important;
   contain: layout style !important;
+}
+
+/* Force proper page boundaries */
+body > #root > * {
+  width: 100%;
+  overflow-x: hidden;
 }
 
 /* Webkit scrollbar styling for smoother appearance */

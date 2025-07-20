@@ -220,7 +220,7 @@ export default function Profile() {
         </div>
       </section>
       {/* Profile Content */}
-      <section className="px-4 sm:px-6 lg:px-8 pt-[10px] pb-[10px] pl-[32px] pr-[32px]">
+      <section className="px-4 sm:px-6 lg:px-8 py-4">
         <div className="max-w-4xl mx-auto">
           <div className="space-y-6">
             {/* Profile Information */}

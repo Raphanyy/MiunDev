@@ -162,10 +162,6 @@ function Landing() {
         {/* Enhanced Background Elements */}
         <div className="absolute inset-0 bg-gradient-to-br from-miun-black/80 via-miun-dark/60 to-miun-black/80"></div>
         
-
-
-
-        
         <div className="relative max-w-5xl mx-auto text-center">
           <div className="mb-8 inline-flex items-center gap-2 px-4 py-2 bg-miun-card/50 backdrop-blur-sm rounded-full border border-miun-border/50">
             <Sparkles className="w-4 h-4 text-orange-500" />
@@ -224,7 +220,6 @@ function Landing() {
       {/* Features Section */}
       <section className="relative py-32 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-miun-black to-miun-dark overflow-hidden">
         {/* Enhanced Background Pattern */}
-
         
         <div className="relative max-w-7xl mx-auto">
           <div className="text-center mb-20">
