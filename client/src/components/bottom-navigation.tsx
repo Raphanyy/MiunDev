@@ -45,9 +45,9 @@ export function BottomNavigation() {
 
         {/* Central Explorar Button */}
         <Link href="/app/explorar">
-          <button className="relative flex items-center justify-center -mt-6">
+          <button className="relative flex items-center justify-center -mt-8 transform hover:scale-105 transition-transform duration-300">
             <div className="sparkle-nav-button">
-              <Sparkles className="w-6 h-6 sparkle-nav-icon" />
+              <Sparkles className="w-7 h-7 sparkle-nav-icon" />
             </div>
           </button>
         </Link>
