@@ -60,6 +60,14 @@ export const favorites = pgTable("favorites", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+// User Categories relationship table (many-to-many)
+export const userCategories = pgTable("user_categories", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").references(() => users.id),
+  categoryId: integer("category_id").references(() => categories.id),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 export const reviews = pgTable("reviews", {
   id: serial("id").primaryKey(),
   userId: integer("user_id").references(() => users.id),
@@ -103,6 +111,11 @@ export const updatePasswordSchema = z.object({
 }).refine((data) => data.newPassword === data.confirmPassword, {
   message: "Senhas não coincidem",
   path: ["confirmPassword"],
+});
+
+// User categories preference schema
+export const updateUserCategoriesSchema = z.object({
+  categoryIds: z.array(z.number()).min(0, "Lista de categorias deve ser válida"),
 });
 
 export const insertCategorySchema = createInsertSchema(categories).omit({
@@ -154,3 +167,8 @@ export type LoginData = z.infer<typeof loginSchema>;
 // Profile types
 export type UpdateProfileData = z.infer<typeof updateProfileSchema>;
 export type UpdatePasswordData = z.infer<typeof updatePasswordSchema>;
+
+// User categories types
+export type UpdateUserCategoriesData = z.infer<typeof updateUserCategoriesSchema>;
+export type UserCategory = typeof userCategories.$inferSelect;
+export type InsertUserCategory = typeof userCategories.$inferInsert;

@@ -17,6 +17,8 @@ import {
   type InsertBusiness,
   type InsertFavorite,
   type InsertReview,
+  type UserCategory,
+  type InsertUserCategory,
 } from "@shared/schema";
 
 export interface IStorage {
@@ -55,6 +57,10 @@ export interface IStorage {
   getBusinessReviews(businessId: number): Promise<Review[]>;
   createReview(review: InsertReview): Promise<Review>;
 
+  // User Categories
+  getUserCategories(userId: number): Promise<Category[]>;
+  updateUserCategories(userId: number, categoryIds: number[]): Promise<void>;
+
   // Stats
   getStats(): Promise<{
     totalBusinesses: number;
@@ -71,12 +77,14 @@ export class MemStorage implements IStorage {
   private businesses: Map<number, Business>;
   private favorites: Map<number, Favorite>;
   private reviews: Map<number, Review>;
+  private userCategories: Map<number, UserCategory>;
   private currentUserId: number;
   private currentCategoryId: number;
   private currentSubcategoryId: number;
   private currentBusinessId: number;
   private currentFavoriteId: number;
   private currentReviewId: number;
+  private currentUserCategoryId: number;
 
   constructor() {
     this.users = new Map();
@@ -85,12 +93,14 @@ export class MemStorage implements IStorage {
     this.businesses = new Map();
     this.favorites = new Map();
     this.reviews = new Map();
+    this.userCategories = new Map();
     this.currentUserId = 1;
     this.currentCategoryId = 1;
     this.currentSubcategoryId = 1;
     this.currentBusinessId = 1;
     this.currentFavoriteId = 1;
     this.currentReviewId = 1;
+    this.currentUserCategoryId = 1;
 
     this.seedData();
   }
@@ -379,6 +389,42 @@ export class MemStorage implements IStorage {
       averageRating,
       totalCities,
     };
+  }
+
+  // User Categories methods
+  async getUserCategories(userId: number): Promise<Category[]> {
+    const userCategoryRelations = Array.from(this.userCategories.values())
+      .filter(uc => uc.userId === userId);
+    
+    const categories: Category[] = [];
+    for (const relation of userCategoryRelations) {
+      const category = this.categories.get(relation.categoryId!);
+      if (category) {
+        categories.push(category);
+      }
+    }
+    
+    return categories;
+  }
+
+  async updateUserCategories(userId: number, categoryIds: number[]): Promise<void> {
+    // Remove existing user categories
+    for (const [id, userCategory] of this.userCategories.entries()) {
+      if (userCategory.userId === userId) {
+        this.userCategories.delete(id);
+      }
+    }
+
+    // Add new user categories
+    for (const categoryId of categoryIds) {
+      const userCategory: UserCategory = {
+        id: this.currentUserCategoryId++,
+        userId,
+        categoryId,
+        createdAt: new Date(),
+      };
+      this.userCategories.set(userCategory.id, userCategory);
+    }
   }
 }
 

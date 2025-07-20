@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { updateProfileSchema, updatePasswordSchema, type UpdateProfileData, type UpdatePasswordData } from '@shared/schema';
+import { updateProfileSchema, updatePasswordSchema, updateUserCategoriesSchema, type UpdateProfileData, type UpdatePasswordData, type UpdateUserCategoriesData } from '@shared/schema';
 import { hashPassword, comparePassword, verifyToken } from '../lib/auth';
 import { storage } from '../storage';
 
@@ -111,6 +111,60 @@ router.put('/password', authenticateUser, async (req: any, res) => {
     res.json({ message: 'Senha atualizada com sucesso' });
   } catch (error) {
     console.error('Update password error:', error);
+    res.status(500).json({ error: 'Erro interno do servidor' });
+  }
+});
+
+// GET /api/profile/categories - Get user categories and all available categories
+router.get('/categories', authenticateUser, async (req: any, res) => {
+  try {
+    const allCategories = await storage.getCategories();
+    const userCategories = await storage.getUserCategories(req.user.id);
+    const selectedCategoryIds = userCategories.map(cat => cat.id);
+
+    res.json({
+      allCategories,
+      selectedCategories: userCategories,
+      selectedCategoryIds
+    });
+  } catch (error) {
+    console.error('Get user categories error:', error);
+    res.status(500).json({ error: 'Erro interno do servidor' });
+  }
+});
+
+// PUT /api/profile/categories - Update user categories
+router.put('/categories', authenticateUser, async (req: any, res) => {
+  try {
+    const validation = updateUserCategoriesSchema.safeParse(req.body);
+    if (!validation.success) {
+      return res.status(400).json({
+        error: 'Dados inválidos',
+        details: validation.error.issues.map(issue => issue.message)
+      });
+    }
+
+    const { categoryIds }: UpdateUserCategoriesData = validation.data;
+
+    // Validate that all category IDs exist
+    const allCategories = await storage.getCategories();
+    const validCategoryIds = allCategories.map(cat => cat.id);
+    const invalidIds = categoryIds.filter(id => !validCategoryIds.includes(id));
+    
+    if (invalidIds.length > 0) {
+      return res.status(400).json({ 
+        error: `Categorias inválidas: ${invalidIds.join(', ')}` 
+      });
+    }
+
+    await storage.updateUserCategories(req.user.id, categoryIds);
+
+    res.json({ 
+      message: 'Preferências de categorias atualizadas com sucesso',
+      categoryIds 
+    });
+  } catch (error) {
+    console.error('Update user categories error:', error);
     res.status(500).json({ error: 'Erro interno do servidor' });
   }
 });

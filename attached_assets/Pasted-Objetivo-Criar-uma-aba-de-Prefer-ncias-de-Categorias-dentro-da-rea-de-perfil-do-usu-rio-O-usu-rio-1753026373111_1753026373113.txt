@@ -1,0 +1,91 @@
+Objetivo: Criar uma aba de Preferências de Categorias dentro da área de perfil do usuário. O usuário poderá selecionar as categorias que deseja explorar na plataforma.
+
+🎯 Funcionalidade:
+Adicionar uma aba específica no perfil do usuário chamada "Preferências", onde ele poderá:
+
+Visualizar todas as categorias disponíveis (por exemplo: Comida, Lazer, Saúde, Serviços, etc.).
+
+Selecionar livremente as categorias que deseja seguir ou explorar.
+
+Salvar suas preferências no banco de dados para que o sistema personalize as recomendações futuras com base nelas.
+
+🛠️ BANCO DE DADOS (PRISMA SUGERIDO):
+As categorias são compartilhadas entre usuários, e cada usuário pode escolher múltiplas categorias.
+
+Tabela Category
+prisma
+Copiar
+Editar
+model Category {
+  id    Int    @id @default(autoincrement())
+  name  String @unique
+  users User[] @relation("UserCategories")
+}
+Tabela User
+prisma
+Copiar
+Editar
+model User {
+  id             Int       @id @default(autoincrement())
+  username       String    @unique
+  displayName    String
+  email          String    @unique
+  password       String
+  phone          String?
+  bio            String?
+  profilePicture String?
+  categories     Category[] @relation("UserCategories")
+  favorites      Favorite[] 
+  createdAt      DateTime   @default(now())
+}
+🚩 ENDPOINTS PARA A PREFERÊNCIA DE CATEGORIAS:
+GET /api/user/categories
+Retorna todas as categorias disponíveis e as que o usuário já escolheu.
+
+json
+Copiar
+Editar
+{
+  "allCategories": ["Comida", "Lazer", "Saúde", "Serviços", "Hotéis", "Mercados"],
+  "selectedCategories": ["Comida", "Lazer"]
+}
+PUT /api/user/categories
+Atualiza as categorias selecionadas pelo usuário.
+
+Payload esperado:
+
+json
+Copiar
+Editar
+{
+  "categories": ["Comida", "Lazer", "Saúde"]
+}
+🎨 FRONT-END (COMPORTAMENTO DA INTERFACE):
+Exibir todas as categorias em formato de checkbox ou cards clicáveis.
+
+Exibir as categorias já selecionadas como ativas ou destacadas.
+
+Ao selecionar ou desmarcar, o sistema permite salvar as alterações.
+
+Botão "Salvar Preferências" envia atualização para o backend.
+
+🔄 FLUXO ESPERADO:
+Usuário acessa a aba "Preferências" dentro do perfil.
+
+Visualiza todas as categorias disponíveis.
+
+Marca ou desmarca as que deseja explorar.
+
+Clica em "Salvar Preferências".
+
+Preferências são atualizadas no banco de dados.
+
+O sistema usa essas categorias para personalizar as recomendações.
+
+🚨 REGRAS:
+Um usuário pode ter 0, 1 ou várias categorias selecionadas.
+
+As alterações devem refletir no banco de dados em tempo real.
+
+Todas as rotas devem exigir autenticação via JWT.
+

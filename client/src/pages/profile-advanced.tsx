@@ -15,7 +15,9 @@ import {
   Edit3,
   Save,
   X,
-  MapPin
+  MapPin,
+  Tags,
+  Check
 } from 'lucide-react';
 import { Navbar } from '@/components/navbar';
 import { BottomNavigation } from '@/components/bottom-navigation';
@@ -29,8 +31,10 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Checkbox } from '@/components/ui/checkbox';
 import { useToast } from '@/hooks/use-toast';
-import { updateProfileSchema, updatePasswordSchema, type UpdateProfileData, type UpdatePasswordData } from '@shared/schema';
+import { updateProfileSchema, updatePasswordSchema, updateUserCategoriesSchema, type UpdateProfileData, type UpdatePasswordData, type UpdateUserCategoriesData } from '@shared/schema';
 
 interface UserProfile {
   id: number;
@@ -45,11 +49,27 @@ interface UserProfile {
   createdAt: Date;
 }
 
+interface Category {
+  id: number;
+  name: string;
+  slug: string;
+  icon: string;
+  description: string | null;
+  businessCount: number | null;
+}
+
+interface UserCategoriesResponse {
+  allCategories: Category[];
+  selectedCategories: Category[];
+  selectedCategoryIds: number[];
+}
+
 export default function ProfileAdvanced() {
   const [, setLocation] = useLocation();
   const [editMode, setEditMode] = useState(false);
   const [showPasswordDialog, setShowPasswordDialog] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  const [selectedCategoryIds, setSelectedCategoryIds] = useState<number[]>([]);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -187,6 +207,62 @@ export default function ProfileAdvanced() {
     updatePasswordMutation.mutate(data);
   };
 
+  // Update categories mutation
+  const updateCategoriesMutation = useMutation({
+    mutationFn: async (categoryIds: number[]) => {
+      const token = getAuthToken();
+      if (!token) throw new Error('Token não encontrado');
+      
+      const response = await fetch('/api/profile/categories', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`,
+        },
+        body: JSON.stringify({ categoryIds }),
+      });
+      
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Erro ao atualizar categorias');
+      }
+      
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: 'Preferências salvas!',
+        description: 'Suas categorias de interesse foram atualizadas.',
+      });
+      queryClient.invalidateQueries({ queryKey: ['/api/profile/categories'] });
+    },
+    onError: (error: any) => {
+      toast({
+        title: 'Erro ao salvar',
+        description: error.message,
+        variant: 'destructive',
+      });
+    },
+  });
+
+  const onSubmit = (data: UpdateProfileData) => {
+    updateProfileMutation.mutate(data);
+  };
+
+  const handleCategoryToggle = (categoryId: number) => {
+    setSelectedCategoryIds(prev => {
+      if (prev.includes(categoryId)) {
+        return prev.filter(id => id !== categoryId);
+      } else {
+        return [...prev, categoryId];
+      }
+    });
+  };
+
+  const handleSaveCategories = () => {
+    updateCategoriesMutation.mutate(selectedCategoryIds);
+  };
+
   const handleEditToggle = () => {
     if (editMode) {
       setEditMode(false);
@@ -291,9 +367,18 @@ export default function ProfileAdvanced() {
             </CardContent>
           </Card>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            {/* Personal Information */}
-            <Card className="bg-miun-card/50 backdrop-blur-sm border-miun-border/20">
+          {/* Tabs for different sections */}
+          <Tabs defaultValue="personal" className="w-full">
+            <TabsList className="grid w-full grid-cols-3 bg-miun-card/50 border-miun-border/20">
+              <TabsTrigger value="personal" className="data-[state=active]:bg-orange-500">Pessoal</TabsTrigger>
+              <TabsTrigger value="preferences" className="data-[state=active]:bg-orange-500">Preferências</TabsTrigger>
+              <TabsTrigger value="security" className="data-[state=active]:bg-orange-500">Segurança</TabsTrigger>
+            </TabsList>
+
+            {/* Personal Information Tab */}
+            <TabsContent value="personal" className="space-y-6">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <Card className="bg-miun-card/50 backdrop-blur-sm border-miun-border/20">
               <CardHeader>
                 <CardTitle className="text-white">Informações Pessoais</CardTitle>
                 <CardDescription className="text-miun-text-secondary">
@@ -409,10 +494,111 @@ export default function ProfileAdvanced() {
               </CardContent>
             </Card>
 
-            {/* Security & Settings */}
-            <div className="space-y-6">
-              {/* Security */}
+                {/* Placeholder for additional personal info */}
+                <Card className="bg-miun-card/50 backdrop-blur-sm border-miun-border/20">
+                  <CardHeader>
+                    <CardTitle className="text-white">Estatísticas</CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="flex items-center justify-between">
+                      <span className="text-miun-text-secondary">Favoritos</span>
+                      <Badge variant="secondary">0</Badge>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-miun-text-secondary">Avaliações</span>
+                      <Badge variant="secondary">0</Badge>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-miun-text-secondary">Membro desde</span>
+                      <span className="text-white text-sm">
+                        {userProfile ? new Date(userProfile.createdAt).toLocaleDateString('pt-BR') : '-'}
+                      </span>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+            </TabsContent>
+
+            {/* Preferences Tab */}
+            <TabsContent value="preferences" className="space-y-6">
               <Card className="bg-miun-card/50 backdrop-blur-sm border-miun-border/20">
+                <CardHeader>
+                  <CardTitle className="text-white flex items-center gap-2">
+                    <Tags className="w-5 h-5" />
+                    Categorias de Interesse
+                  </CardTitle>
+                  <CardDescription className="text-miun-text-secondary">
+                    Selecione as categorias que você gosta de explorar. Isso nos ajudará a personalizar suas recomendações.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  {userCategoriesData?.allCategories === undefined ? (
+                    <div className="flex items-center justify-center py-8">
+                      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-orange-500"></div>
+                    </div>
+                  ) : userCategoriesData && userCategoriesData.allCategories.length > 0 ? (
+                    <div className="space-y-6">
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        {userCategoriesData.allCategories.map((category: Category) => (
+                          <div
+                            key={category.id}
+                            className={`p-4 rounded-lg border cursor-pointer transition-all duration-200 ${
+                              selectedCategoryIds.includes(category.id)
+                                ? 'border-orange-500 bg-orange-500/10'
+                                : 'border-miun-border/20 bg-miun-card/30 hover:border-orange-500/50'
+                            }`}
+                            onClick={() => handleCategoryToggle(category.id)}
+                          >
+                            <div className="flex items-center space-x-3">
+                              <div className="text-2xl">{category.icon}</div>
+                              <div className="flex-1">
+                                <h3 className="text-white font-medium">{category.name}</h3>
+                                {category.description && (
+                                  <p className="text-miun-text-secondary text-sm mt-1">
+                                    {category.description}
+                                  </p>
+                                )}
+                                {category.businessCount && (
+                                  <p className="text-orange-400 text-xs mt-1">
+                                    {category.businessCount} estabelecimentos
+                                  </p>
+                                )}
+                              </div>
+                              {selectedCategoryIds.includes(category.id) && (
+                                <Check className="w-5 h-5 text-orange-500" />
+                              )}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+
+                      <div className="flex items-center justify-between pt-4 border-t border-miun-border/20">
+                        <p className="text-miun-text-secondary text-sm">
+                          {selectedCategoryIds.length} categoria(s) selecionada(s)
+                        </p>
+                        <Button
+                          onClick={handleSaveCategories}
+                          className="bg-gradient-to-r from-orange-500 to-pink-500"
+                          disabled={updateCategoriesMutation.isPending}
+                        >
+                          {updateCategoriesMutation.isPending ? 'Salvando...' : 'Salvar Preferências'}
+                        </Button>
+                      </div>
+                    </div>
+                  ) : (
+                    <p className="text-miun-text-secondary text-center py-8">
+                      Erro ao carregar categorias
+                    </p>
+                  )}
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            {/* Security Tab */}
+            <TabsContent value="security" className="space-y-6">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                {/* Security */}
+                <Card className="bg-miun-card/50 backdrop-blur-sm border-miun-border/20">
                 <CardHeader>
                   <CardTitle className="text-white">Segurança</CardTitle>
                   <CardDescription className="text-miun-text-secondary">
@@ -557,9 +743,22 @@ export default function ProfileAdvanced() {
                     </DialogContent>
                   </Dialog>
                 </CardContent>
-              </Card>
-            </div>
-          </div>
+                </Card>
+
+                {/* Placeholder for additional security content */}
+                <Card className="bg-miun-card/50 backdrop-blur-sm border-miun-border/20">
+                  <CardHeader>
+                    <CardTitle className="text-white">Configurações</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-miun-text-secondary">
+                      Outras configurações de segurança estarão disponíveis em breve.
+                    </p>
+                  </CardContent>
+                </Card>
+              </div>
+            </TabsContent>
+          </Tabs>
         </div>
       </section>
 
