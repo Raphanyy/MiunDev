@@ -43,14 +43,15 @@ export default function Login() {
       return response.json();
     },
     onSuccess: (data) => {
+      // Store auth token (use consistent key)
+      console.log('Storing token:', data.token);
+      localStorage.setItem('auth_token', data.token);
+      localStorage.setItem('currentUser', JSON.stringify(data.user));
+      
       toast({
         title: 'Login realizado com sucesso!',
         description: 'Bem-vindo de volta à Miun.',
       });
-      
-      // Store token in localStorage
-      localStorage.setItem('authToken', data.token);
-      localStorage.setItem('currentUser', JSON.stringify(data.user));
       
       // Redirect to app
       setLocation('/app');

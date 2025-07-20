@@ -97,6 +97,8 @@ router.post('/login', async (req, res) => {
       email: user.email
     });
 
+    console.log('Generated token for user', user.id, ':', token.substring(0, 20) + '...');
+
     // Remove password from response
     const { password: _, ...userResponse } = user;
 

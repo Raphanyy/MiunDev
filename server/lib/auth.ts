@@ -19,8 +19,12 @@ export function generateToken(payload: { userId: number; email: string }): strin
 
 export function verifyToken(token: string): { userId: number; email: string } | null {
   try {
-    return jwt.verify(token, JWT_SECRET) as { userId: number; email: string };
-  } catch (error) {
+    console.log('Verifying token with secret length:', JWT_SECRET.length);
+    const decoded = jwt.verify(token, JWT_SECRET) as { userId: number; email: string };
+    console.log('Token verified successfully for user:', decoded.userId);
+    return decoded;
+  } catch (error: any) {
+    console.error('Token verification failed:', error.message);
     return null;
   }
 }
