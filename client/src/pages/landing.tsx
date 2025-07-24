@@ -130,7 +130,7 @@ export default function Landing() {
   const stats = [
     { number: '25K+', label: 'Lugares Descobertos' },
     { number: '100K+', label: 'Exploradores Ativos' },
-    { number: '4.8', label: 'Satisfação dos Usuários' },
+    { number: '9.8', label: 'Avaliações' },
     { number: '150+', label: 'Cidades Mapeadas' }
   ];
 
