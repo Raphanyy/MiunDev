@@ -118,7 +118,7 @@ export default function BusinessSignup() {
   const plans = [
     {
       name: 'Básico',
-      price: 'R$ 29,90',
+      price: 'R$ 49,90',
       period: '/mês',
       icon: Building,
       color: 'from-blue-500 to-blue-600',
@@ -135,7 +135,7 @@ export default function BusinessSignup() {
     },
     {
       name: 'Profissional',
-      price: 'R$ 79,90',
+      price: 'R$ 149,90',
       period: '/mês',
       icon: TrendingUp,
       color: 'from-orange-500 to-pink-500',
@@ -152,7 +152,7 @@ export default function BusinessSignup() {
     },
     {
       name: 'Premium',
-      price: 'R$ 149,90',
+      price: 'R$ 249,90',
       period: '/mês',
       icon: Crown,
       color: 'from-purple-500 to-indigo-600',
