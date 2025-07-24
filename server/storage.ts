@@ -6,6 +6,8 @@ import {
   favorites,
   reviews,
   userCategories,
+  businessUsers,
+  businessMetrics,
   type User,
   type Category,
   type Subcategory,
@@ -20,6 +22,10 @@ import {
   type InsertReview,
   type UserCategory,
   type InsertUserCategory,
+  type BusinessUser,
+  type InsertBusinessUser,
+  type BusinessMetrics,
+  type InsertBusinessMetrics,
 } from "@shared/schema";
 import { drizzle } from "drizzle-orm/neon-http";
 import { neon } from "@neondatabase/serverless";
@@ -76,6 +82,17 @@ export interface IStorage {
     averageRating: number;
     totalCities: number;
   }>;
+
+  // Business Users
+  getBusinessUser(id: number): Promise<BusinessUser | undefined>;
+  getBusinessUserByEmail(email: string): Promise<BusinessUser | undefined>;
+  createBusinessUser(businessUser: InsertBusinessUser): Promise<BusinessUser>;
+  updateBusinessUser(id: number, updates: Partial<BusinessUser>): Promise<BusinessUser | undefined>;
+
+  // Business Metrics
+  getBusinessMetrics(businessUserId: number): Promise<BusinessMetrics | undefined>;
+  createBusinessMetrics(metrics: InsertBusinessMetrics): Promise<BusinessMetrics>;
+  updateBusinessMetrics(businessUserId: number, updates: Partial<BusinessMetrics>): Promise<BusinessMetrics | undefined>;
 }
 
 export class MemStorage implements IStorage {
@@ -800,6 +817,59 @@ export class PostgreSQLStorage implements IStorage {
       averageRating: Number(avgRating.avg) || 0,
       totalCities: Number(cityCount.count) || 0,
     };
+  }
+
+  // Business Users
+  async getBusinessUser(id: number): Promise<BusinessUser | undefined> {
+    const result = await this.db.select().from(businessUsers).where(eq(businessUsers.id, id));
+    return result[0];
+  }
+
+  async getBusinessUserByEmail(email: string): Promise<BusinessUser | undefined> {
+    const result = await this.db.select().from(businessUsers).where(eq(businessUsers.email, email));
+    return result[0];
+  }
+
+  async createBusinessUser(businessUser: InsertBusinessUser): Promise<BusinessUser> {
+    const result = await this.db.insert(businessUsers).values(businessUser).returning();
+    const newUser = result[0];
+    
+    // Create initial metrics for the business user
+    await this.createBusinessMetrics({
+      businessId: newUser.id,
+      views: 0,
+      clicks: 0,
+      calls: 0,
+      websiteVisits: 0,
+      favoritesCount: 0,
+      reviewsReceived: 0
+    });
+    
+    return newUser;
+  }
+
+  async updateBusinessUser(id: number, updates: Partial<BusinessUser>): Promise<BusinessUser | undefined> {
+    const result = await this.db.update(businessUsers).set(updates).where(eq(businessUsers.id, id)).returning();
+    return result[0];
+  }
+
+  // Business Metrics
+  async getBusinessMetrics(businessUserId: number): Promise<BusinessMetrics | undefined> {
+    const result = await this.db.select().from(businessMetrics).where(eq(businessMetrics.businessId, businessUserId));
+    return result[0];
+  }
+
+  async createBusinessMetrics(metrics: InsertBusinessMetrics): Promise<BusinessMetrics> {
+    const result = await this.db.insert(businessMetrics).values(metrics).returning();
+    return result[0];
+  }
+
+  async updateBusinessMetrics(businessUserId: number, updates: Partial<BusinessMetrics>): Promise<BusinessMetrics | undefined> {
+    const result = await this.db.update(businessMetrics)
+      .set(updates)
+      .where(eq(businessMetrics.businessId, businessUserId))
+      .returning();
+    return result[0];
   }
 }
 

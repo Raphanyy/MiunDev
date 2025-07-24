@@ -1,10 +1,8 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { db } from '../db';
-import { businessUsers, businesses, businessMetrics } from '@shared/schema';
 import { businessRegisterSchema, businessLoginSchema } from '@shared/schema';
 import { hashPassword, comparePassword, generateToken } from '../lib/auth';
-import { eq, desc } from 'drizzle-orm';
+import { storage } from '../storage';
 
 const router = Router();
 
@@ -14,12 +12,9 @@ router.post('/auth/register', async (req, res) => {
     const data = businessRegisterSchema.parse(req.body);
     
     // Check if business user already exists
-    const existingUser = await db.select()
-      .from(businessUsers)
-      .where(eq(businessUsers.email, data.email))
-      .limit(1);
+    const existingUser = await storage.getBusinessUserByEmail(data.email);
     
-    if (existingUser.length > 0) {
+    if (existingUser) {
       return res.status(400).json({ message: 'E-mail já cadastrado' });
     }
 
@@ -27,14 +22,14 @@ router.post('/auth/register', async (req, res) => {
     const hashedPassword = await hashPassword(data.password);
 
     // Create business user
-    const [newUser] = await db.insert(businessUsers).values({
+    const newUser = await storage.createBusinessUser({
       email: data.email,
       password: hashedPassword,
       businessName: data.businessName,
       ownerName: data.ownerName,
       phone: data.phone,
       cnpj: data.cnpj,
-    }).returning();
+    });
 
     // Generate token
     const token = generateToken({ userId: newUser.id, email: newUser.email });
@@ -59,10 +54,7 @@ router.post('/auth/login', async (req, res) => {
     const data = businessLoginSchema.parse(req.body);
 
     // Find business user
-    const [user] = await db.select()
-      .from(businessUsers)
-      .where(eq(businessUsers.email, data.email))
-      .limit(1);
+    const user = await storage.getBusinessUserByEmail(data.email);
 
     if (!user) {
       return res.status(401).json({ message: 'Credenciais inválidas' });
