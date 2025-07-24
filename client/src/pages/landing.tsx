@@ -8,14 +8,14 @@ import {
   Search, 
   Heart, 
   Users, 
-  ShoppingBag,
+
   Clock,
-  TrendingUp,
+
   Shield,
   Smartphone,
   Sparkles,
   Zap,
-  Globe,
+
   Award
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -24,7 +24,7 @@ import { Badge } from '@/components/ui/badge';
 
 export default function Landing() {
   const [, setLocation] = useLocation();
-  const [activeTab, setActiveTab] = useState<'usuarios' | 'negocios'>('usuarios');
+
   const [scrolled, setScrolled] = useState(false);
   const [scrolling, setScrolling] = useState(false);
 
@@ -114,14 +114,7 @@ export default function Landing() {
     }
   ];
 
-  const businessBenefits = [
-    'Aumente sua visibilidade local',
-    'Conecte-se com novos clientes',
-    'Gerencie avaliações e feedback',
-    'Analytics detalhados de performance',
-    'Suporte dedicado para negócios',
-    'Ferramentas de marketing integradas'
-  ];
+
 
   const userBenefits = [
     'Descubra novos lugares incríveis',
@@ -206,7 +199,7 @@ export default function Landing() {
             Descubra, avalie e compartilhe experiências únicas em um só lugar.
           </p>
           
-          <div className="flex flex-col sm:flex-row gap-6 justify-center mb-20 animate-fade-up animation-delay-500">
+          <div className="flex justify-center mb-20 animate-fade-up animation-delay-500">
             <Button 
               size="lg"
               onClick={() => setLocation('/register')}
@@ -215,15 +208,6 @@ export default function Landing() {
               <Zap className="mr-2 w-5 h-5" />
               Explorar Agora
               <ArrowRight className="ml-2 w-5 h-5" />
-            </Button>
-            <Button 
-              size="lg"
-              variant="outline"
-              onClick={() => setLocation('/business')}
-              className="border-miun-border/50 text-white hover:bg-miun-card/50 backdrop-blur-sm text-lg px-10 py-6 transition-all duration-300 hover:scale-105"
-            >
-              <Globe className="mr-2 w-5 h-5" />
-              Para Negócios
             </Button>
           </div>
 
@@ -304,43 +288,15 @@ export default function Landing() {
           <div className="text-center mb-20">
             <div className="inline-flex items-center gap-2 px-4 py-2 bg-miun-card/50 backdrop-blur-sm rounded-full border border-miun-border/50 mb-6">
               <Heart className="w-4 h-4 text-orange-500" />
-              <span className="text-miun-text-secondary text-sm">Para Todos</span>
+              <span className="text-miun-text-secondary text-sm">Para Você</span>
             </div>
             
             <h2 className="text-4xl md:text-6xl font-bold mb-8 tracking-tight">
-              Benefícios para <span className="gradient-text">todos</span>
+              Benefícios <span className="gradient-text">únicos</span>
             </h2>
             <p className="text-xl md:text-2xl text-miun-text-secondary max-w-4xl mx-auto leading-relaxed">
-              Seja você um usuário ou proprietário de negócio, a Miun tem soluções perfeitas.
+              Descubra o que torna a Miun especial para explorar sua região.
             </p>
-          </div>
-
-          {/* Premium Tab Selection */}
-          <div className="flex justify-center mb-16">
-            <div className="bg-miun-card/50 backdrop-blur-sm rounded-2xl p-3 flex border border-miun-border/50">
-              <button
-                onClick={() => setActiveTab('usuarios')}
-                className={`px-8 py-4 rounded-xl transition-all duration-300 flex items-center gap-3 text-lg font-medium ${
-                  activeTab === 'usuarios' 
-                    ? 'premium-gradient text-white shadow-lg' 
-                    : 'text-miun-text-secondary hover:text-white hover:bg-miun-card/30'
-                }`}
-              >
-                <Users className="w-5 h-5" />
-                Para Usuários
-              </button>
-              <button
-                onClick={() => setActiveTab('negocios')}
-                className={`px-8 py-4 rounded-xl transition-all duration-300 flex items-center gap-3 text-lg font-medium ${
-                  activeTab === 'negocios' 
-                    ? 'premium-gradient text-white shadow-lg' 
-                    : 'text-miun-text-secondary hover:text-white hover:bg-miun-card/30'
-                }`}
-              >
-                <ShoppingBag className="w-5 h-5" />
-                Para Negócios
-              </button>
-            </div>
           </div>
 
           {/* Benefits Content */}
@@ -348,10 +304,10 @@ export default function Landing() {
             <div className="space-y-8">
               <div>
                 <h3 className="text-3xl md:text-4xl font-bold mb-8 gradient-text">
-                  {activeTab === 'usuarios' ? 'Explore sem limites' : 'Cresça seu negócio'}
+                  Explore sem limites
                 </h3>
                 <div className="space-y-6">
-                  {(activeTab === 'usuarios' ? userBenefits : businessBenefits).map((benefit, index) => (
+                  {userBenefits.map((benefit, index) => (
                     <div key={index} className="flex items-start gap-4 group">
                       <div className="w-8 h-8 rounded-full premium-gradient flex items-center justify-center mt-1 flex-shrink-0 group-hover:scale-110 transition-transform duration-300">
                         <Check className="w-5 h-5 text-white" />
@@ -365,10 +321,10 @@ export default function Landing() {
               <div className="pt-4">
                 <Button 
                   size="lg"
-                  onClick={() => setLocation(activeTab === 'usuarios' ? '/register' : '/business')}
+                  onClick={() => setLocation('/register')}
                   className="premium-gradient text-white hover:shadow-xl hover:shadow-orange-500/25 text-lg px-8 py-6 transition-all duration-300 hover:scale-105"
                 >
-                  {activeTab === 'usuarios' ? 'Começar a Explorar' : 'Cadastrar Negócio'}
+                  Começar a Explorar
                   <ArrowRight className="ml-2 w-5 h-5" />
                 </Button>
               </div>
@@ -379,25 +335,15 @@ export default function Landing() {
               <div className="relative premium-card p-10 transition-all duration-500 hover:scale-105">
                 <div className="flex items-center mb-8">
                   <div className="w-16 h-16 rounded-2xl premium-gradient flex items-center justify-center mr-6">
-                    {activeTab === 'usuarios' ? 
-                      <Users className="w-8 h-8 text-white" /> : 
-                      <TrendingUp className="w-8 h-8 text-white" />
-                    }
+                    <Users className="w-8 h-8 text-white" />
                   </div>
                   <div>
-                    <h4 className="font-bold text-white text-xl">
-                      {activeTab === 'usuarios' ? 'Maria Silva' : 'Restaurante Sabor Local'}
-                    </h4>
-                    <p className="text-miun-text-secondary">
-                      {activeTab === 'usuarios' ? 'Usuária ativa há 2 anos' : 'Cliente desde 2023'}
-                    </p>
+                    <h4 className="font-bold text-white text-xl">Maria Silva</h4>
+                    <p className="text-miun-text-secondary">Usuária ativa há 2 anos</p>
                   </div>
                 </div>
                 <blockquote className="text-miun-text-secondary italic text-lg leading-relaxed mb-6">
-                  {activeTab === 'usuarios' 
-                    ? '"A Miun mudou completamente como eu descubro novos lugares. Agora sempre encontro exatamente o que procuro!"'
-                    : '"Desde que entramos na Miun, nosso movimento aumentou 40%. A plataforma realmente funciona!"'
-                  }
+                  "A Miun mudou completamente como eu descubro novos lugares. Agora sempre encontro exatamente o que procuro!"
                 </blockquote>
                 <div className="flex gap-1">
                   {[1,2,3,4,5].map((star) => (
@@ -427,7 +373,7 @@ export default function Landing() {
           </h2>
           <p className="text-xl md:text-2xl text-miun-text-secondary mb-12 max-w-4xl mx-auto leading-relaxed">Junte-se a milhares de usuários que já descobriram a melhor forma de explorar</p>
           
-          <div className="flex flex-col sm:flex-row gap-6 justify-center mb-10">
+          <div className="flex justify-center mb-10">
             <Button 
               size="lg"
               onClick={() => setLocation('/register')}
@@ -436,14 +382,6 @@ export default function Landing() {
               <Zap className="mr-2 w-6 h-6" />
               Começar Grátis Agora
               <ArrowRight className="ml-2 w-6 h-6" />
-            </Button>
-            <Button 
-              size="lg"
-              variant="outline"
-              onClick={() => setLocation('/business')}
-              className="border-miun-border/50 text-white hover:bg-miun-card/50 backdrop-blur-sm text-xl px-12 py-6 transition-all duration-300 hover:scale-105"
-            >
-              Para Negócios
             </Button>
           </div>
 
@@ -496,7 +434,7 @@ export default function Landing() {
               <ul className="space-y-3 text-miun-text-secondary">
                 <li><a href="#" className="hover:text-orange-500 transition-all duration-300 hover:translate-x-1 inline-block">Funcionalidades</a></li>
                 <li><a href="#" className="hover:text-orange-500 transition-all duration-300 hover:translate-x-1 inline-block">Preços</a></li>
-                <li><a href="#" className="hover:text-orange-500 transition-all duration-300 hover:translate-x-1 inline-block">Para Negócios</a></li>
+
                 <li><a href="#" className="hover:text-orange-500 transition-all duration-300 hover:translate-x-1 inline-block">API</a></li>
               </ul>
             </div>
