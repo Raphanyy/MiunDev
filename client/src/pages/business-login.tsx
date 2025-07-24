@@ -144,7 +144,7 @@ export default function BusinessLogin() {
                 Não tem uma conta?{' '}
                 <Button
                   variant="link"
-                  onClick={() => setLocation('/business-signup')}
+                  onClick={() => setLocation('/business')}
                   className="text-miun-orange hover:text-miun-pink p-0 h-auto"
                 >
                   Cadastre seu negócio
