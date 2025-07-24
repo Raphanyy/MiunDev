@@ -254,7 +254,7 @@ export default function BusinessSignup() {
           </div>
           
           <h1 className="text-4xl md:text-6xl font-bold mb-8 tracking-tight heading-text animate-fade-in">
-            <span className="text-white block">Nós Somos</span>
+            <span className="text-white block mb-4">Nós Somos</span>
             <span className="gradient-text block">A Maior Vitrine Do Mundo</span>
           </h1>
           
