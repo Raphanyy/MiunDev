@@ -42,7 +42,32 @@ export default function Home() {
     queryKey: ['/api/categories'],
   });
 
-  // User-focused stats only
+  // Fetch featured businesses with personalization
+  const { data: featuredBusinesses = [] } = useQuery<(Business & { categoryName?: string; distance?: number; isFavorited?: boolean })[]>({
+    queryKey: ['/api/businesses/featured'],
+    queryFn: async () => {
+      const token = localStorage.getItem('auth_token');
+      let url = '/api/businesses/featured';
+      
+      // Add user ID for personalized recommendations if logged in
+      if (token) {
+        try {
+          const tokenPayload = JSON.parse(atob(token.split('.')[1]));
+          url += `?userId=${tokenPayload.userId}`;
+        } catch (error) {
+          console.error('Error parsing token:', error);
+        }
+      }
+      
+      const response = await fetch(url);
+      if (!response.ok) {
+        throw new Error('Failed to fetch featured businesses');
+      }
+      return response.json();
+    },
+  });
+
+  // Stats
   const { data: stats } = useQuery<{
     totalBusinesses: number;
     totalUsers: number;
@@ -67,7 +92,14 @@ export default function Home() {
     setLocation(`/app/search?subcategory=${subcategory.slug}`);
   };
 
+  const handleBusinessClick = (businessId: number) => {
+    setLocation(`/app/business/${businessId}`);
+  };
 
+  const handleToggleFavorite = (businessId: number) => {
+    // TODO: Implement favorite toggle API call
+    console.log('Toggle favorite for business:', businessId);
+  };
 
   return (
     <div className="min-h-screen bg-miun-black text-white pb-16 md:pb-0">
@@ -80,7 +112,7 @@ export default function Home() {
             <span className="gradient-text">região</span>
           </h2>
           <p className="text-xl text-miun-text-secondary mb-8 max-w-2xl mx-auto">
-            Sua plataforma para descobrir e salvar os melhores lugares da sua região. Personalize suas preferências e encontre exatamente o que você procura.
+            Encontre restaurantes, lazer, serviços e muito mais. Tudo em um só lugar, próximo de você.
           </p>
 
           <SearchBar
@@ -124,52 +156,17 @@ export default function Home() {
         </div>
       </section>
 
-      {/* User Benefits Section */}
-      <section className="py-16 px-4 sm:px-6 lg:px-8">
+      {/* Melhores Experiências Section */}
+
+      {/* Melhores Experiências Section */}
+      <section className="py-12 px-4 sm:px-6 lg:px-8 overflow-hidden relative">
         <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-12">
-            <h3 className="text-3xl font-bold gradient-text mb-4">Por que usar o Miun?</h3>
-            <p className="text-miun-text-secondary text-lg max-w-2xl mx-auto">
-              Descubra como nossa plataforma pode transformar a forma como você explora sua região
-            </p>
-          </div>
-          
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {/* Benefit 1 - Personalização */}
-            <div className="text-center">
-              <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-orange-500/20 to-pink-500/20 flex items-center justify-center">
-                <Heart className="w-8 h-8 text-orange-500" />
-              </div>
-              <h4 className="text-xl font-bold mb-3">Recomendações Personalizadas</h4>
-              <p className="text-miun-text-secondary">
-                Configure suas preferências e receba sugestões baseadas no que você realmente gosta
-              </p>
-            </div>
-
-            {/* Benefit 2 - Favoritos */}
-            <div className="text-center">
-              <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-pink-500/20 to-purple-500/20 flex items-center justify-center">
-                <UtensilsCrossed className="w-8 h-8 text-pink-500" />
-              </div>
-              <h4 className="text-xl font-bold mb-3">Salve seus Favoritos</h4>
-              <p className="text-miun-text-secondary">
-                Mantenha uma lista dos seus lugares favoritos e acesse quando quiser
-              </p>
-            </div>
-
-            {/* Benefit 3 - Localização */}
-            <div className="text-center">
-              <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-blue-500/20 to-cyan-500/20 flex items-center justify-center">
-                <Wrench className="w-8 h-8 text-blue-500" />
-              </div>
-              <h4 className="text-xl font-bold mb-3">Busca Inteligente</h4>
-              <p className="text-miun-text-secondary">
-                Encontre exatamente o que procura com filtros avançados e busca por localização
-              </p>
+          <div className="flex items-center justify-between mb-8">
+            <h3 className="text-3xl font-bold gradient-text">Melhores Experiências</h3>
+            <div className="hidden md:block text-miun-text-secondary text-sm">
+              Experiências premium selecionadas
             </div>
           </div>
-        </div>
-      </section>
 
           {/* Infinite Scrolling Cards Container */}
           <div className="relative w-full overflow-hidden carousel-container">
