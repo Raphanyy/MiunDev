@@ -254,8 +254,8 @@ export default function BusinessSignup() {
           </div>
           
           <h1 className="text-4xl md:text-6xl font-bold mb-8 tracking-tight heading-text animate-fade-in">
-            <span className="text-white block">Faça Parte</span>
-            <span className="gradient-text block">Da Maior Vitrine Do Mundo</span>
+            <span className="text-white block">Nós Somos</span>
+            <span className="gradient-text block">A Maior Vitrine Do Mundo</span>
           </h1>
           
           <p className="text-xl md:text-2xl text-miun-text-secondary mb-16 max-w-4xl mx-auto leading-relaxed animate-fade-up animation-delay-300">Conecte-se com milhares de clientes em potencial todos os dias. Sua empresa na maior plataforma de descoberta local do Brasil, onde oportunidades se transformam em resultados reais.</p>
