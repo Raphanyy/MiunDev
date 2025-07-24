@@ -257,7 +257,7 @@ export default function BusinessSignup() {
           
           <p className="text-xl md:text-2xl text-miun-text-secondary mb-16 max-w-4xl mx-auto leading-relaxed animate-fade-up animation-delay-300">Conecte-se com milhares de clientes em potencial todos os dias. Sua empresa na maior plataforma de descoberta local do Brasil, onde oportunidades se transformam em resultados reais.</p>
           
-          <div className="flex flex-col sm:flex-row gap-6 justify-center mb-20 animate-fade-up animation-delay-500">
+          <div className="flex justify-center mb-20 animate-fade-up animation-delay-500">
             <Button 
               size="lg"
               onClick={() => document.getElementById('cadastro')?.scrollIntoView({ behavior: 'smooth' })}
@@ -267,15 +267,7 @@ export default function BusinessSignup() {
               Faça Parte da Miun
               <ArrowDown className="ml-2 w-5 h-5" />
             </Button>
-            <Button 
-              size="lg"
-              variant="outline"
-              onClick={() => document.getElementById('planos')?.scrollIntoView({ behavior: 'smooth' })}
-              className="border-miun-border/50 text-white hover:bg-miun-card/50 backdrop-blur-sm text-lg px-10 py-6 transition-all duration-300 hover:scale-105"
-            >
-              <Globe className="mr-2 w-5 h-5" />
-              Ver Planos Premium
-            </Button>
+
           </div>
 
           {/* Stats */}
