@@ -1,7 +1,7 @@
 # Miun - Local Business Discovery Platform
 
 ## Overview
-Miun is a user-focused local discovery platform that helps people explore restaurants, cafés, bars and other local establishments in their area. The platform features a modern, dark-themed interface with personalized recommendations, community reviews, and an intuitive mobile-first experience for food enthusiasts and local explorers.
+Miun is a comprehensive local discovery platform that connects users to local businesses across all categories including food & drinks, health & wellness, hotels & accommodation, leisure & entertainment, and various services. The platform features a modern, dark-themed interface with personalized recommendations, community reviews, and an intuitive mobile-first experience for discovering and exploring everything their region has to offer.
 
 ## User Preferences
 Preferred communication style: Simple, everyday language.

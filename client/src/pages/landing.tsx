@@ -8,14 +8,16 @@ import {
   Search, 
   Heart, 
   Users, 
-
+  Utensils,
+  Stethoscope,
+  Hotel,
+  Gamepad2,
+  Wrench,
   Clock,
-
   Shield,
   Smartphone,
   Sparkles,
   Zap,
-
   Award
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -84,45 +86,45 @@ export default function Landing() {
   const features = [
     {
       icon: Search,
-      title: 'Busca Personalizada',
-      description: 'Filtre por categoria, distância e suas preferências salvas. Encontre exatamente o que você gosta.'
+      title: 'Busca Inteligente',
+      description: 'Encontre restaurantes, serviços de saúde, hotéis, lazer e muito mais com filtros avançados por categoria e localização.'
     },
     {
       icon: MapPin,
-      title: 'Perto de Você',
-      description: 'Veja estabelecimentos na sua região com distância exata e direções para chegar lá.'
+      title: 'Tudo Perto de Você',
+      description: 'Descubra estabelecimentos em todas as categorias na sua região com distância exata e rotas otimizadas.'
     },
     {
       icon: Heart,
-      title: 'Seus Favoritos',
-      description: 'Crie sua lista pessoal de lugares especiais e nunca mais perca uma descoberta incrível.'
+      title: 'Organize Seus Favoritos',
+      description: 'Salve seus restaurantes preferidos, clínicas de confiança, hotéis testados e serviços aprovados em listas personalizadas.'
     },
     {
       icon: Star,
-      title: 'Avaliações da Comunidade',
-      description: 'Descubra o que outros exploradores acharam e compartilhe suas próprias experiências.'
+      title: 'Avaliações Completas',
+      description: 'Leia experiências reais sobre comida, atendimento médico, hospedagem, entretenimento e serviços diversos.'
     },
     {
       icon: Users,
-      title: 'Comunidade Ativa',
-      description: 'Conecte-se com outros usuários que compartilham seus gostos e descobertas.'
+      title: 'Comunidade Diversa',
+      description: 'Conecte-se com pessoas que compartilham recomendações sobre todos os aspectos da vida local.'
     },
     {
       icon: Smartphone,
-      title: 'Sempre com Você',
-      description: 'App otimizado para mobile. Explore novos lugares onde quer que esteja.'
+      title: 'Tudo na Palma da Mão',
+      description: 'Acesse informações completas sobre qualquer estabelecimento local, a qualquer hora, onde estiver.'
     }
   ];
 
 
 
   const userBenefits = [
-    'Descubra joias escondidas na sua cidade',
-    'Economize tempo com recomendações personalizadas', 
-    'Crie sua própria lista de lugares favoritos',
-    'Acesse avaliações e fotos reais da comunidade',
-    'Receba sugestões baseadas no seu perfil',
-    'Explore gratuitamente, sem limites'
+    'Descubra os melhores restaurantes, clínicas, hotéis e serviços da sua região',
+    'Economize tempo com recomendações personalizadas para todas as suas necessidades', 
+    'Organize favoritos por categoria: comida, saúde, hospedagem, lazer e serviços',
+    'Acesse avaliações detalhadas e fotos reais de cada estabelecimento',
+    'Receba sugestões baseadas nas suas preferências e histórico de visitas',
+    'Explore todas as categorias gratuitamente, sem restrições'
   ];
 
   const stats = [
@@ -130,6 +132,39 @@ export default function Landing() {
     { number: '100K+', label: 'Exploradores Ativos' },
     { number: '4.8', label: 'Satisfação dos Usuários' },
     { number: '150+', label: 'Cidades Mapeadas' }
+  ];
+
+  const categories = [
+    {
+      icon: Utensils,
+      title: 'Comida & Bebidas',
+      description: 'Restaurantes, cafés, bares, lanchonetes e muito mais',
+      gradient: 'from-orange-500 to-red-500'
+    },
+    {
+      icon: Stethoscope,
+      title: 'Saúde & Bem-estar',
+      description: 'Clínicas, hospitais, farmácias, academias e spas',
+      gradient: 'from-green-500 to-emerald-500'
+    },
+    {
+      icon: Hotel,
+      title: 'Hotéis & Hospedagem',
+      description: 'Hotéis, pousadas, hostels e acomodações locais',
+      gradient: 'from-blue-500 to-cyan-500'
+    },
+    {
+      icon: Gamepad2,
+      title: 'Lazer & Entretenimento',
+      description: 'Cinemas, parques, museus, casas noturnas e diversão',
+      gradient: 'from-purple-500 to-pink-500'
+    },
+    {
+      icon: Wrench,
+      title: 'Serviços Diversos',
+      description: 'Oficinas, salões, pets, tecnologia e outros serviços',
+      gradient: 'from-yellow-500 to-orange-500'
+    }
   ];
 
   return (
@@ -195,8 +230,8 @@ export default function Landing() {
           </p>
           
           <p className="text-xl md:text-2xl text-miun-text-secondary mb-16 max-w-4xl mx-auto leading-relaxed animate-fade-up animation-delay-300">
-            Descubra restaurantes, cafés, bares e muito mais perto de você. 
-            Explore, favorite e compartilhe suas experiências favoritas com nossa comunidade.
+            Descubra restaurantes, serviços de saúde, hotéis, lazer e muito mais na sua região. 
+            Explore, favorite e compartilhe experiências de todos os tipos com nossa comunidade.
           </p>
           
           <div className="flex justify-center mb-20 animate-fade-up animation-delay-500">
@@ -268,6 +303,80 @@ export default function Landing() {
           </div>
         </div>
       </section>
+
+      {/* Categories Section */}
+      <section className="relative py-32 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-miun-dark to-miun-black overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-br from-orange-500/5 via-transparent to-pink-500/5"></div>
+        
+        <div className="relative max-w-7xl mx-auto">
+          <div className="text-center mb-20">
+            <div className="inline-flex items-center gap-2 px-4 py-2 bg-miun-card/50 backdrop-blur-sm rounded-full border border-miun-border/50 mb-6">
+              <Sparkles className="w-4 h-4 text-orange-500" />
+              <span className="text-miun-text-secondary text-sm">Todas as Categorias</span>
+            </div>
+            
+            <h2 className="text-4xl md:text-6xl font-bold mb-8 tracking-tight heading-text">
+              Tudo que você <span className="gradient-text">precisa</span> está aqui
+            </h2>
+            <p className="text-xl md:text-2xl text-miun-text-secondary max-w-4xl mx-auto leading-relaxed">
+              Explore estabelecimentos em todas as categorias da sua região
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {categories.slice(0, 3).map((category, index) => (
+              <div key={index} className="group relative">
+                <div className="absolute -inset-2 bg-gradient-to-r opacity-0 group-hover:opacity-20 rounded-2xl blur-xl transition-all duration-300" 
+                     style={{background: `linear-gradient(to right, var(--tw-gradient-stops))`}}></div>
+                <div className="relative premium-card p-8 h-full transition-all duration-300 hover:scale-105 hover:shadow-xl">
+                  <div className={`w-16 h-16 rounded-2xl bg-gradient-to-r ${category.gradient} flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300`}>
+                    <category.icon className="w-8 h-8 text-white" />
+                  </div>
+                  <h3 className="text-2xl font-bold text-white mb-4 group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-orange-500 group-hover:to-pink-500 transition-all duration-300">
+                    {category.title}
+                  </h3>
+                  <p className="text-miun-text-secondary leading-relaxed group-hover:text-white transition-colors duration-300">
+                    {category.description}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-8 max-w-4xl mx-auto">
+            {categories.slice(3).map((category, index) => (
+              <div key={index + 3} className="group relative">
+                <div className="absolute -inset-2 bg-gradient-to-r opacity-0 group-hover:opacity-20 rounded-2xl blur-xl transition-all duration-300" 
+                     style={{background: `linear-gradient(to right, var(--tw-gradient-stops))`}}></div>
+                <div className="relative premium-card p-8 h-full transition-all duration-300 hover:scale-105 hover:shadow-xl">
+                  <div className={`w-16 h-16 rounded-2xl bg-gradient-to-r ${category.gradient} flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300`}>
+                    <category.icon className="w-8 h-8 text-white" />
+                  </div>
+                  <h3 className="text-2xl font-bold text-white mb-4 group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-orange-500 group-hover:to-pink-500 transition-all duration-300">
+                    {category.title}
+                  </h3>
+                  <p className="text-miun-text-secondary leading-relaxed group-hover:text-white transition-colors duration-300">
+                    {category.description}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="text-center mt-16">
+            <Button 
+              size="lg"
+              onClick={() => setLocation('/register')}
+              className="premium-gradient text-white hover:shadow-xl hover:shadow-orange-500/25 text-lg px-10 py-6 transition-all duration-300 hover:scale-105"
+            >
+              <Search className="mr-2 w-5 h-5" />
+              Explorar Todas as Categorias
+              <ArrowRight className="ml-2 w-5 h-5" />
+            </Button>
+          </div>
+        </div>
+      </section>
+
       {/* Benefits Section */}
       <section className="relative py-32 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-miun-black via-miun-dark/50 to-miun-black overflow-hidden">
         {/* Background Pattern */}
@@ -292,10 +401,10 @@ export default function Landing() {
             </div>
             
             <h2 className="text-4xl md:text-6xl font-bold mb-8 tracking-tight">
-              Sua <span className="gradient-text">aventura gastronômica</span> começa aqui
+              Sua <span className="gradient-text">vida local</span> simplificada
             </h2>
             <p className="text-xl md:text-2xl text-miun-text-secondary max-w-4xl mx-auto leading-relaxed">
-              Transforme cada refeição em uma descoberta. De cafés aconchegantes a restaurantes únicos.
+              De restaurantes a clínicas, de hotéis a serviços especializados. Tudo que você precisa da sua região, em um só lugar.
             </p>
           </div>
 
@@ -304,7 +413,7 @@ export default function Landing() {
             <div className="space-y-8">
               <div>
                 <h3 className="text-3xl md:text-4xl font-bold mb-8 gradient-text">
-                  Descubra. Saboreie. Compartilhe.
+                  Descubra. Experimente. Compartilhe.
                 </h3>
                 <div className="space-y-6">
                   {userBenefits.map((benefit, index) => (
@@ -324,7 +433,7 @@ export default function Landing() {
                   onClick={() => setLocation('/register')}
                   className="premium-gradient text-white hover:shadow-xl hover:shadow-orange-500/25 text-lg px-8 py-6 transition-all duration-300 hover:scale-105"
                 >
-                  Quero Descobrir Lugares
+                  Explorar Minha Região
                   <ArrowRight className="ml-2 w-5 h-5" />
                 </Button>
               </div>
@@ -338,12 +447,12 @@ export default function Landing() {
                     <Users className="w-8 h-8 text-white" />
                   </div>
                   <div>
-                    <h4 className="font-bold text-white text-xl">Ana Costa</h4>
-                    <p className="text-miun-text-secondary">Foodie apaixonada • São Paulo</p>
+                    <h4 className="font-bold text-white text-xl">Carlos Mendes</h4>
+                    <p className="text-miun-text-secondary">Explorador local • Rio de Janeiro</p>
                   </div>
                 </div>
                 <blockquote className="text-miun-text-secondary italic text-lg leading-relaxed mb-6">
-                  "Descobri mais lugares incríveis em 3 meses usando a Miun do que em anos explorando sozinha. Cada refeição virou uma aventura!"
+                  "A Miun me ajudou a encontrar desde o melhor açaí da região até uma clínica veterinária excelente para meu pet. Não vivo mais sem!"
                 </blockquote>
                 <div className="flex gap-1">
                   {[1,2,3,4,5].map((star) => (
@@ -371,7 +480,7 @@ export default function Landing() {
           <h2 className="text-4xl md:text-6xl font-bold mb-8 tracking-tight">
             Pronto para <span className="gradient-text">começar</span>?
           </h2>
-          <p className="text-xl md:text-2xl text-miun-text-secondary mb-12 max-w-4xl mx-auto leading-relaxed">Junte-se à comunidade que está redefinindo como descobrimos sabores únicos</p>
+          <p className="text-xl md:text-2xl text-miun-text-secondary mb-12 max-w-4xl mx-auto leading-relaxed">Junte-se à comunidade que está transformando como descobrimos e vivenciamos nossa região</p>
           
           <div className="flex justify-center mb-10">
             <Button 
@@ -380,7 +489,7 @@ export default function Landing() {
               className="premium-gradient text-white hover:shadow-xl hover:shadow-orange-500/25 text-xl px-12 py-6 transition-all duration-300 hover:scale-105"
             >
               <Zap className="mr-2 w-6 h-6" />
-              Descobrir Minha Cidade
+              Explorar Minha Região
               <ArrowRight className="ml-2 w-6 h-6" />
             </Button>
           </div>
@@ -417,7 +526,7 @@ export default function Landing() {
                 </div>
               </div>
               <p className="text-miun-text-secondary text-lg mb-8 max-w-md leading-relaxed">
-                Sua plataforma favorita para descobrir sabores únicos, lugares especiais e experiências gastronômicas inesquecíveis.
+                Sua plataforma completa para descobrir os melhores estabelecimentos locais em todas as categorias: comida, saúde, hospedagem, lazer e serviços.
               </p>
               <div className="flex space-x-6">
                 <a href="#" className="text-miun-text-secondary hover:text-orange-500 transition-all duration-300 hover:scale-110 flex items-center gap-2">
@@ -432,10 +541,11 @@ export default function Landing() {
             <div>
               <h4 className="text-xl font-semibold text-white mb-6">Produto</h4>
               <ul className="space-y-3 text-miun-text-secondary">
-                <li><a href="#" className="hover:text-orange-500 transition-all duration-300 hover:translate-x-1 inline-block">Como Funciona</a></li>
-                <li><a href="#" className="hover:text-orange-500 transition-all duration-300 hover:translate-x-1 inline-block">Categorias</a></li>
-                <li><a href="#" className="hover:text-orange-500 transition-all duration-300 hover:translate-x-1 inline-block">Comunidade</a></li>
-                <li><a href="#" className="hover:text-orange-500 transition-all duration-300 hover:translate-x-1 inline-block">Blog</a></li>
+                <li><a href="#" className="hover:text-orange-500 transition-all duration-300 hover:translate-x-1 inline-block">Comida & Bebidas</a></li>
+                <li><a href="#" className="hover:text-orange-500 transition-all duration-300 hover:translate-x-1 inline-block">Saúde & Bem-estar</a></li>
+                <li><a href="#" className="hover:text-orange-500 transition-all duration-300 hover:translate-x-1 inline-block">Hotéis & Hospedagem</a></li>
+                <li><a href="#" className="hover:text-orange-500 transition-all duration-300 hover:translate-x-1 inline-block">Lazer & Entretenimento</a></li>
+                <li><a href="#" className="hover:text-orange-500 transition-all duration-300 hover:translate-x-1 inline-block">Serviços Diversos</a></li>
               </ul>
             </div>
             
