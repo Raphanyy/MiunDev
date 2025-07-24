@@ -156,7 +156,7 @@ export default function Landing() {
     {
       icon: Gamepad2,
       title: 'Lazer & Entretenimento',
-      description: 'Cinemas, parques, museus, casas noturnas e diversão',
+      description: 'Cinemas, parques, museus, e diversão',
       gradient: 'from-purple-500 to-pink-500'
     },
     {
