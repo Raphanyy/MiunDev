@@ -78,41 +78,41 @@ export default function BusinessSignup() {
   const businessBenefits = [
     {
       icon: Target,
-      title: 'Aumente sua Visibilidade',
-      description: 'Seja encontrado por milhares de usuários que procuram exatamente o que você oferece.'
+      title: 'Visibilidade Máxima',
+      description: 'Sua empresa na primeira página dos resultados. Seja encontrado por milhares de clientes que procuram exatamente seus produtos e serviços.'
     },
     {
       icon: Users,
-      title: 'Conecte-se com Clientes',
-      description: 'Estabeleça relacionamentos duradouros com sua clientela através de avaliações e feedback.'
+      title: 'Clientes Qualificados',
+      description: 'Conecte-se com pessoas genuinamente interessadas no que você oferece. Transforme visitantes em clientes fiéis através de avaliações autênticas.'
     },
     {
       icon: BarChart3,
-      title: 'Analytics Detalhados',
-      description: 'Monitore o desempenho do seu negócio com relatórios completos e insights valiosos.'
+      title: 'Inteligência de Mercado',
+      description: 'Dashboard completo com métricas avançadas, análise de concorrência e insights estratégicos para impulsionar suas vendas.'
     },
     {
       icon: Megaphone,
-      title: 'Marketing Integrado',
-      description: 'Promova seus produtos e serviços com ferramentas de marketing já integradas na plataforma.'
+      title: 'Marketing Automatizado',
+      description: 'Ferramentas profissionais de promoção, campanhas segmentadas e estratégias de crescimento já integradas na plataforma.'
     },
     {
       icon: Calendar,
-      title: 'Gestão de Horários',
-      description: 'Configure horários de funcionamento e disponibilidade para melhor atender seus clientes.'
+      title: 'Gestão Inteligente',
+      description: 'Sistema completo de agendamentos, controle de disponibilidade e otimização de horários para maximizar seu faturamento.'
     },
     {
       icon: Shield,
-      title: 'Perfil Verificado',
-      description: 'Ganhe credibilidade com o selo de verificação que comprova a autenticidade do seu negócio.'
+      title: 'Credibilidade Premium',
+      description: 'Selo de verificação oficial, suporte prioritário 24/7 e posicionamento privilegiado que gera mais confiança e conversões.'
     }
   ];
 
   const businessStats = [
-    { number: '40%', label: 'Aumento médio nas vendas' },
-    { number: '2.5x', label: 'Mais clientes descobertos' },
-    { number: '95%', label: 'Satisfação dos parceiros' },
-    { number: '24/7', label: 'Suporte especializado' }
+    { number: '8x', label: 'Mais visibilidade online' },
+    { number: '65%', label: 'Aumento em novos clientes' },
+    { number: '98%', label: 'Satisfação dos parceiros' },
+    { number: '24/7', label: 'Suporte premium dedicado' }
   ];
 
   const plans = [
@@ -249,31 +249,22 @@ export default function BusinessSignup() {
         
         <div className="relative max-w-6xl mx-auto text-center">
           <div className="mb-8 inline-flex items-center gap-2 px-4 py-2 bg-miun-card/50 backdrop-blur-sm rounded-full border border-miun-border/50">
-            <Building className="w-4 h-4 text-orange-500" />
-            <span className="text-miun-text-secondary text-sm">Seu Hub de Conexões e Experiências Reais
-</span>
+            <Crown className="w-4 h-4 text-orange-500" />
+            <span className="text-miun-text-secondary text-sm">Plataforma Premium de Negócios Locais</span>
           </div>
           
-          <h1 className="text-5xl md:text-7xl font-bold text-white mb-4 tracking-tight heading-text">
-            Faça seu negócio
-          </h1>
+          <h1 className="text-4xl md:text-6xl font-bold text-white mb-8 tracking-tight heading-text animate-fade-in">Faça parte da Maior Vitrine do Mundo</h1>
           
-          <p className="text-5xl md:text-7xl gradient-text font-bold mb-8 animate-fade-up heading-text tracking-tight">
-            Ser descoberto
-          </p>
+          <p className="text-xl md:text-2xl text-miun-text-secondary mb-16 max-w-4xl mx-auto leading-relaxed animate-fade-up animation-delay-300">Conecte-se com milhares de clientes em potencial todos os dias. Sua empresa na maior plataforma de descoberta local do Brasil, onde oportunidades se transformam em resultados reais.</p>
           
-          <p className="text-xl md:text-2xl text-miun-text-secondary mb-16 max-w-4xl mx-auto leading-relaxed">
-            Conecte-se com milhares de clientes em potencial e faça seu negócio crescer com a plataforma líder em descoberta local.
-          </p>
-          
-          <div className="flex flex-col sm:flex-row gap-6 justify-center mb-20">
+          <div className="flex flex-col sm:flex-row gap-6 justify-center mb-20 animate-fade-up animation-delay-500">
             <Button 
               size="lg"
               onClick={() => document.getElementById('cadastro')?.scrollIntoView({ behavior: 'smooth' })}
               className="premium-gradient text-white hover:shadow-xl hover:shadow-orange-500/25 text-lg px-10 py-6 transition-all duration-300 hover:scale-105"
             >
               <Zap className="mr-2 w-5 h-5" />
-              Cadastrar Negócio
+              Começar Agora - Grátis
               <ArrowRight className="ml-2 w-5 h-5" />
             </Button>
             <Button 
@@ -283,7 +274,7 @@ export default function BusinessSignup() {
               className="border-miun-border/50 text-white hover:bg-miun-card/50 backdrop-blur-sm text-lg px-10 py-6 transition-all duration-300 hover:scale-105"
             >
               <Globe className="mr-2 w-5 h-5" />
-              Ver Planos
+              Ver Planos Premium
             </Button>
           </div>
 
@@ -311,12 +302,8 @@ export default function BusinessSignup() {
               <span className="text-miun-text-secondary text-sm">Vantagens Exclusivas</span>
             </div>
             
-            <h2 className="text-4xl md:text-6xl font-bold mb-8 tracking-tight heading-text">
-              Por que escolher a <span className="gradient-text miun-brand">Miun</span>?
-            </h2>
-            <p className="text-xl md:text-2xl text-miun-text-secondary max-w-4xl mx-auto leading-relaxed">
-              Oferecemos todas as ferramentas necessárias para fazer seu negócio crescer e se destacar no mercado local.
-            </p>
+            <h2 className="text-4xl md:text-6xl font-bold mb-8 tracking-tight heading-text">Sua empresa no <span className="gradient-text miun-brand">próximo nível</span></h2>
+            <p className="text-xl md:text-2xl text-miun-text-secondary max-w-4xl mx-auto leading-relaxed">Mais que uma plataforma, somos seu parceiro estratégico. Oferecemos o ecossistema completo para transformar sua presença digital em resultados extraordinários.</p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -345,12 +332,8 @@ export default function BusinessSignup() {
               <span className="text-miun-text-secondary text-sm">Planos Premium</span>
             </div>
             
-            <h2 className="text-4xl md:text-6xl font-bold mb-8 tracking-tight heading-text">
-              Escolha seu <span className="gradient-text">plano</span>
-            </h2>
-            <p className="text-xl md:text-2xl text-miun-text-secondary max-w-4xl mx-auto leading-relaxed">
-              Planos flexíveis que se adaptam ao tamanho e necessidades do seu negócio.
-            </p>
+            <h2 className="text-4xl md:text-6xl font-bold mb-8 tracking-tight heading-text">Invista no <span className="gradient-text">seu sucesso</span></h2>
+            <p className="text-xl md:text-2xl text-miun-text-secondary max-w-4xl mx-auto leading-relaxed">Planos estratégicos desenvolvidos para cada etapa do crescimento do seu negócio. Do empreendedor iniciante à grande empresa.</p>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
@@ -444,16 +427,99 @@ export default function BusinessSignup() {
           </div>
         </div>
       </section>
+      
+      {/* Testimonials Section */}
+      <section className="relative py-32 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-miun-black to-miun-dark overflow-hidden">
+        <div className="relative max-w-7xl mx-auto">
+          <div className="text-center mb-20">
+            <div className="inline-flex items-center gap-2 px-4 py-2 bg-miun-card/50 backdrop-blur-sm rounded-full border border-miun-border/50 mb-6">
+              <MessageCircle className="w-4 h-4 text-orange-500" />
+              <span className="text-miun-text-secondary text-sm">Histórias de Sucesso</span>
+            </div>
+            <h2 className="text-4xl md:text-6xl font-bold mb-8 tracking-tight heading-text">Quem confia <span className="gradient-text">cresce junto</span></h2>
+            <p className="text-xl md:text-2xl text-miun-text-secondary max-w-4xl mx-auto leading-relaxed">Empresários que escolheram a Miun estão vendo resultados extraordinários em visibilidade, clientes e faturamento.</p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <Card className="premium-feature-card group">
+              <CardContent className="p-8">
+                <div className="flex items-center mb-6">
+                  <div className="flex text-orange-500">
+                    {[...Array(5)].map((_, i) => (
+                      <Star key={i} className="w-5 h-5 fill-current" />
+                    ))}
+                  </div>
+                </div>
+                <p className="text-miun-text-secondary text-lg mb-6 leading-relaxed">"Em 3 meses na Miun, dobrei minha clientela. A visibilidade que ganhei foi impressionante - agora recebo pedidos todos os dias através da plataforma."</p>
+                <div className="flex items-center">
+                  <div className="w-12 h-12 rounded-full bg-gradient-to-r from-orange-500 to-pink-500 flex items-center justify-center mr-4">
+                    <span className="text-white font-bold">MC</span>
+                  </div>
+                  <div>
+                    <h4 className="text-white font-semibold">Maria Clara</h4>
+                    <p className="text-miun-text-secondary text-sm">Proprietária - Café Aroma</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="premium-feature-card group">
+              <CardContent className="p-8">
+                <div className="flex items-center mb-6">
+                  <div className="flex text-orange-500">
+                    {[...Array(5)].map((_, i) => (
+                      <Star key={i} className="w-5 h-5 fill-current" />
+                    ))}
+                  </div>
+                </div>
+                <p className="text-miun-text-secondary text-lg mb-6 leading-relaxed">"A Miun transformou minha academia. O número de matrículas aumentou 80% e finalmente consigo competir com as grandes redes da região."</p>
+                <div className="flex items-center">
+                  <div className="w-12 h-12 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 flex items-center justify-center mr-4">
+                    <span className="text-white font-bold">RS</span>
+                  </div>
+                  <div>
+                    <h4 className="text-white font-semibold">Roberto Silva</h4>
+                    <p className="text-miun-text-secondary text-sm">Dono - Academia Strong</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="premium-feature-card group">
+              <CardContent className="p-8">
+                <div className="flex items-center mb-6">
+                  <div className="flex text-orange-500">
+                    {[...Array(5)].map((_, i) => (
+                      <Star key={i} className="w-5 h-5 fill-current" />
+                    ))}
+                  </div>
+                </div>
+                <p className="text-miun-text-secondary text-lg mb-6 leading-relaxed">"Como pequena empresa, nunca imaginei ter tanto alcance. A Miun me deu a oportunidade de mostrar meu trabalho para toda a cidade."</p>
+                <div className="flex items-center">
+                  <div className="w-12 h-12 rounded-full bg-gradient-to-r from-green-500 to-teal-500 flex items-center justify-center mr-4">
+                    <span className="text-white font-bold">AF</span>
+                  </div>
+                  <div>
+                    <h4 className="text-white font-semibold">Ana Fernandes</h4>
+                    <p className="text-miun-text-secondary text-sm">Fundadora - Beleza Natural</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </section>
+
       {/* Signup Form Section */}
       <section id="cadastro" className="relative py-32 px-4 sm:px-6 lg:px-8 bg-gradient-to-r from-miun-dark via-miun-black to-miun-dark">
         <div className="relative max-w-4xl mx-auto">
           <div className="text-center mb-12">
-            <h2 className="text-4xl md:text-5xl font-bold mb-6 tracking-tight heading-text">
-              Precisa de um plano <span className="gradient-text">exclusivo</span>?
-            </h2>
-            <p className="text-xl text-miun-text-secondary">
-              Fale com nosso time para descobrir como podemos mudar a visibilidade do seu negócio
-            </p>
+            <div className="inline-flex items-center gap-2 px-4 py-2 bg-miun-card/50 backdrop-blur-sm rounded-full border border-miun-border/50 mb-6">
+              <Sparkles className="w-4 h-4 text-orange-500" />
+              <span className="text-miun-text-secondary text-sm">Cadastro Gratuito</span>
+            </div>
+            <h2 className="text-4xl md:text-5xl font-bold mb-6 tracking-tight heading-text">Comece sua <span className="gradient-text">transformação</span> hoje</h2>
+            <p className="text-xl text-miun-text-secondary">Preencha o formulário e nosso time entrará em contato para apresentar a melhor estratégia para o seu negócio crescer na plataforma.</p>
           </div>
 
           <Card className="premium-feature-card">
@@ -548,7 +614,8 @@ export default function BusinessSignup() {
                   type="submit"
                   className="w-full premium-gradient text-white text-lg py-6 hover:shadow-xl hover:shadow-orange-500/25 transition-all duration-300"
                 >
-                  Falar Com Vendas
+                  <Sparkles className="mr-2 w-5 h-5" />
+                  Quero Crescer na Miun
                   <ArrowRight className="ml-2 w-5 h-5" />
                 </Button>
                 
