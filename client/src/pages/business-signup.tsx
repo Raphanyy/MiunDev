@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useLocation } from 'wouter';
 import { 
   ArrowRight, 
+  ArrowDown,
   Check, 
   Star, 
   MapPin, 
@@ -264,7 +265,7 @@ export default function BusinessSignup() {
             >
               <Zap className="mr-2 w-5 h-5" />
               Faça Parte da Miun
-              <ArrowRight className="ml-2 w-5 h-5" />
+              <ArrowDown className="ml-2 w-5 h-5" />
             </Button>
             <Button 
               size="lg"
