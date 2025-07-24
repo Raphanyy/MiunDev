@@ -71,10 +71,15 @@ export default function BusinessSignup() {
     ownerName: '',
     email: '',
     phone: '',
+    password: '',
+    cnpj: '',
     category: '',
     address: '',
     description: ''
   });
+
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitMessage, setSubmitMessage] = useState('');
 
   const businessBenefits = [
     {
@@ -183,12 +188,50 @@ export default function BusinessSignup() {
     'Outros'
   ];
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    // Aqui seria implementada a lógica de cadastro
-    console.log('Dados do negócio:', formData);
-    // Redirecionar para página de sucesso ou dashboard
-    setLocation('/app');
+    setIsSubmitting(true);
+    setSubmitMessage('');
+
+    try {
+      // Generate a temporary password if not provided
+      const password = formData.password || `miun${Date.now()}`;
+      
+      const response = await fetch('/api/business/auth/register', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          businessName: formData.businessName,
+          ownerName: formData.ownerName,
+          email: formData.email,
+          phone: formData.phone,
+          password: password,
+          cnpj: formData.cnpj
+        }),
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        // Store the token
+        localStorage.setItem('businessToken', data.token);
+        setSubmitMessage('Cadastro realizado com sucesso! Redirecionando...');
+        
+        // Redirect to business dashboard
+        setTimeout(() => {
+          setLocation('/business/dashboard');
+        }, 2000);
+      } else {
+        setSubmitMessage(data.message || 'Erro no cadastro');
+      }
+    } catch (error) {
+      console.error('Erro no cadastro:', error);
+      setSubmitMessage('Erro interno. Tente novamente.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -508,8 +551,8 @@ export default function BusinessSignup() {
               <Sparkles className="w-4 h-4 text-orange-500" />
               <span className="text-miun-text-secondary text-sm">Contato Direto</span>
             </div>
-            <h2 className="text-4xl md:text-5xl font-bold mb-6 tracking-tight heading-text">Fale <span className="gradient-text">Conosco</span></h2>
-            <p className="text-xl text-miun-text-secondary">Entre em contato conosco e descubra como podemos impulsionar seu negócio para o próximo nível. Nossa equipe especializada está pronta para desenvolver a estratégia perfeita para você.</p>
+            <h2 className="text-4xl md:text-5xl font-bold mb-6 tracking-tight heading-text">Cadastre <span className="gradient-text">seu negócio</span></h2>
+            <p className="text-xl text-miun-text-secondary">Junte-se aos milhares de empresários que já estão impulsionando seus negócios na Miun. Crie sua conta empresarial e comece a atrair mais clientes hoje mesmo.</p>
           </div>
 
           <Card className="premium-feature-card">
@@ -553,6 +596,18 @@ export default function BusinessSignup() {
                       onChange={(e) => setFormData({...formData, phone: e.target.value})}
                       className="bg-miun-card border-miun-border text-white"
                       required
+                    />
+                  </div>
+                  
+                  <div>
+                    <label className="block text-white font-medium mb-2">
+                      CNPJ (opcional)
+                    </label>
+                    <Input
+                      placeholder="00.000.000/0001-00"
+                      value={formData.cnpj}
+                      onChange={(e) => setFormData({...formData, cnpj: e.target.value})}
+                      className="bg-miun-card border-miun-border text-white"
                     />
                   </div>
                   
@@ -603,12 +658,19 @@ export default function BusinessSignup() {
                 
                 <Button 
                   type="submit"
-                  className="w-full premium-gradient text-white text-lg py-6 hover:shadow-xl hover:shadow-orange-500/25 transition-all duration-300"
+                  disabled={isSubmitting}
+                  className="w-full premium-gradient text-white text-lg py-6 hover:shadow-xl hover:shadow-orange-500/25 transition-all duration-300 disabled:opacity-50"
                 >
                   <MessageCircle className="mr-2 w-5 h-5" />
-                  Enviar Mensagem
+                  {isSubmitting ? 'Cadastrando...' : 'Cadastre seu negócio'}
                   <ArrowRight className="ml-2 w-5 h-5" />
                 </Button>
+                
+                {submitMessage && (
+                  <p className={`text-center ${submitMessage.includes('sucesso') ? 'text-green-400' : 'text-red-400'}`}>
+                    {submitMessage}
+                  </p>
+                )}
                 
                 <p className="text-miun-text-secondary text-sm text-center">
                   Ao enviar, você concorda com nossos Termos de Uso e Política de Privacidade. Nossa equipe entrará em contato em até 24 horas.
