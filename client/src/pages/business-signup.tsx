@@ -332,7 +332,7 @@ export default function BusinessSignup() {
             </div>
             
             <h2 className="text-4xl md:text-6xl font-bold mb-8 tracking-tight heading-text">Invista no <span className="gradient-text">seu sucesso</span></h2>
-            <p className="text-xl md:text-2xl text-miun-text-secondary max-w-4xl mx-auto leading-relaxed">Planos desenvolvidos para cada etapa do crescimento. Do empreendedor iniciante à grande empresa.</p>
+            <p className="text-xl md:text-2xl text-miun-text-secondary max-w-4xl mx-auto leading-relaxed">Planos desenvolvidos para cada negócio</p>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
