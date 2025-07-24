@@ -263,7 +263,7 @@ export default function BusinessSignup() {
               className="premium-gradient text-white hover:shadow-xl hover:shadow-orange-500/25 text-lg px-10 py-6 transition-all duration-300 hover:scale-105"
             >
               <Zap className="mr-2 w-5 h-5" />
-              Começar Agora - Grátis
+              Faça Parte da Miun
               <ArrowRight className="ml-2 w-5 h-5" />
             </Button>
             <Button 
