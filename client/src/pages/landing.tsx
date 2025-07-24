@@ -138,31 +138,31 @@ export default function Landing() {
     {
       icon: Utensils,
       title: 'Comida & Bebidas',
-      description: 'Restaurantes, cafés, bares, lanchonetes e muito mais',
+      description: 'Restaurantes, cafés, bares e lanchonetes',
       gradient: 'from-orange-500 to-red-500'
     },
     {
       icon: Stethoscope,
       title: 'Saúde & Bem-estar',
-      description: 'Clínicas, hospitais, farmácias, academias e spas',
+      description: 'Clínicas, hospitais, farmácias e academias',
       gradient: 'from-green-500 to-emerald-500'
     },
     {
       icon: Hotel,
       title: 'Hotéis & Hospedagem',
-      description: 'Hotéis, pousadas, hostels e acomodações locais',
+      description: 'Hotéis, pousadas e acomodações locais',
       gradient: 'from-blue-500 to-cyan-500'
     },
     {
       icon: Gamepad2,
       title: 'Lazer & Entretenimento',
-      description: 'Cinemas, parques, museus, e diversão',
+      description: 'Cinemas, parques, museus e diversão',
       gradient: 'from-purple-500 to-pink-500'
     },
     {
       icon: Wrench,
       title: 'Serviços Diversos',
-      description: 'Oficinas, salões, pets, tecnologia e outros serviços',
+      description: 'Oficinas, salões, pets e tecnologia',
       gradient: 'from-yellow-500 to-orange-500'
     }
   ];
