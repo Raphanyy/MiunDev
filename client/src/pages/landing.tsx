@@ -185,6 +185,13 @@ export default function Landing() {
             <div className="hidden md:flex items-center space-x-6">
               <Button 
                 variant="ghost" 
+                onClick={() => setLocation('/business')}
+                className="text-miun-text-secondary hover:text-white transition-all duration-200 hover:scale-105"
+              >
+                Para Negócios
+              </Button>
+              <Button 
+                variant="ghost" 
                 onClick={() => setLocation('/login')}
                 className="text-miun-text-secondary hover:text-white transition-all duration-200 hover:scale-105"
               >
@@ -516,6 +523,7 @@ export default function Landing() {
                 <li><a href="#" className="hover:text-orange-500 transition-all duration-300 hover:translate-x-1 inline-block">Contato</a></li>
                 <li><a href="#" className="hover:text-orange-500 transition-all duration-300 hover:translate-x-1 inline-block">Status</a></li>
                 <li><a href="#" className="hover:text-orange-500 transition-all duration-300 hover:translate-x-1 inline-block">Comunidade</a></li>
+                <li><a href="#" className="hover:text-orange-500 transition-all duration-300 hover:translate-x-1 inline-block">Para Negócios</a></li>
               </ul>
             </div>
           </div>
