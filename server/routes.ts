@@ -5,6 +5,7 @@ import { insertBusinessSchema, insertCategorySchema, insertSubcategorySchema, in
 import authRoutes from "./routes/auth";
 import profileRoutes from "./routes/profile";
 import uploadRoutes from "./routes/upload";
+import businessRoutes from "./routes/business";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth routes
@@ -15,6 +16,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   // Upload routes
   app.use("/api/upload", uploadRoutes);
+  
+  // Business routes
+  app.use("/api/business", businessRoutes);
 
   // Categories
   app.get("/api/categories", async (req, res) => {

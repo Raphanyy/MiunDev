@@ -6,6 +6,8 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Landing from "./pages/landing";
 import BusinessSignup from "./pages/business-signup";
+import BusinessLogin from "./pages/business-login";
+import BusinessDashboard from "./pages/business-dashboard";
 import Login from "./pages/login";
 import Register from "./pages/register";
 import Home from "./pages/home";
@@ -22,7 +24,9 @@ function Router() {
     <Switch>
       {/* Public routes - accessible without authentication */}
       <Route path="/" component={Landing} />
-      <Route path="/business" component={BusinessSignup} />
+      <Route path="/business-signup" component={BusinessSignup} />
+      <Route path="/business-login" component={BusinessLogin} />
+      <Route path="/business/dashboard" component={BusinessDashboard} />
       <Route path="/login" component={Login} />
       <Route path="/register" component={Register} />
       

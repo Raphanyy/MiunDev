@@ -34,6 +34,19 @@ export const subcategories = pgTable("subcategories", {
   includes: text("includes"), // O que inclui
 });
 
+// Business owners/managers table
+export const businessUsers = pgTable("business_users", {
+  id: serial("id").primaryKey(),
+  email: text("email").notNull().unique(),
+  password: text("password").notNull(),
+  businessName: text("business_name").notNull(),
+  ownerName: text("owner_name").notNull(),
+  phone: text("phone").notNull(),
+  cnpj: text("cnpj"),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 export const businesses = pgTable("businesses", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
@@ -50,7 +63,24 @@ export const businesses = pgTable("businesses", {
   priceRange: text("price_range"), // e.g., "R$ 15-50"
   imageUrl: text("image_url"),
   isActive: boolean("is_active").default(true),
+  ownerId: integer("owner_id").references(() => businessUsers.id),
+  planType: text("plan_type").default("basic"), // basic, premium, enterprise
+  planExpiresAt: timestamp("plan_expires_at"),
+  verificationStatus: text("verification_status").default("pending"), // pending, verified, rejected
   createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Business analytics/metrics table
+export const businessMetrics = pgTable("business_metrics", {
+  id: serial("id").primaryKey(),
+  businessId: integer("business_id").references(() => businesses.id),
+  date: timestamp("date").defaultNow(),
+  views: integer("views").default(0),
+  clicks: integer("clicks").default(0),
+  calls: integer("calls").default(0),
+  websiteVisits: integer("website_visits").default(0),
+  favoritesCount: integer("favorites_count").default(0),
+  reviewsReceived: integer("reviews_received").default(0),
 });
 
 export const favorites = pgTable("favorites", {
@@ -91,6 +121,21 @@ export const registerSchema = z.object({
 });
 
 export const loginSchema = z.object({
+  email: z.string().email("E-mail inválido"),
+  password: z.string().min(1, "Senha é obrigatória"),
+});
+
+// Business auth schemas
+export const businessRegisterSchema = z.object({
+  email: z.string().email("E-mail inválido"),
+  password: z.string().min(6, "Senha deve ter pelo menos 6 caracteres"),
+  businessName: z.string().min(2, "Nome do negócio deve ter pelo menos 2 caracteres"),
+  ownerName: z.string().min(2, "Nome do proprietário deve ter pelo menos 2 caracteres"),
+  phone: z.string().min(10, "Telefone deve ter pelo menos 10 dígitos"),
+  cnpj: z.string().optional(),
+});
+
+export const businessLoginSchema = z.object({
   email: z.string().email("E-mail inválido"),
   password: z.string().min(1, "Senha é obrigatória"),
 });
@@ -143,6 +188,16 @@ export const insertSubcategorySchema = createInsertSchema(subcategories).omit({
   id: true,
 });
 
+export const insertBusinessUserSchema = createInsertSchema(businessUsers).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertBusinessMetricsSchema = createInsertSchema(businessMetrics).omit({
+  id: true,
+  date: true,
+});
+
 // Types
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
@@ -174,3 +229,12 @@ export type UpdatePasswordData = z.infer<typeof updatePasswordSchema>;
 export type UpdateUserCategoriesData = z.infer<typeof updateUserCategoriesSchema>;
 export type UserCategory = typeof userCategories.$inferSelect;
 export type InsertUserCategory = typeof userCategories.$inferInsert;
+
+// Business types
+export type BusinessUser = typeof businessUsers.$inferSelect;
+export type InsertBusinessUser = z.infer<typeof insertBusinessUserSchema>;
+export type BusinessRegisterData = z.infer<typeof businessRegisterSchema>;
+export type BusinessLoginData = z.infer<typeof businessLoginSchema>;
+
+export type BusinessMetrics = typeof businessMetrics.$inferSelect;
+export type InsertBusinessMetrics = z.infer<typeof insertBusinessMetricsSchema>;
