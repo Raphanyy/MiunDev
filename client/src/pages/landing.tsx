@@ -169,8 +169,6 @@ export default function Landing() {
 
   return (
     <div className="min-h-screen bg-miun-black text-white">
-
-
       {/* Header - Integrated with background */}
       <header className={`fixed top-0 w-full z-50 ${
         scrolled ? 'navbar-scroll' : scrolling ? 'navbar-scrolling' : 'navbar-transparent'
@@ -218,21 +216,13 @@ export default function Landing() {
             <span className="text-miun-text-secondary text-sm">Seu Hub de Conexões e Experiências Reais</span>
           </div>
           
-          <h1 className="text-5xl md:text-7xl font-bold text-white mb-8 tracking-tight miun-brand">
-            <span className="inline-block animate-fade-in">M</span>
-            <span className="inline-block animate-fade-in animation-delay-100">i</span>
-            <span className="inline-block animate-fade-in animation-delay-200">u</span>
-            <span className="inline-block animate-fade-in animation-delay-300">n</span>
+          <h1 className="text-5xl md:text-7xl font-bold text-white mb-8 tracking-tight miun-brand animate-fade-in">
+            Miun
           </h1>
           
-          <p className="text-4xl md:text-5xl gradient-text font-semibold mb-8 animate-fade-up heading-text">
-            Tudo em um só lugar
-          </p>
+          <p className="text-4xl md:text-5xl gradient-text font-semibold mb-8 animate-fade-up heading-text">Tudo em um só lugar</p>
           
-          <p className="text-xl md:text-2xl text-miun-text-secondary mb-16 max-w-4xl mx-auto leading-relaxed animate-fade-up animation-delay-300">
-            Descubra restaurantes, serviços de saúde, hotéis, lazer e muito mais na sua região. 
-            Explore, favorite e compartilhe experiências de todos os tipos com nossa comunidade.
-          </p>
+          <p className="text-xl md:text-2xl text-miun-text-secondary mb-16 max-w-4xl mx-auto leading-relaxed animate-fade-up animation-delay-300">Descubra restaurantes, serviços de saúde, hotéis, lazer e muito mais na sua região. Explore, favorite e compartilhe experiências de todos os tipos com nossa comunidade.</p>
           
           <div className="flex justify-center mb-20 animate-fade-up animation-delay-500">
             <Button 
@@ -280,10 +270,8 @@ export default function Landing() {
               <span className="text-miun-text-secondary text-sm">Recursos Premium</span>
             </div>
             
-            <h2 className="text-4xl md:text-6xl font-bold mb-8 tracking-tight heading-text">
-              Explore sua cidade como <span className="gradient-text miun-brand">nunca antes</span>
-            </h2>
-            <p className="text-xl md:text-2xl text-miun-text-secondary max-w-4xl mx-auto leading-relaxed">Uma plataforma completa e intuitiva que revoluciona a forma como você descobre e se conecta com estabelecimentos locais, serviços ou experiências únicas.</p>
+            <h2 className="text-4xl md:text-6xl font-bold mb-8 tracking-tight heading-text">Explore sua cidade como <span className="gradient-text miun-brand">nunca antes</span></h2>
+            <p className="text-xl md:text-2xl text-miun-text-secondary max-w-4xl mx-auto leading-relaxed">Uma plataforma completa e intuitiva que revoluciona a forma como você descobre estabelecimentos locais e serviços únicos.</p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -303,7 +291,6 @@ export default function Landing() {
           </div>
         </div>
       </section>
-
       {/* Categories Section */}
       <section className="relative py-32 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-miun-dark to-miun-black overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-orange-500/5 via-transparent to-pink-500/5"></div>
@@ -315,12 +302,8 @@ export default function Landing() {
               <span className="text-miun-text-secondary text-sm">Todas as Categorias</span>
             </div>
             
-            <h2 className="text-4xl md:text-6xl font-bold mb-8 tracking-tight heading-text">
-              Tudo que você <span className="gradient-text">precisa</span> está aqui
-            </h2>
-            <p className="text-xl md:text-2xl text-miun-text-secondary max-w-4xl mx-auto leading-relaxed">
-              Explore estabelecimentos em todas as categorias da sua região
-            </p>
+            <h2 className="text-4xl md:text-6xl font-bold mb-8 tracking-tight heading-text">Tudo que você <span className="gradient-text">precisa</span> está aqui</h2>
+            <p className="text-xl md:text-2xl text-miun-text-secondary max-w-4xl mx-auto leading-relaxed">Explore estabelecimentos em todas as categorias da sua região</p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -332,12 +315,8 @@ export default function Landing() {
                   <div className={`w-16 h-16 rounded-2xl bg-gradient-to-r ${category.gradient} flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300`}>
                     <category.icon className="w-8 h-8 text-white" />
                   </div>
-                  <h3 className="text-2xl font-bold text-white mb-4 group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-orange-500 group-hover:to-pink-500 transition-all duration-300">
-                    {category.title}
-                  </h3>
-                  <p className="text-miun-text-secondary leading-relaxed group-hover:text-white transition-colors duration-300">
-                    {category.description}
-                  </p>
+                  <h3 className="text-2xl font-bold text-white mb-4 group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-orange-500 group-hover:to-pink-500 transition-all duration-300">{category.title}</h3>
+                  <p className="text-miun-text-secondary leading-relaxed group-hover:text-white transition-colors duration-300">{category.description}</p>
                 </div>
               </div>
             ))}
@@ -352,12 +331,8 @@ export default function Landing() {
                   <div className={`w-16 h-16 rounded-2xl bg-gradient-to-r ${category.gradient} flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300`}>
                     <category.icon className="w-8 h-8 text-white" />
                   </div>
-                  <h3 className="text-2xl font-bold text-white mb-4 group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-orange-500 group-hover:to-pink-500 transition-all duration-300">
-                    {category.title}
-                  </h3>
-                  <p className="text-miun-text-secondary leading-relaxed group-hover:text-white transition-colors duration-300">
-                    {category.description}
-                  </p>
+                  <h3 className="text-2xl font-bold text-white mb-4 group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-orange-500 group-hover:to-pink-500 transition-all duration-300">{category.title}</h3>
+                  <p className="text-miun-text-secondary leading-relaxed group-hover:text-white transition-colors duration-300">{category.description}</p>
                 </div>
               </div>
             ))}
@@ -376,7 +351,6 @@ export default function Landing() {
           </div>
         </div>
       </section>
-
       {/* Benefits Section */}
       <section className="relative py-32 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-miun-black via-miun-dark/50 to-miun-black overflow-hidden">
         {/* Background Pattern */}
@@ -400,21 +374,15 @@ export default function Landing() {
               <span className="text-miun-text-secondary text-sm">Para Você</span>
             </div>
             
-            <h2 className="text-4xl md:text-6xl font-bold mb-8 tracking-tight">
-              Sua <span className="gradient-text">vida local</span> simplificada
-            </h2>
-            <p className="text-xl md:text-2xl text-miun-text-secondary max-w-4xl mx-auto leading-relaxed">
-              De restaurantes a clínicas, de hotéis a serviços especializados. Tudo que você precisa da sua região, em um só lugar.
-            </p>
+            <h2 className="text-4xl md:text-6xl font-bold mb-8 tracking-tight">Sua <span className="gradient-text">vida local</span> simplificada</h2>
+            <p className="text-xl md:text-2xl text-miun-text-secondary max-w-4xl mx-auto leading-relaxed">De restaurantes a clínicas, de hotéis a serviços especializados. Tudo que você precisa da sua região, em um só lugar.</p>
           </div>
 
           {/* Benefits Content */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
             <div className="space-y-8">
               <div>
-                <h3 className="text-3xl md:text-4xl font-bold mb-8 gradient-text">
-                  Descubra. Experimente. Compartilhe.
-                </h3>
+                <h3 className="text-3xl md:text-4xl font-bold mb-8 gradient-text">Descubra. Experimente. Compartilhe.</h3>
                 <div className="space-y-6">
                   {userBenefits.map((benefit, index) => (
                     <div key={index} className="flex items-start gap-4 group">
@@ -477,10 +445,8 @@ export default function Landing() {
             <span className="text-miun-text-secondary text-sm">Comece Agora</span>
           </div>
           
-          <h2 className="text-4xl md:text-6xl font-bold mb-8 tracking-tight">
-            Pronto para <span className="gradient-text">começar</span>?
-          </h2>
-          <p className="text-xl md:text-2xl text-miun-text-secondary mb-12 max-w-4xl mx-auto leading-relaxed">Junte-se à comunidade que está transformando como descobrimos e vivenciamos nossa região</p>
+          <h2 className="text-4xl md:text-6xl font-bold mb-8 tracking-tight">Pronto para <span className="gradient-text">começar</span>?</h2>
+          <p className="text-xl md:text-2xl text-miun-text-secondary mb-12 max-w-4xl mx-auto leading-relaxed">Junte-se à comunidade que está transformando como descobrimos e vivenciamos</p>
           
           <div className="flex justify-center mb-10">
             <Button 
@@ -494,16 +460,16 @@ export default function Landing() {
             </Button>
           </div>
 
-          <div className="flex flex-wrap justify-center gap-8 text-miun-text-secondary text-sm">
-            <div className="flex items-center gap-2">
+          <div className="flex flex-wrap justify-center gap-6 md:gap-8 text-miun-text-secondary text-sm">
+            <div className="flex items-center gap-2 hover:text-white transition-colors duration-300">
               <Check className="w-4 h-4 text-green-500" />
               <span>Milhares de Estabelecimentos</span>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 hover:text-white transition-colors duration-300">
               <Check className="w-4 h-4 text-green-500" />
               <span>Avaliações da Comunidade</span>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 hover:text-white transition-colors duration-300">
               <Check className="w-4 h-4 text-green-500" />
               <span>Sempre Gratuito</span>
             </div>
@@ -525,16 +491,10 @@ export default function Landing() {
                   <div className="absolute -top-1 -right-1 w-2 h-2 bg-orange-500 rounded-full animate-pulse"></div>
                 </div>
               </div>
-              <p className="text-miun-text-secondary text-lg mb-8 max-w-md leading-relaxed">
-                Sua plataforma completa para descobrir os melhores estabelecimentos locais em todas as categorias: comida, saúde, hospedagem, lazer e serviços.
-              </p>
+              <p className="text-miun-text-secondary text-lg mb-8 max-w-md leading-relaxed">Sua plataforma completa para descobrir os melhores estabelecimentos locais em todas as categorias: comida, saúde, hospedagem, lazer e serviços.</p>
               <div className="flex space-x-6">
-                <a href="#" className="text-miun-text-secondary hover:text-orange-500 transition-all duration-300 hover:scale-110 flex items-center gap-2">
-                  📸 Instagram
-                </a>
-                <a href="#" className="text-miun-text-secondary hover:text-orange-500 transition-all duration-300 hover:scale-110 flex items-center gap-2">
-                  📘 Facebook
-                </a>
+                <a href="#" className="text-miun-text-secondary hover:text-orange-500 transition-all duration-300 hover:scale-110 flex items-center gap-2">📸 Instagram</a>
+                <a href="#" className="text-miun-text-secondary hover:text-orange-500 transition-all duration-300 hover:scale-110 flex items-center gap-2">📘 Facebook</a>
               </div>
             </div>
             
