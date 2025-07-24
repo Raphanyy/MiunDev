@@ -37,7 +37,7 @@ router.post('/auth/register', async (req, res) => {
     }).returning();
 
     // Generate token
-    const token = generateToken({ id: newUser.id, email: newUser.email, type: 'business' });
+    const token = generateToken({ userId: newUser.id, email: newUser.email });
 
     res.json({ 
       success: true, 
@@ -75,7 +75,7 @@ router.post('/auth/login', async (req, res) => {
     }
 
     // Generate token
-    const token = generateToken({ id: user.id, email: user.email, type: 'business' });
+    const token = generateToken({ userId: user.id, email: user.email });
 
     res.json({
       success: true,

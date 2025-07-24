@@ -24,6 +24,7 @@ function Router() {
     <Switch>
       {/* Public routes - accessible without authentication */}
       <Route path="/" component={Landing} />
+      <Route path="/business" component={BusinessSignup} />
       <Route path="/business-signup" component={BusinessSignup} />
       <Route path="/business-login" component={BusinessLogin} />
       <Route path="/business/dashboard" component={BusinessDashboard} />
