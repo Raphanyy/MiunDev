@@ -521,8 +521,8 @@ export default function BusinessSignup() {
               <Sparkles className="w-4 h-4 text-orange-500" />
               <span className="text-miun-text-secondary text-sm">Cadastro Gratuito</span>
             </div>
-            <h2 className="text-4xl md:text-5xl font-bold mb-6 tracking-tight heading-text">Comece sua <span className="gradient-text">transformação</span> hoje</h2>
-            <p className="text-xl text-miun-text-secondary">Preencha o formulário e nosso time entrará em contato para apresentar a melhor estratégia para o seu negócio crescer na plataforma.</p>
+            <h2 className="text-4xl md:text-5xl font-bold mb-6 tracking-tight heading-text">Fale <span className="gradient-text">Conosco</span></h2>
+            <p className="text-xl text-miun-text-secondary">Entre em contato conosco e descubra como podemos impulsionar seu negócio para o próximo nível. Nossa equipe especializada está pronta para desenvolver a estratégia perfeita para você.</p>
           </div>
 
           <Card className="premium-feature-card">
@@ -603,13 +603,14 @@ export default function BusinessSignup() {
                 
                 <div>
                   <label className="block text-white font-medium mb-2">
-                    Mensagem
+                    Como podemos ajudar? *
                   </label>
                   <Textarea
-                    placeholder="Conte-nos sobre seu negócio e seus objetivos de visibilidade..."
+                    placeholder="Descreva seu negócio, objetivos e como podemos ajudar você a alcançar mais clientes..."
                     value={formData.description}
                     onChange={(e) => setFormData({...formData, description: e.target.value})}
                     className="bg-miun-card border-miun-border text-white min-h-[120px]"
+                    required
                   />
                 </div>
                 
@@ -617,13 +618,13 @@ export default function BusinessSignup() {
                   type="submit"
                   className="w-full premium-gradient text-white text-lg py-6 hover:shadow-xl hover:shadow-orange-500/25 transition-all duration-300"
                 >
-                  <Sparkles className="mr-2 w-5 h-5" />
-                  Quero Crescer na Miun
+                  <MessageCircle className="mr-2 w-5 h-5" />
+                  Enviar Mensagem
                   <ArrowRight className="ml-2 w-5 h-5" />
                 </Button>
                 
                 <p className="text-miun-text-secondary text-sm text-center">
-                  Ao cadastrar, você concorda com nossos Termos de Uso e Política de Privacidade
+                  Ao enviar, você concorda com nossos Termos de Uso e Política de Privacidade. Nossa equipe entrará em contato em até 24 horas.
                 </p>
               </form>
             </CardContent>
