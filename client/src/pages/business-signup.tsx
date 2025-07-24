@@ -302,7 +302,7 @@ export default function BusinessSignup() {
             </div>
             
             <h2 className="text-4xl md:text-6xl font-bold mb-8 tracking-tight heading-text">Sua empresa no <span className="gradient-text miun-brand">próximo nível</span></h2>
-            <p className="text-xl md:text-2xl text-miun-text-secondary max-w-4xl mx-auto leading-relaxed">Parceiro estratégico completo para transformar sua presença digital em resultados extraordinários.</p>
+            <p className="text-xl md:text-2xl text-miun-text-secondary max-w-4xl mx-auto leading-relaxed">Parceiro estratégico completo para transformar sua presença digital</p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
