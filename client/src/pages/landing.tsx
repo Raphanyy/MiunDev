@@ -84,52 +84,52 @@ export default function Landing() {
   const features = [
     {
       icon: Search,
-      title: 'Busca Inteligente',
-      description: 'Encontre exatamente o que precisa com nossa busca avançada por categoria, localização e preferências.'
+      title: 'Busca Personalizada',
+      description: 'Filtre por categoria, distância e suas preferências salvas. Encontre exatamente o que você gosta.'
     },
     {
       icon: MapPin,
-      title: 'Localização Precisa',
-      description: 'Descubra estabelecimentos próximos a você com GPS integrado e rotas otimizadas.'
+      title: 'Perto de Você',
+      description: 'Veja estabelecimentos na sua região com distância exata e direções para chegar lá.'
     },
     {
       icon: Heart,
-      title: 'Favoritos Sincronizados',
-      description: 'Salve seus lugares preferidos e acesse de qualquer dispositivo, sempre atualizados.'
+      title: 'Seus Favoritos',
+      description: 'Crie sua lista pessoal de lugares especiais e nunca mais perca uma descoberta incrível.'
     },
     {
       icon: Star,
-      title: 'Avaliações Reais',
-      description: 'Leia e compartilhe experiências autênticas de outros usuários da comunidade.'
+      title: 'Avaliações da Comunidade',
+      description: 'Descubra o que outros exploradores acharam e compartilhe suas próprias experiências.'
     },
     {
-      icon: Shield,
-      title: 'Segurança Garantida',
-      description: 'Seus dados protegidos com criptografia de ponta e privacidade respeitada.'
+      icon: Users,
+      title: 'Comunidade Ativa',
+      description: 'Conecte-se com outros usuários que compartilham seus gostos e descobertas.'
     },
     {
       icon: Smartphone,
-      title: 'Mobile First',
-      description: 'Interface otimizada para celular, mas funciona perfeitamente em qualquer dispositivo.'
+      title: 'Sempre com Você',
+      description: 'App otimizado para mobile. Explore novos lugares onde quer que esteja.'
     }
   ];
 
 
 
   const userBenefits = [
-    'Descubra novos lugares incríveis',
-    'Economize tempo com busca inteligente',
-    'Compartilhe suas experiências',
-    'Acesse informações atualizadas',
-    'Interface simples e intuitiva',
-    'Completamente gratuito'
+    'Descubra joias escondidas na sua cidade',
+    'Economize tempo com recomendações personalizadas', 
+    'Crie sua própria lista de lugares favoritos',
+    'Acesse avaliações e fotos reais da comunidade',
+    'Receba sugestões baseadas no seu perfil',
+    'Explore gratuitamente, sem limites'
   ];
 
   const stats = [
-    { number: '25K+', label: 'Estabelecimentos' },
-    { number: '100K+', label: 'Usuários Ativos' },
-    { number: '4.8', label: 'Avaliação Média' },
-    { number: '150+', label: 'Cidades' }
+    { number: '25K+', label: 'Lugares Descobertos' },
+    { number: '100K+', label: 'Exploradores Ativos' },
+    { number: '4.8', label: 'Satisfação dos Usuários' },
+    { number: '150+', label: 'Cidades Mapeadas' }
   ];
 
   return (
@@ -195,8 +195,8 @@ export default function Landing() {
           </p>
           
           <p className="text-xl md:text-2xl text-miun-text-secondary mb-16 max-w-4xl mx-auto leading-relaxed animate-fade-up animation-delay-300">
-            A plataforma que conecta você aos melhores estabelecimentos da sua região. 
-            Descubra, avalie e compartilhe experiências únicas em um só lugar.
+            Descubra restaurantes, cafés, bares e muito mais perto de você. 
+            Explore, favorite e compartilhe suas experiências favoritas com nossa comunidade.
           </p>
           
           <div className="flex justify-center mb-20 animate-fade-up animation-delay-500">
@@ -246,7 +246,7 @@ export default function Landing() {
             </div>
             
             <h2 className="text-4xl md:text-6xl font-bold mb-8 tracking-tight heading-text">
-              Por que escolher a <span className="gradient-text miun-brand">Miun</span>?
+              Explore sua cidade como <span className="gradient-text miun-brand">nunca antes</span>
             </h2>
             <p className="text-xl md:text-2xl text-miun-text-secondary max-w-4xl mx-auto leading-relaxed">Uma plataforma completa e intuitiva que revoluciona a forma como você descobre e se conecta com estabelecimentos locais, serviços ou experiências únicas.</p>
           </div>
@@ -292,10 +292,10 @@ export default function Landing() {
             </div>
             
             <h2 className="text-4xl md:text-6xl font-bold mb-8 tracking-tight">
-              Benefícios <span className="gradient-text">únicos</span>
+              Sua <span className="gradient-text">aventura gastronômica</span> começa aqui
             </h2>
             <p className="text-xl md:text-2xl text-miun-text-secondary max-w-4xl mx-auto leading-relaxed">
-              Descubra o que torna a Miun especial para explorar sua região.
+              Transforme cada refeição em uma descoberta. De cafés aconchegantes a restaurantes únicos.
             </p>
           </div>
 
@@ -304,7 +304,7 @@ export default function Landing() {
             <div className="space-y-8">
               <div>
                 <h3 className="text-3xl md:text-4xl font-bold mb-8 gradient-text">
-                  Explore sem limites
+                  Descubra. Saboreie. Compartilhe.
                 </h3>
                 <div className="space-y-6">
                   {userBenefits.map((benefit, index) => (
@@ -324,7 +324,7 @@ export default function Landing() {
                   onClick={() => setLocation('/register')}
                   className="premium-gradient text-white hover:shadow-xl hover:shadow-orange-500/25 text-lg px-8 py-6 transition-all duration-300 hover:scale-105"
                 >
-                  Começar a Explorar
+                  Quero Descobrir Lugares
                   <ArrowRight className="ml-2 w-5 h-5" />
                 </Button>
               </div>
@@ -338,12 +338,12 @@ export default function Landing() {
                     <Users className="w-8 h-8 text-white" />
                   </div>
                   <div>
-                    <h4 className="font-bold text-white text-xl">Maria Silva</h4>
-                    <p className="text-miun-text-secondary">Usuária ativa há 2 anos</p>
+                    <h4 className="font-bold text-white text-xl">Ana Costa</h4>
+                    <p className="text-miun-text-secondary">Foodie apaixonada • São Paulo</p>
                   </div>
                 </div>
                 <blockquote className="text-miun-text-secondary italic text-lg leading-relaxed mb-6">
-                  "A Miun mudou completamente como eu descubro novos lugares. Agora sempre encontro exatamente o que procuro!"
+                  "Descobri mais lugares incríveis em 3 meses usando a Miun do que em anos explorando sozinha. Cada refeição virou uma aventura!"
                 </blockquote>
                 <div className="flex gap-1">
                   {[1,2,3,4,5].map((star) => (
@@ -371,7 +371,7 @@ export default function Landing() {
           <h2 className="text-4xl md:text-6xl font-bold mb-8 tracking-tight">
             Pronto para <span className="gradient-text">começar</span>?
           </h2>
-          <p className="text-xl md:text-2xl text-miun-text-secondary mb-12 max-w-4xl mx-auto leading-relaxed">Junte-se a milhares de usuários que já descobriram a melhor forma de explorar</p>
+          <p className="text-xl md:text-2xl text-miun-text-secondary mb-12 max-w-4xl mx-auto leading-relaxed">Junte-se à comunidade que está redefinindo como descobrimos sabores únicos</p>
           
           <div className="flex justify-center mb-10">
             <Button 
@@ -380,7 +380,7 @@ export default function Landing() {
               className="premium-gradient text-white hover:shadow-xl hover:shadow-orange-500/25 text-xl px-12 py-6 transition-all duration-300 hover:scale-105"
             >
               <Zap className="mr-2 w-6 h-6" />
-              Começar Grátis Agora
+              Descobrir Minha Cidade
               <ArrowRight className="ml-2 w-6 h-6" />
             </Button>
           </div>
@@ -388,15 +388,15 @@ export default function Landing() {
           <div className="flex flex-wrap justify-center gap-8 text-miun-text-secondary text-sm">
             <div className="flex items-center gap-2">
               <Check className="w-4 h-4 text-green-500" />
-              <span>Explore Novos Locais</span>
+              <span>Milhares de Estabelecimentos</span>
             </div>
             <div className="flex items-center gap-2">
               <Check className="w-4 h-4 text-green-500" />
-              <span>Descubra Novos Roteiros</span>
+              <span>Avaliações da Comunidade</span>
             </div>
             <div className="flex items-center gap-2">
               <Check className="w-4 h-4 text-green-500" />
-              <span>Suporte 24/7</span>
+              <span>Sempre Gratuito</span>
             </div>
           </div>
         </div>
@@ -417,7 +417,7 @@ export default function Landing() {
                 </div>
               </div>
               <p className="text-miun-text-secondary text-lg mb-8 max-w-md leading-relaxed">
-                Conectando você aos melhores estabelecimentos da sua região com tecnologia de ponta e design premium.
+                Sua plataforma favorita para descobrir sabores únicos, lugares especiais e experiências gastronômicas inesquecíveis.
               </p>
               <div className="flex space-x-6">
                 <a href="#" className="text-miun-text-secondary hover:text-orange-500 transition-all duration-300 hover:scale-110 flex items-center gap-2">
@@ -432,10 +432,10 @@ export default function Landing() {
             <div>
               <h4 className="text-xl font-semibold text-white mb-6">Produto</h4>
               <ul className="space-y-3 text-miun-text-secondary">
-                <li><a href="#" className="hover:text-orange-500 transition-all duration-300 hover:translate-x-1 inline-block">Funcionalidades</a></li>
-                <li><a href="#" className="hover:text-orange-500 transition-all duration-300 hover:translate-x-1 inline-block">Preços</a></li>
-
-                <li><a href="#" className="hover:text-orange-500 transition-all duration-300 hover:translate-x-1 inline-block">API</a></li>
+                <li><a href="#" className="hover:text-orange-500 transition-all duration-300 hover:translate-x-1 inline-block">Como Funciona</a></li>
+                <li><a href="#" className="hover:text-orange-500 transition-all duration-300 hover:translate-x-1 inline-block">Categorias</a></li>
+                <li><a href="#" className="hover:text-orange-500 transition-all duration-300 hover:translate-x-1 inline-block">Comunidade</a></li>
+                <li><a href="#" className="hover:text-orange-500 transition-all duration-300 hover:translate-x-1 inline-block">Blog</a></li>
               </ul>
             </div>
             
