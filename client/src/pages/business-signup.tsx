@@ -223,10 +223,10 @@ export default function BusinessSignup() {
             <div className="hidden md:flex items-center space-x-6">
               <Button 
                 variant="ghost" 
-                onClick={() => setLocation('/app')}
+                onClick={() => setLocation('/business-login')}
                 className="text-miun-text-secondary hover:text-white transition-all duration-200 hover:scale-105"
               >
-                Entrar no App
+                Entrar no Painel
               </Button>
               <Button 
                 onClick={() => setLocation('/')}
