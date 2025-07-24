@@ -201,7 +201,7 @@ export default function Landing() {
                 onClick={() => setLocation('/register')}
                 className="premium-gradient text-white hover:shadow-lg hover:shadow-orange-500/25 transition-all duration-200 hover:scale-105"
               >
-                Começar Grátis
+                Cadastre-se
               </Button>
             </div>
           </div>
