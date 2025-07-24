@@ -79,32 +79,32 @@ export default function BusinessSignup() {
     {
       icon: Target,
       title: 'Visibilidade Máxima',
-      description: 'Sua empresa na primeira página dos resultados. Seja encontrado por milhares de clientes que procuram exatamente seus produtos e serviços.'
+      description: 'Apareça na primeira página dos resultados e seja encontrado por milhares de clientes qualificados.'
     },
     {
       icon: Users,
       title: 'Clientes Qualificados',
-      description: 'Conecte-se com pessoas genuinamente interessadas no que você oferece. Transforme visitantes em clientes fiéis através de avaliações autênticas.'
+      description: 'Conecte-se com pessoas genuinamente interessadas no que você oferece.'
     },
     {
       icon: BarChart3,
       title: 'Inteligência de Mercado',
-      description: 'Dashboard completo com métricas avançadas, análise de concorrência e insights estratégicos para impulsionar suas vendas.'
+      description: 'Dashboard com métricas avançadas e insights estratégicos para impulsionar vendas.'
     },
     {
       icon: Megaphone,
       title: 'Marketing Automatizado',
-      description: 'Ferramentas profissionais de promoção, campanhas segmentadas e estratégias de crescimento já integradas na plataforma.'
+      description: 'Ferramentas de promoção e campanhas segmentadas já integradas na plataforma.'
     },
     {
       icon: Calendar,
       title: 'Gestão Inteligente',
-      description: 'Sistema completo de agendamentos, controle de disponibilidade e otimização de horários para maximizar seu faturamento.'
+      description: 'Sistema de agendamentos e otimização de horários para maximizar faturamento.'
     },
     {
       icon: Shield,
       title: 'Credibilidade Premium',
-      description: 'Selo de verificação oficial, suporte prioritário 24/7 e posicionamento privilegiado que gera mais confiança e conversões.'
+      description: 'Selo oficial, suporte 24/7 e posicionamento privilegiado para mais conversões.'
     }
   ];
 
@@ -123,12 +123,11 @@ export default function BusinessSignup() {
       icon: Building,
       color: 'from-blue-500 to-blue-600',
       features: [
-        { icon: Camera, text: '1 foto do negócio' },
+        { icon: Camera, text: 'Galeria com 1 foto' },
         { icon: FileText, text: 'Descrição básica' },
-        { icon: Search, text: 'Aparece nas buscas gerais' },
-        { icon: Star, text: 'Avaliações de clientes' },
-        { icon: MapPin, text: 'Endereço e horários' },
-        { icon: BarChart3, text: 'Exposição básica' },
+        { icon: Search, text: 'Buscas gerais' },
+        { icon: Star, text: 'Avaliações públicas' },
+        { icon: MapPin, text: 'Localização e horários' },
         { icon: Globe, text: 'Alcance local' }
       ],
       cta: 'Começar Básico',
@@ -141,13 +140,12 @@ export default function BusinessSignup() {
       icon: TrendingUp,
       color: 'from-orange-500 to-pink-500',
       features: [
-        { icon: Camera, text: 'Até 3 fotos' },
+        { icon: Camera, text: 'Galeria com 3 fotos' },
         { icon: FileText, text: 'Descrição completa' },
-        { icon: MessageCircle, text: 'Botão de contato direto' },
-        { icon: Target, text: 'Destaque nas categorias' },
-        { icon: Megaphone, text: 'Anúncios de promoções' },
-        { icon: TrendingUp, text: 'Exposição alta' },
-        { icon: Users, text: 'Maior alcance' }
+        { icon: MessageCircle, text: 'Contato direto' },
+        { icon: Target, text: 'Destaque em categorias' },
+        { icon: Megaphone, text: 'Promoções destacadas' },
+        { icon: TrendingUp, text: 'Exposição prioritária' }
       ],
       cta: 'Escolher Profissional',
       popular: true
@@ -159,13 +157,12 @@ export default function BusinessSignup() {
       icon: Crown,
       color: 'from-purple-500 to-indigo-600',
       features: [
-        { icon: Camera, text: '5 fotos do negócio' },
-        { icon: FileText, text: 'Descrição completa' },
-        { icon: Sparkles, text: 'Seja recomendado' },
+        { icon: Camera, text: 'Galeria com 5 fotos' },
+        { icon: Sparkles, text: 'Recomendações automáticas' },
         { icon: Award, text: 'Selo Exclusivo Miun' },
-        { icon: CalendarIcon, text: 'Contato direto' },
+        { icon: CalendarIcon, text: 'Agendamento integrado' },
         { icon: Link, text: 'Links personalizados' },
-        { icon: Megaphone, text: 'Campanhas de promoção' }
+        { icon: Megaphone, text: 'Campanhas premium' }
       ],
       cta: 'Escolher Premium',
       popular: false
@@ -305,20 +302,20 @@ export default function BusinessSignup() {
             </div>
             
             <h2 className="text-4xl md:text-6xl font-bold mb-8 tracking-tight heading-text">Sua empresa no <span className="gradient-text miun-brand">próximo nível</span></h2>
-            <p className="text-xl md:text-2xl text-miun-text-secondary max-w-4xl mx-auto leading-relaxed">Mais que uma plataforma, somos seu parceiro estratégico. Oferecemos o ecossistema completo para transformar sua presença digital em resultados extraordinários.</p>
+            <p className="text-xl md:text-2xl text-miun-text-secondary max-w-4xl mx-auto leading-relaxed">Parceiro estratégico completo para transformar sua presença digital em resultados extraordinários.</p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
             {businessBenefits.map((benefit, index) => (
-              <Card key={index} className="premium-feature-card group">
-                <CardHeader className="relative">
-                  <div className="w-16 h-16 rounded-2xl premium-gradient flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
-                    <benefit.icon className="w-8 h-8 text-white" />
+              <Card key={index} className="premium-feature-card group h-full">
+                <CardHeader className="relative pb-4">
+                  <div className="w-14 h-14 rounded-2xl premium-gradient flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300">
+                    <benefit.icon className="w-7 h-7 text-white" />
                   </div>
-                  <CardTitle className="text-2xl text-white mb-3 group-hover:gradient-text transition-all duration-300">{benefit.title}</CardTitle>
+                  <CardTitle className="text-xl text-white mb-2 group-hover:gradient-text transition-all duration-300">{benefit.title}</CardTitle>
                 </CardHeader>
-                <CardContent>
-                  <p className="text-miun-text-secondary text-lg leading-relaxed">{benefit.description}</p>
+                <CardContent className="pt-0">
+                  <p className="text-miun-text-secondary text-sm leading-relaxed">{benefit.description}</p>
                 </CardContent>
               </Card>
             ))}
@@ -335,7 +332,7 @@ export default function BusinessSignup() {
             </div>
             
             <h2 className="text-4xl md:text-6xl font-bold mb-8 tracking-tight heading-text">Invista no <span className="gradient-text">seu sucesso</span></h2>
-            <p className="text-xl md:text-2xl text-miun-text-secondary max-w-4xl mx-auto leading-relaxed">Planos estratégicos desenvolvidos para cada etapa do crescimento do seu negócio. Do empreendedor iniciante à grande empresa.</p>
+            <p className="text-xl md:text-2xl text-miun-text-secondary max-w-4xl mx-auto leading-relaxed">Planos desenvolvidos para cada etapa do crescimento. Do empreendedor iniciante à grande empresa.</p>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
@@ -364,18 +361,18 @@ export default function BusinessSignup() {
                     
                     <CardTitle className="text-2xl text-white mb-3 font-bold">{plan.name}</CardTitle>
                     
-                    <div className="flex items-baseline justify-center mb-4">
-                      <span className="text-4xl font-bold gradient-text">{plan.price}</span>
-                      <span className="text-miun-text-secondary ml-1 text-base">{plan.period}</span>
+                    <div className="flex items-baseline justify-center mb-6">
+                      <span className="text-3xl md:text-4xl font-bold gradient-text">{plan.price}</span>
+                      <span className="text-miun-text-secondary ml-1 text-sm">{plan.period}</span>
                     </div>
                   </CardHeader>
                   
                   <CardContent className="space-y-4 pb-6">
-                    <div className="space-y-3">
+                    <div className="space-y-2.5">
                       {plan.features.map((feature, featureIndex) => (
-                        <div key={featureIndex} className="flex items-start gap-3 group/feature">
-                          <div className="w-5 h-5 rounded-full bg-green-500/20 flex items-center justify-center flex-shrink-0 mt-0.5">
-                            <feature.icon className="w-3 h-3 text-green-500" />
+                        <div key={featureIndex} className="flex items-center gap-3 group/feature">
+                          <div className="w-4 h-4 rounded-full bg-green-500/20 flex items-center justify-center flex-shrink-0">
+                            <feature.icon className="w-2.5 h-2.5 text-green-500" />
                           </div>
                           <span className="text-miun-text-secondary text-sm">
                             {feature.text}
@@ -438,7 +435,7 @@ export default function BusinessSignup() {
               <span className="text-miun-text-secondary text-sm">Histórias de Sucesso</span>
             </div>
             <h2 className="text-4xl md:text-6xl font-bold mb-8 tracking-tight heading-text">Quem confia <span className="gradient-text">cresce junto</span></h2>
-            <p className="text-xl md:text-2xl text-miun-text-secondary max-w-4xl mx-auto leading-relaxed">Empresários que escolheram a Miun estão vendo resultados extraordinários em visibilidade, clientes e faturamento.</p>
+            <p className="text-xl md:text-2xl text-miun-text-secondary max-w-4xl mx-auto leading-relaxed">Empresários na Miun estão vendo resultados extraordinários em visibilidade e faturamento.</p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
