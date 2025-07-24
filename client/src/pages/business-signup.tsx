@@ -209,7 +209,6 @@ export default function BusinessSignup() {
           />
         ))}
       </div>
-
       {/* Header - Integrated with background */}
       <header className={`fixed top-0 w-full z-50 ${
         scrolled ? 'navbar-scroll' : scrolling ? 'navbar-scrolling' : 'navbar-transparent'
@@ -430,7 +429,6 @@ export default function BusinessSignup() {
           </div>
         </div>
       </section>
-      
       {/* Testimonials Section */}
       <section className="relative py-32 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-miun-black to-miun-dark overflow-hidden">
         <div className="relative max-w-7xl mx-auto">
@@ -512,14 +510,13 @@ export default function BusinessSignup() {
           </div>
         </div>
       </section>
-
       {/* Signup Form Section */}
       <section id="cadastro" className="relative py-32 px-4 sm:px-6 lg:px-8 bg-gradient-to-r from-miun-dark via-miun-black to-miun-dark">
         <div className="relative max-w-4xl mx-auto">
           <div className="text-center mb-12">
             <div className="inline-flex items-center gap-2 px-4 py-2 bg-miun-card/50 backdrop-blur-sm rounded-full border border-miun-border/50 mb-6">
               <Sparkles className="w-4 h-4 text-orange-500" />
-              <span className="text-miun-text-secondary text-sm">Cadastro Gratuito</span>
+              <span className="text-miun-text-secondary text-sm">Contato Direto</span>
             </div>
             <h2 className="text-4xl md:text-5xl font-bold mb-6 tracking-tight heading-text">Fale <span className="gradient-text">Conosco</span></h2>
             <p className="text-xl text-miun-text-secondary">Entre em contato conosco e descubra como podemos impulsionar seu negócio para o próximo nível. Nossa equipe especializada está pronta para desenvolver a estratégia perfeita para você.</p>
