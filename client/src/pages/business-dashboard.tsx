@@ -1129,9 +1129,9 @@ export default function BusinessDashboard() {
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div>
-                    <Label className="text-white">Site</Label>
+                    <Label className="text-white">Instagram</Label>
                     <Input 
-                      placeholder="https://seusite.com.br"
+                      placeholder="@seuinstagram"
                       className="bg-miun-dark border-miun-border text-white mt-1"
                     />
                   </div>
