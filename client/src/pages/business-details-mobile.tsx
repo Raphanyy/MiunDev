@@ -179,25 +179,30 @@ export default function BusinessDetailsMobile() {
   };
 
   return (
-    <div className="min-h-screen bg-white text-black">
-      {/* Sticky Header - Estilo Airbnb */}
-      <div className="fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-sm border-b border-gray-200">
+    <div className="min-h-screen bg-black text-white">
+      {/* Sticky Header - Estilo Airbnb com cores Miun */}
+      <div className="fixed top-0 left-0 right-0 z-50 bg-black/95 backdrop-blur-sm border-b border-miun-border/30">
         <div className="flex items-center justify-between px-4 py-3">
           <Button
             variant="ghost"
             size="sm"
             onClick={() => setLocation('/')}
-            className="p-2 rounded-full hover:bg-gray-100"
+            className="p-2 rounded-full hover:bg-miun-card/30 transition-all"
           >
-            <ArrowLeft className="w-5 h-5 text-gray-800" />
+            <ArrowLeft className="w-5 h-5 text-white" />
           </Button>
           
           <div className="flex items-center gap-3">
-            <Button variant="ghost" size="sm" className="p-2 rounded-full hover:bg-gray-100">
-              <Share className="w-5 h-5 text-gray-800" />
+            <Button variant="ghost" size="sm" className="p-2 rounded-full hover:bg-miun-card/30 transition-all">
+              <Share className="w-5 h-5 text-white" />
             </Button>
-            <Button variant="ghost" size="sm" className="p-2 rounded-full hover:bg-gray-100">
-              <Heart className="w-5 h-5 text-gray-800" />
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              className={`p-2 rounded-full hover:bg-miun-card/30 transition-all ${isFavorited ? 'text-orange-400' : 'text-white'}`}
+              onClick={() => setIsFavorited(!isFavorited)}
+            >
+              <Heart className={`w-5 h-5 ${isFavorited ? 'fill-current' : ''}`} />
             </Button>
           </div>
         </div>
@@ -214,7 +219,7 @@ export default function BusinessDetailsMobile() {
             />
             
             {/* Photo Counter */}
-            <div className="absolute top-4 right-4 bg-black/60 text-white px-3 py-1 rounded-full text-sm">
+            <div className="absolute top-4 right-4 bg-black/70 backdrop-blur-sm text-white px-3 py-1 rounded-full text-sm border border-miun-border/20">
               {currentPhotoIndex + 1} / {photos.length}
             </div>
             
@@ -226,7 +231,9 @@ export default function BusinessDetailsMobile() {
                     key={index}
                     onClick={() => setCurrentPhotoIndex(index)}
                     className={`w-2 h-2 rounded-full transition-all ${
-                      index === currentPhotoIndex ? 'bg-white' : 'bg-white/50'
+                      index === currentPhotoIndex 
+                        ? 'bg-orange-400 shadow-lg shadow-orange-400/30' 
+                        : 'bg-white/50 hover:bg-white/70'
                     }`}
                   />
                 ))}
@@ -239,17 +246,17 @@ export default function BusinessDetailsMobile() {
                 {currentPhotoIndex > 0 && (
                   <button
                     onClick={() => setCurrentPhotoIndex(currentPhotoIndex - 1)}
-                    className="absolute left-4 top-1/2 transform -translate-y-1/2 w-8 h-8 bg-white/80 rounded-full flex items-center justify-center"
+                    className="absolute left-4 top-1/2 transform -translate-y-1/2 w-8 h-8 bg-black/70 backdrop-blur-sm rounded-full flex items-center justify-center hover:bg-black/80 transition-all border border-miun-border/20"
                   >
-                    <ChevronLeft className="w-4 h-4 text-gray-800" />
+                    <ChevronLeft className="w-4 h-4 text-white" />
                   </button>
                 )}
                 {currentPhotoIndex < photos.length - 1 && (
                   <button
                     onClick={() => setCurrentPhotoIndex(currentPhotoIndex + 1)}
-                    className="absolute right-4 top-1/2 transform -translate-y-1/2 w-8 h-8 bg-white/80 rounded-full flex items-center justify-center"
+                    className="absolute right-4 top-1/2 transform -translate-y-1/2 w-8 h-8 bg-black/70 backdrop-blur-sm rounded-full flex items-center justify-center hover:bg-black/80 transition-all border border-miun-border/20"
                   >
-                    <ChevronRight className="w-4 h-4 text-gray-800" />
+                    <ChevronRight className="w-4 h-4 text-white" />
                   </button>
                 )}
               </>
@@ -258,17 +265,19 @@ export default function BusinessDetailsMobile() {
             {/* Ver todas as fotos */}
             <Button
               onClick={() => setShowAllPhotos(true)}
-              className="absolute bottom-4 right-4 bg-white text-black hover:bg-gray-100 text-sm"
+              className="absolute bottom-4 right-4 bg-gradient-to-r from-miun-card/90 to-miun-card/80 backdrop-blur-sm text-white hover:from-miun-card hover:to-miun-card/90 text-sm border border-miun-border/30 transition-all"
             >
               <Grid3X3 className="w-4 h-4 mr-1" />
               Ver fotos
             </Button>
           </div>
         ) : (
-          <div className="h-80 bg-gray-100 flex items-center justify-center">
-            <div className="text-center text-gray-500">
-              <Camera className="w-12 h-12 mx-auto mb-2" />
-              <p>Nenhuma foto disponível</p>
+          <div className="h-80 bg-miun-card/30 flex items-center justify-center border-b border-miun-border/20">
+            <div className="text-center text-miun-text-secondary">
+              <div className="w-16 h-16 bg-gradient-to-r from-orange-500/20 to-pink-500/20 rounded-full flex items-center justify-center mx-auto mb-3 border border-orange-500/30">
+                <Camera className="w-8 h-8 text-orange-400" />
+              </div>
+              <p className="text-sm">Nenhuma foto disponível</p>
             </div>
           </div>
         )}
@@ -278,31 +287,31 @@ export default function BusinessDetailsMobile() {
       <div className="px-4 py-6 pb-32">
         {/* Title Section */}
         <div className="mb-6">
-          <div className="flex items-center gap-2 mb-2">
-            <Badge variant="secondary" className="bg-orange-100 text-orange-700 border-orange-200">
+          <div className="flex items-center gap-2 mb-3">
+            <Badge variant="secondary" className="bg-gradient-to-r from-orange-500/20 to-pink-500/20 text-orange-300 border border-orange-500/30">
               {business.categoryName || 'Categoria'}
             </Badge>
             {business.isVerified && (
-              <Badge variant="secondary" className="bg-green-100 text-green-700 border-green-200 flex items-center gap-1">
+              <Badge variant="secondary" className="bg-green-500/20 text-green-300 border border-green-500/30 flex items-center gap-1">
                 <Shield className="w-3 h-3" />
                 Verificado
               </Badge>
             )}
           </div>
           
-          <h1 className="text-2xl font-bold text-gray-900 mb-2">{business.name}</h1>
+          <h1 className="text-2xl font-bold text-white mb-3 leading-tight">{business.name}</h1>
           
-          <div className="flex items-center gap-4 text-sm text-gray-600">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 text-sm text-miun-text-secondary">
             <div className="flex items-center gap-1">
               <Star className="w-4 h-4 text-orange-500 fill-current" />
-              <span className="font-medium text-gray-900">{averageRating.toFixed(1)}</span>
-              <span className="underline">
+              <span className="font-medium text-white">{averageRating.toFixed(1)}</span>
+              <span className="underline hover:text-orange-300 transition-colors cursor-pointer">
                 {reviews.length} avaliações
               </span>
             </div>
-            <span>•</span>
+            <span className="hidden sm:inline">•</span>
             <div className="flex items-center gap-1">
-              <MapPin className="w-4 h-4" />
+              <MapPin className="w-4 h-4 text-orange-400" />
               <span>{business.neighborhood}, {business.city}</span>
             </div>
           </div>
@@ -310,15 +319,15 @@ export default function BusinessDetailsMobile() {
 
         {/* Price Section */}
         {business.priceRange && (
-          <div className="mb-6 p-4 bg-gray-50 rounded-xl">
+          <div className="mb-6 p-4 bg-gradient-to-br from-miun-card/60 to-miun-card/30 backdrop-blur-xl rounded-xl border border-miun-border/30">
             <div className="flex items-center justify-between">
               <div>
-                <span className="text-xl font-bold text-gray-900">{business.priceRange}</span>
-                <span className="text-gray-600 ml-2">faixa de preço</span>
+                <span className="text-xl font-bold text-white">{business.priceRange}</span>
+                <span className="text-miun-text-secondary ml-2">faixa de preço</span>
               </div>
               <div className="flex items-center gap-1 text-sm">
                 <Star className="w-4 h-4 text-orange-500 fill-current" />
-                <span className="font-medium">{averageRating.toFixed(1)}</span>
+                <span className="font-medium text-white">{averageRating.toFixed(1)}</span>
               </div>
             </div>
           </div>
@@ -326,16 +335,24 @@ export default function BusinessDetailsMobile() {
 
         {/* Description */}
         <div className="mb-6">
-          <h2 className="text-lg font-semibold text-gray-900 mb-3">Sobre este lugar</h2>
-          <p className="text-gray-700 leading-relaxed">{business.description}</p>
+          <h2 className="text-lg font-semibold text-white mb-3 flex items-center gap-2">
+            <div className="w-1 h-5 bg-gradient-to-b from-orange-500 to-pink-500 rounded-full"></div>
+            Sobre este lugar
+          </h2>
+          <p className="text-miun-text-secondary leading-relaxed">{business.description}</p>
         </div>
 
         {/* Working Hours */}
         {business.workingHours && (
           <div className="mb-6">
-            <h2 className="text-lg font-semibold text-gray-900 mb-3">Horário de funcionamento</h2>
-            <div className="bg-gray-50 rounded-xl p-4">
-              <pre className="text-sm text-gray-700 whitespace-pre-wrap">{business.workingHours}</pre>
+            <h2 className="text-lg font-semibold text-white mb-3 flex items-center gap-2">
+              <div className="w-1 h-5 bg-gradient-to-b from-orange-500 to-pink-500 rounded-full"></div>
+              Horário de funcionamento
+            </h2>
+            <div className="bg-gradient-to-br from-miun-card/60 to-miun-card/30 backdrop-blur-xl rounded-xl p-4 border border-miun-border/30">
+              <div className="p-3 bg-miun-card/40 rounded-lg border border-miun-border/20">
+                <pre className="text-sm text-miun-text-secondary whitespace-pre-wrap">{business.workingHours}</pre>
+              </div>
             </div>
           </div>
         )}
@@ -345,29 +362,32 @@ export default function BusinessDetailsMobile() {
           <div className="mb-6">
             <button
               onClick={() => toggleSection('amenities')}
-              className="w-full flex items-center justify-between p-4 bg-white border border-gray-200 rounded-xl hover:bg-gray-50"
+              className="w-full flex items-center justify-between p-4 bg-gradient-to-br from-miun-card/60 to-miun-card/30 backdrop-blur-xl border border-miun-border/30 rounded-xl hover:from-miun-card/70 hover:to-miun-card/40 transition-all"
             >
-              <h2 className="text-lg font-semibold text-gray-900">O que este lugar oferece</h2>
+              <h2 className="text-lg font-semibold text-white flex items-center gap-2">
+                <div className="w-1 h-5 bg-gradient-to-b from-orange-500 to-pink-500 rounded-full"></div>
+                O que este lugar oferece
+              </h2>
               {expandedSection === 'amenities' ? (
-                <ChevronUp className="w-5 h-5 text-gray-500" />
+                <ChevronUp className="w-5 h-5 text-orange-400" />
               ) : (
-                <ChevronDown className="w-5 h-5 text-gray-500" />
+                <ChevronDown className="w-5 h-5 text-orange-400" />
               )}
             </button>
             
             {expandedSection === 'amenities' && (
               <div className="mt-4 space-y-3">
                 {amenities.slice(0, showAllAmenities ? amenities.length : 6).map((amenity, index) => (
-                  <div key={index} className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
-                    <amenity.icon className="w-5 h-5 text-orange-500" />
-                    <span className="text-gray-900">{amenity.label}</span>
+                  <div key={index} className="flex items-center gap-3 p-3 bg-miun-card/40 rounded-lg border border-miun-border/20 hover:border-miun-border/40 transition-all group">
+                    <amenity.icon className="w-5 h-5 text-orange-400 group-hover:text-orange-300 transition-colors" />
+                    <span className="text-white">{amenity.label}</span>
                   </div>
                 ))}
                 {amenities.length > 6 && (
                   <Button
                     variant="outline"
                     onClick={() => setShowAllAmenities(!showAllAmenities)}
-                    className="w-full mt-3"
+                    className="w-full mt-3 border-miun-border text-white hover:bg-miun-card/50"
                   >
                     {showAllAmenities ? 'Ver menos' : `Mostrar todas (${amenities.length})`}
                   </Button>
@@ -381,18 +401,18 @@ export default function BusinessDetailsMobile() {
         <div className="mb-6">
           <button
             onClick={() => toggleSection('reviews')}
-            className="w-full flex items-center justify-between p-4 bg-white border border-gray-200 rounded-xl hover:bg-gray-50"
+            className="w-full flex items-center justify-between p-4 bg-gradient-to-br from-miun-card/60 to-miun-card/30 backdrop-blur-xl border border-miun-border/30 rounded-xl hover:from-miun-card/70 hover:to-miun-card/40 transition-all"
           >
             <div className="flex items-center gap-2">
               <Star className="w-5 h-5 text-orange-500 fill-current" />
-              <h2 className="text-lg font-semibold text-gray-900">
+              <h2 className="text-lg font-semibold text-white">
                 {averageRating.toFixed(1)} · {reviews.length} avaliações
               </h2>
             </div>
             {expandedSection === 'reviews' ? (
-              <ChevronUp className="w-5 h-5 text-gray-500" />
+              <ChevronUp className="w-5 h-5 text-orange-400" />
             ) : (
-              <ChevronDown className="w-5 h-5 text-gray-500" />
+              <ChevronDown className="w-5 h-5 text-orange-400" />
             )}
           </button>
           
@@ -401,17 +421,17 @@ export default function BusinessDetailsMobile() {
               {reviews.length > 0 ? (
                 <div className="space-y-4">
                   {reviews.slice(0, showAllReviews ? reviews.length : 3).map((review) => (
-                    <div key={review.id} className="p-4 bg-gray-50 rounded-xl">
+                    <div key={review.id} className="p-4 bg-miun-card/40 rounded-xl border border-miun-border/20 hover:border-miun-border/40 transition-all">
                       <div className="flex items-start gap-3">
                         <div className="flex-shrink-0">
                           {review.userProfilePicture ? (
                             <img
                               src={review.userProfilePicture}
                               alt={review.userName || 'Usuário'}
-                              className="w-10 h-10 rounded-full object-cover"
+                              className="w-10 h-10 rounded-full object-cover border-2 border-orange-500/30"
                             />
                           ) : (
-                            <div className="w-10 h-10 bg-orange-500 rounded-full flex items-center justify-center text-white font-bold text-sm">
+                            <div className="w-10 h-10 bg-gradient-to-r from-orange-500 to-pink-500 rounded-full flex items-center justify-center text-white font-bold text-sm">
                               {(review.userName || 'U')[0].toUpperCase()}
                             </div>
                           )}
@@ -419,8 +439,8 @@ export default function BusinessDetailsMobile() {
                         
                         <div className="flex-1">
                           <div className="flex items-center gap-2 mb-1">
-                            <span className="font-medium text-gray-900 text-sm">{review.userName || 'Usuário'}</span>
-                            <span className="text-gray-500 text-xs">
+                            <span className="font-medium text-white text-sm">{review.userName || 'Usuário'}</span>
+                            <span className="text-miun-text-secondary text-xs">
                               {review.createdAt ? new Date(review.createdAt).toLocaleDateString('pt-BR', { 
                                 year: 'numeric', month: 'long' 
                               }) : ''}
@@ -434,14 +454,14 @@ export default function BusinessDetailsMobile() {
                                 className={`w-3 h-3 ${
                                   i < review.rating
                                     ? "text-orange-500 fill-current"
-                                    : "text-gray-300"
+                                    : "text-miun-text-secondary/30"
                                 }`}
                               />
                             ))}
                           </div>
                           
                           {review.comment && (
-                            <p className="text-gray-700 text-sm">{review.comment}</p>
+                            <p className="text-miun-text-secondary text-sm leading-relaxed">{review.comment}</p>
                           )}
                         </div>
                       </div>
@@ -452,7 +472,7 @@ export default function BusinessDetailsMobile() {
                     <Button
                       variant="outline"
                       onClick={() => setShowAllReviews(!showAllReviews)}
-                      className="w-full"
+                      className="w-full border-miun-border text-white hover:bg-miun-card/50"
                     >
                       {showAllReviews ? 'Ver menos' : `Mostrar todas (${reviews.length})`}
                     </Button>
@@ -460,9 +480,18 @@ export default function BusinessDetailsMobile() {
                 </div>
               ) : (
                 <div className="text-center py-8">
-                  <Star className="w-12 h-12 text-gray-400 mx-auto mb-3" />
-                  <h3 className="font-medium text-gray-900 mb-2">Ainda não há avaliações</h3>
-                  <p className="text-gray-600 text-sm">Seja o primeiro a avaliar este lugar!</p>
+                  <div className="w-16 h-16 bg-gradient-to-r from-orange-500/20 to-pink-500/20 rounded-full flex items-center justify-center mx-auto mb-4 border border-orange-500/30">
+                    <Star className="w-8 h-8 text-orange-400" />
+                  </div>
+                  <h3 className="font-medium text-white mb-2">Ainda não há avaliações</h3>
+                  <p className="text-miun-text-secondary text-sm mb-4">Seja o primeiro a avaliar este lugar!</p>
+                  <Button
+                    onClick={() => setShowReviewForm(true)}
+                    className="bg-gradient-to-r from-orange-500 to-pink-500 hover:from-orange-600 hover:to-pink-600 text-white border-0"
+                  >
+                    <Star className="w-4 h-4 mr-2" />
+                    Escrever avaliação
+                  </Button>
                 </div>
               )}
             </div>
@@ -474,38 +503,41 @@ export default function BusinessDetailsMobile() {
           <div className="mb-6">
             <button
               onClick={() => toggleSection('host')}
-              className="w-full flex items-center justify-between p-4 bg-white border border-gray-200 rounded-xl hover:bg-gray-50"
+              className="w-full flex items-center justify-between p-4 bg-gradient-to-br from-miun-card/60 to-miun-card/30 backdrop-blur-xl border border-miun-border/30 rounded-xl hover:from-miun-card/70 hover:to-miun-card/40 transition-all"
             >
-              <h2 className="text-lg font-semibold text-gray-900">Conheça o proprietário</h2>
+              <h2 className="text-lg font-semibold text-white flex items-center gap-2">
+                <div className="w-1 h-5 bg-gradient-to-b from-orange-500 to-pink-500 rounded-full"></div>
+                Conheça o proprietário
+              </h2>
               {expandedSection === 'host' ? (
-                <ChevronUp className="w-5 h-5 text-gray-500" />
+                <ChevronUp className="w-5 h-5 text-orange-400" />
               ) : (
-                <ChevronDown className="w-5 h-5 text-gray-500" />
+                <ChevronDown className="w-5 h-5 text-orange-400" />
               )}
             </button>
             
             {expandedSection === 'host' && (
-              <div className="mt-4 p-4 bg-gray-50 rounded-xl">
+              <div className="mt-4 p-4 bg-miun-card/40 rounded-xl border border-miun-border/20">
                 <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 bg-orange-500 rounded-full flex items-center justify-center text-white font-bold">
+                  <div className="w-12 h-12 bg-gradient-to-r from-orange-500 to-pink-500 rounded-full flex items-center justify-center text-white font-bold shadow-lg shadow-orange-500/30">
                     {business.hostInfo.name ? business.hostInfo.name[0] : business.name[0]}
                   </div>
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-2">
-                      <h3 className="font-semibold text-gray-900">
+                      <h3 className="font-semibold text-white">
                         {business.hostInfo.name || 'Administrador'}
                       </h3>
                       {business.hostInfo.isSuperhostEligible && (
-                        <Badge className="bg-green-100 text-green-700 border-green-200 text-xs">
+                        <Badge className="bg-green-500/20 text-green-300 border border-green-500/30 text-xs">
                           <Crown className="w-3 h-3 mr-1" />
                           Superhost
                         </Badge>
                       )}
                     </div>
                     {business.hostInfo.bio && (
-                      <p className="text-gray-600 text-sm mb-3">{business.hostInfo.bio}</p>
+                      <p className="text-miun-text-secondary text-sm mb-3 leading-relaxed">{business.hostInfo.bio}</p>
                     )}
-                    <Button className="w-full bg-orange-500 hover:bg-orange-600 text-white">
+                    <Button className="w-full bg-gradient-to-r from-orange-500 to-pink-500 hover:from-orange-600 hover:to-pink-600 text-white border-0">
                       <MessageCircle className="w-4 h-4 mr-2" />
                       Entrar em contato
                     </Button>
@@ -549,15 +581,20 @@ export default function BusinessDetailsMobile() {
 
         {/* Location */}
         <div className="mb-6">
-          <h2 className="text-lg font-semibold text-gray-900 mb-3">Onde você estará</h2>
-          <div className="bg-gray-100 rounded-xl h-48 flex items-center justify-center mb-4">
-            <div className="text-center text-gray-500">
-              <MapPin className="w-8 h-8 mx-auto mb-2" />
-              <p>Mapa da localização</p>
+          <h2 className="text-lg font-semibold text-white mb-3 flex items-center gap-2">
+            <div className="w-1 h-5 bg-gradient-to-b from-orange-500 to-pink-500 rounded-full"></div>
+            Onde você estará
+          </h2>
+          <div className="bg-miun-card/30 rounded-xl h-48 flex items-center justify-center mb-4 border border-miun-border/20">
+            <div className="text-center text-miun-text-secondary">
+              <div className="w-16 h-16 bg-gradient-to-r from-orange-500/20 to-pink-500/20 rounded-full flex items-center justify-center mx-auto mb-3 border border-orange-500/30">
+                <MapPin className="w-8 h-8 text-orange-400" />
+              </div>
+              <p className="text-sm">Mapa da localização</p>
             </div>
           </div>
-          <p className="text-gray-700 mb-3">{business.address}</p>
-          <Button variant="outline" className="w-full">
+          <p className="text-miun-text-secondary mb-3">{business.address}</p>
+          <Button variant="outline" className="w-full border-miun-border text-white hover:bg-miun-card/50">
             <Navigation className="w-4 h-4 mr-2" />
             Abrir no mapa
           </Button>
@@ -566,48 +603,49 @@ export default function BusinessDetailsMobile() {
         {/* Contact Actions */}
         <div className="grid grid-cols-2 gap-3 mb-6">
           {business.phone && (
-            <Button variant="outline" className="flex items-center gap-2">
+            <Button variant="outline" className="flex items-center gap-2 border-miun-border text-white hover:bg-miun-card/50">
               <Phone className="w-4 h-4" />
               Ligar
             </Button>
           )}
           {business.website && (
-            <Button variant="outline" className="flex items-center gap-2">
+            <Button variant="outline" className="flex items-center gap-2 border-miun-border text-white hover:bg-miun-card/50">
               <Globe className="w-4 h-4" />
               Site
             </Button>
           )}
           {business.instagram && (
-            <Button variant="outline" className="flex items-center gap-2">
+            <Button variant="outline" className="flex items-center gap-2 border-miun-border text-white hover:bg-miun-card/50">
               <Instagram className="w-4 h-4" />
               Instagram
             </Button>
           )}
-          <Button variant="outline" className="flex items-center gap-2">
+          <Button variant="outline" className="flex items-center gap-2 border-miun-border text-white hover:bg-miun-card/50">
             <Share className="w-4 h-4" />
             Compartilhar
           </Button>
         </div>
       </div>
 
-      {/* Fixed Bottom Bar - Estilo Airbnb */}
-      <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-4 safe-area-inset-bottom">
+      {/* Fixed Bottom Bar - Estilo Airbnb com cores Miun */}
+      <div className="fixed bottom-0 left-0 right-0 bg-gradient-to-r from-miun-card/95 to-miun-card/90 backdrop-blur-xl border-t border-miun-border/30 p-4 safe-area-inset-bottom">
         <div className="flex items-center justify-between">
           <div>
             {business.priceRange && (
               <div className="flex items-baseline gap-1">
-                <span className="text-lg font-bold text-gray-900">{business.priceRange}</span>
-                <span className="text-gray-600 text-sm">faixa</span>
+                <span className="text-lg font-bold text-white">{business.priceRange}</span>
+                <span className="text-miun-text-secondary text-sm">faixa</span>
               </div>
             )}
             <div className="flex items-center gap-1">
               <Star className="w-4 h-4 text-orange-500 fill-current" />
-              <span className="font-medium text-gray-900 text-sm">{averageRating.toFixed(1)}</span>
-              <span className="text-gray-600 text-sm">({reviews.length})</span>
+              <span className="font-medium text-white text-sm">{averageRating.toFixed(1)}</span>
+              <span className="text-miun-text-secondary text-sm">({reviews.length})</span>
             </div>
           </div>
           
-          <Button className="bg-orange-500 hover:bg-orange-600 text-white px-8">
+          <Button className="bg-gradient-to-r from-orange-500 to-pink-500 hover:from-orange-600 hover:to-pink-600 text-white px-8 shadow-lg shadow-orange-500/30 border-0">
+            <Calendar className="w-4 h-4 mr-2" />
             Reservar
           </Button>
         </div>
@@ -624,12 +662,12 @@ export default function BusinessDetailsMobile() {
 
       {/* Review Form Modal */}
       {showReviewForm && (
-        <div className="fixed inset-0 bg-black/50 flex items-end justify-center z-50">
-          <div className="bg-white rounded-t-xl w-full max-h-[90vh] overflow-y-auto">
-            <div className="p-4 border-b border-gray-200">
+        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-end justify-center z-50">
+          <div className="bg-gradient-to-br from-miun-card to-miun-card/90 rounded-t-xl w-full max-h-[90vh] overflow-y-auto border-t border-miun-border/30">
+            <div className="p-4 border-b border-miun-border/30">
               <div className="flex items-center justify-between">
-                <h2 className="text-lg font-semibold">Avaliar este lugar</h2>
-                <Button variant="ghost" onClick={() => setShowReviewForm(false)}>
+                <h2 className="text-lg font-semibold text-white">Avaliar este lugar</h2>
+                <Button variant="ghost" onClick={() => setShowReviewForm(false)} className="text-white hover:bg-miun-card/50">
                   <X className="w-5 h-5" />
                 </Button>
               </div>
