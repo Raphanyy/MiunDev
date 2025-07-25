@@ -608,7 +608,7 @@ export default function BusinessDetailsMobile() {
           {business.phone && (
             <Button variant="outline" className="flex items-center gap-2 border-miun-border text-white hover:bg-miun-card/50">
               <Phone className="w-4 h-4" />
-              Ligar
+              Contato
             </Button>
           )}
           {business.website && (
