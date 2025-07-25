@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { 
   BarChart3, 
@@ -17,12 +17,43 @@ import {
   Heart,
   MousePointer,
   Crown,
-  Target
+  Target,
+  Edit,
+  Map,
+  Camera,
+  DollarSign,
+  Clock,
+  CheckCircle,
+  AlertCircle,
+  Upload,
+  Share,
+  BarChart,
+  PieChart,
+  Activity,
+  Zap,
+  Smartphone,
+  Mail,
+  MapPin,
+  Award,
+  Briefcase,
+  CreditCard,
+  Plus,
+  Trash2,
+  ExternalLink
 } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Switch } from '@/components/ui/switch';
+import { Progress } from '@/components/ui/progress';
+import { Separator } from '@/components/ui/separator';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { apiRequest } from '@/lib/queryClient';
 import { useToast } from '@/hooks/use-toast';
 import type { BusinessUser, BusinessMetrics, Business } from '@shared/schema';
@@ -48,12 +79,24 @@ export default function BusinessDashboard() {
   });
 
   const logoutMutation = useMutation({
-    mutationFn: () => apiRequest('/api/business/auth/logout', 'POST'),
+    mutationFn: async () => {
+      const response = await apiRequest('POST', '/api/business/auth/logout');
+      return response.json();
+    },
     onSuccess: () => {
+      localStorage.removeItem('businessToken');
       queryClient.clear();
       window.location.href = '/business-login';
     },
   });
+
+  // Auto-refresh data every 30 seconds
+  useEffect(() => {
+    const interval = setInterval(() => {
+      queryClient.invalidateQueries({ queryKey: ['/api/business/metrics'] });
+    }, 30000);
+    return () => clearInterval(interval);
+  }, [queryClient]);
 
   if (userLoading || businessLoading || metricsLoading) {
     return (
@@ -73,9 +116,27 @@ export default function BusinessDashboard() {
   };
 
   const planTypes = {
-    basic: { name: 'Básico', color: 'bg-gray-500', price: 'R$ 49,90' },
-    premium: { name: 'Premium', color: 'bg-miun-orange', price: 'R$ 149,90' },
-    enterprise: { name: 'Empresarial', color: 'bg-miun-pink', price: 'R$ 249,90' },
+    basic: { 
+      name: 'Básico', 
+      color: 'bg-gray-500', 
+      price: 'R$ 49,90',
+      features: ['Perfil básico', 'Até 3 fotos', 'Suporte por email'],
+      limits: { photos: 3, analytics: 'básicas' }
+    },
+    premium: { 
+      name: 'Premium', 
+      color: 'bg-miun-orange', 
+      price: 'R$ 149,90',
+      features: ['Perfil destacado', 'Fotos ilimitadas', 'Analytics avançadas', 'Suporte prioritário'],
+      limits: { photos: 'ilimitadas', analytics: 'avançadas' }
+    },
+    enterprise: { 
+      name: 'Empresarial', 
+      color: 'bg-miun-pink', 
+      price: 'R$ 249,90',
+      features: ['Múltiplas localizações', 'API personalizada', 'Manager dedicado', 'Relatórios personalizados'],
+      limits: { photos: 'ilimitadas', analytics: 'completas' }
+    },
   };
 
   const currentPlan = planTypes[business?.planType as keyof typeof planTypes] || planTypes.basic;
@@ -137,6 +198,10 @@ export default function BusinessDashboard() {
             <TabsTrigger value="business" className="text-white data-[state=active]:bg-miun-orange">
               <Building className="w-4 h-4 mr-2" />
               Meu Negócio
+            </TabsTrigger>
+            <TabsTrigger value="promotion" className="text-white data-[state=active]:bg-miun-orange">
+              <Zap className="w-4 h-4 mr-2" />
+              Promoção
             </TabsTrigger>
             <TabsTrigger value="settings" className="text-white data-[state=active]:bg-miun-orange">
               <Settings className="w-4 h-4 mr-2" />
@@ -215,6 +280,146 @@ export default function BusinessDashboard() {
                 </CardContent>
               </Card>
             </div>
+
+            {/* Performance Summary */}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <Card className="bg-miun-card border-miun-border">
+                <CardHeader>
+                  <CardTitle className="text-white flex items-center">
+                    <TrendingUp className="w-5 h-5 mr-2 text-green-500" />
+                    Performance
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    <div>
+                      <div className="flex justify-between text-sm mb-2">
+                        <span className="text-miun-text-secondary">Taxa de Conversão</span>
+                        <span className="text-white">
+                          {currentMetrics.clicks > 0 ? 
+                            ((currentMetrics.calls / currentMetrics.clicks) * 100).toFixed(1) + '%' : 
+                            '0%'
+                          }
+                        </span>
+                      </div>
+                      <Progress value={currentMetrics.clicks > 0 ? (currentMetrics.calls / currentMetrics.clicks) * 100 : 0} className="h-2" />
+                    </div>
+                    <div>
+                      <div className="flex justify-between text-sm mb-2">
+                        <span className="text-miun-text-secondary">Engajamento</span>
+                        <span className="text-white">
+                          {currentMetrics.views > 0 ? 
+                            ((currentMetrics.clicks / currentMetrics.views) * 100).toFixed(1) + '%' : 
+                            '0%'
+                          }
+                        </span>
+                      </div>
+                      <Progress value={currentMetrics.views > 0 ? (currentMetrics.clicks / currentMetrics.views) * 100 : 0} className="h-2" />
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card className="bg-miun-card border-miun-border">
+                <CardHeader>
+                  <CardTitle className="text-white flex items-center">
+                    <Star className="w-5 h-5 mr-2 text-yellow-500" />
+                    Avaliações
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="text-center">
+                    <div className="text-3xl font-bold text-white mb-2">
+                      {business?.rating || '0.0'}
+                    </div>
+                    <div className="flex justify-center mb-2">
+                      {[...Array(5)].map((_, i) => (
+                        <Star 
+                          key={i} 
+                          className={`w-4 h-4 ${
+                            i < Math.floor(Number(business?.rating || 0)) 
+                              ? 'text-yellow-500 fill-current' 
+                              : 'text-gray-500'
+                          }`} 
+                        />
+                      ))}
+                    </div>
+                    <p className="text-sm text-miun-text-secondary">
+                      {currentMetrics.reviewsReceived || 0} avaliações
+                    </p>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card className="bg-miun-card border-miun-border">
+                <CardHeader>
+                  <CardTitle className="text-white flex items-center">
+                    <Activity className="w-5 h-5 mr-2 text-miun-pink" />
+                    Status
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-miun-text-secondary">Perfil Ativo</span>
+                      <Badge className={business?.isActive ? 'bg-green-500' : 'bg-red-500'}>
+                        {business?.isActive ? 'Ativo' : 'Inativo'}
+                      </Badge>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-miun-text-secondary">Verificado</span>
+                      <Badge className={business?.verificationStatus === 'verified' ? 'bg-blue-500' : 'bg-yellow-500'}>
+                        {business?.verificationStatus === 'verified' ? 'Verificado' : 'Pendente'}
+                      </Badge>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-miun-text-secondary">Plano</span>
+                      <Badge className={currentPlan.color}>
+                        {currentPlan.name}
+                      </Badge>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Quick Actions */}
+            <Card className="bg-miun-card border-miun-border">
+              <CardHeader>
+                <CardTitle className="text-white">Ações Rápidas</CardTitle>
+                <CardDescription className="text-miun-text-secondary">
+                  Ferramentas para melhorar sua presença
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                  <Button variant="outline" className="h-auto p-4 border-miun-border bg-miun-dark hover:bg-miun-dark/50">
+                    <div className="text-center">
+                      <Camera className="w-6 h-6 text-miun-orange mx-auto mb-2" />
+                      <p className="text-sm font-medium text-white">Adicionar Fotos</p>
+                    </div>
+                  </Button>
+                  <Button variant="outline" className="h-auto p-4 border-miun-border bg-miun-dark hover:bg-miun-dark/50">
+                    <div className="text-center">
+                      <Edit className="w-6 h-6 text-miun-pink mx-auto mb-2" />
+                      <p className="text-sm font-medium text-white">Editar Perfil</p>
+                    </div>
+                  </Button>
+                  <Button variant="outline" className="h-auto p-4 border-miun-border bg-miun-dark hover:bg-miun-dark/50">
+                    <div className="text-center">
+                      <Share className="w-6 h-6 text-green-500 mx-auto mb-2" />
+                      <p className="text-sm font-medium text-white">Compartilhar</p>
+                    </div>
+                  </Button>
+                  <Button variant="outline" className="h-auto p-4 border-miun-border bg-miun-dark hover:bg-miun-dark/50">
+                    <div className="text-center">
+                      <Zap className="w-6 h-6 text-yellow-500 mx-auto mb-2" />
+                      <p className="text-sm font-medium text-white">Promover</p>
+                    </div>
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
 
             {/* Business Status */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -309,76 +514,651 @@ export default function BusinessDashboard() {
             </Card>
           </TabsContent>
 
-          <TabsContent value="business" className="space-y-6">
+          <TabsContent value="analytics" className="space-y-6">
+            {/* Analytics Overview */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <Card className="bg-miun-card border-miun-border">
+                <CardHeader>
+                  <CardTitle className="text-white flex items-center">
+                    <BarChart className="w-5 h-5 mr-2 text-miun-orange" />
+                    Visão Geral do Mês
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    <div className="flex justify-between items-center">
+                      <span className="text-miun-text-secondary">Total de Visualizações</span>
+                      <span className="text-2xl font-bold text-white">
+                        {(currentMetrics.views || 0).toLocaleString()}
+                      </span>
+                    </div>
+                    <div className="flex justify-between items-center">
+                      <span className="text-miun-text-secondary">Cliques no Perfil</span>
+                      <span className="text-2xl font-bold text-white">
+                        {(currentMetrics.clicks || 0).toLocaleString()}
+                      </span>
+                    </div>
+                    <div className="flex justify-between items-center">
+                      <span className="text-miun-text-secondary">Contatos Diretos</span>
+                      <span className="text-2xl font-bold text-white">
+                        {(currentMetrics.calls || 0).toLocaleString()}
+                      </span>
+                    </div>
+                    <div className="flex justify-between items-center">
+                      <span className="text-miun-text-secondary">Visitas ao Site</span>
+                      <span className="text-2xl font-bold text-white">
+                        {(currentMetrics.websiteVisits || 0).toLocaleString()}
+                      </span>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card className="bg-miun-card border-miun-border">
+                <CardHeader>
+                  <CardTitle className="text-white flex items-center">
+                    <PieChart className="w-5 h-5 mr-2 text-miun-pink" />
+                    Distribuição de Interações
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center">
+                        <div className="w-3 h-3 bg-miun-orange rounded-full mr-2"></div>
+                        <span className="text-miun-text-secondary">Visualizações</span>
+                      </div>
+                      <span className="text-white font-medium">
+                        {((currentMetrics.views || 0) / 
+                          Math.max(1, (currentMetrics.views || 0) + (currentMetrics.clicks || 0) + (currentMetrics.calls || 0)) * 100).toFixed(1)}%
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center">
+                        <div className="w-3 h-3 bg-miun-pink rounded-full mr-2"></div>
+                        <span className="text-miun-text-secondary">Cliques</span>
+                      </div>
+                      <span className="text-white font-medium">
+                        {((currentMetrics.clicks || 0) / 
+                          Math.max(1, (currentMetrics.views || 0) + (currentMetrics.clicks || 0) + (currentMetrics.calls || 0)) * 100).toFixed(1)}%
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center">
+                        <div className="w-3 h-3 bg-green-500 rounded-full mr-2"></div>
+                        <span className="text-miun-text-secondary">Contatos</span>
+                      </div>
+                      <span className="text-white font-medium">
+                        {((currentMetrics.calls || 0) / 
+                          Math.max(1, (currentMetrics.views || 0) + (currentMetrics.clicks || 0) + (currentMetrics.calls || 0)) * 100).toFixed(1)}%
+                      </span>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Detailed Analytics */}
             <Card className="bg-miun-card border-miun-border">
               <CardHeader>
-                <CardTitle className="text-white">Informações do Negócio</CardTitle>
+                <CardTitle className="text-white">Análise Detalhada</CardTitle>
                 <CardDescription className="text-miun-text-secondary">
-                  Gerencie as informações do seu estabelecimento
+                  Métricas avançadas do seu desempenho
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                  <div className="text-center p-4 border border-miun-border rounded-lg">
+                    <Target className="w-8 h-8 text-miun-orange mx-auto mb-2" />
+                    <h3 className="text-lg font-semibold text-white mb-1">Taxa de Conversão</h3>
+                    <p className="text-2xl font-bold text-miun-orange">
+                      {currentMetrics.clicks > 0 ? 
+                        ((currentMetrics.calls / currentMetrics.clicks) * 100).toFixed(1) + '%' : 
+                        '0%'
+                      }
+                    </p>
+                    <p className="text-sm text-miun-text-secondary">Cliques → Contatos</p>
+                  </div>
+                  <div className="text-center p-4 border border-miun-border rounded-lg">
+                    <MousePointer className="w-8 h-8 text-miun-pink mx-auto mb-2" />
+                    <h3 className="text-lg font-semibold text-white mb-1">CTR</h3>
+                    <p className="text-2xl font-bold text-miun-pink">
+                      {currentMetrics.views > 0 ? 
+                        ((currentMetrics.clicks / currentMetrics.views) * 100).toFixed(1) + '%' : 
+                        '0%'
+                      }
+                    </p>
+                    <p className="text-sm text-miun-text-secondary">Views → Cliques</p>
+                  </div>
+                  <div className="text-center p-4 border border-miun-border rounded-lg">
+                    <Heart className="w-8 h-8 text-red-500 mx-auto mb-2" />
+                    <h3 className="text-lg font-semibold text-white mb-1">Popularidade</h3>
+                    <p className="text-2xl font-bold text-red-500">
+                      {(currentMetrics.favoritesCount || 0).toLocaleString()}
+                    </p>
+                    <p className="text-sm text-miun-text-secondary">Favoritos totais</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="promotion" className="space-y-6">
+            {/* Promotion Tools */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <Card className="bg-miun-card border-miun-border">
+                <CardHeader>
+                  <CardTitle className="text-white flex items-center">
+                    <Zap className="w-5 h-5 mr-2 text-yellow-500" />
+                    Boost de Visibilidade
+                  </CardTitle>
+                  <CardDescription className="text-miun-text-secondary">
+                    Apareça em destaque para mais clientes
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="p-4 border border-miun-border rounded-lg bg-gradient-to-r from-yellow-500/10 to-orange-500/10">
+                    <h3 className="text-lg font-semibold text-white mb-2">Destaque por 24h</h3>
+                    <p className="text-miun-text-secondary mb-3">
+                      Seu negócio aparecerá no topo dos resultados de busca
+                    </p>
+                    <div className="flex justify-between items-center">
+                      <span className="text-2xl font-bold text-yellow-500">R$ 19,90</span>
+                      <Button className="bg-yellow-500 hover:bg-yellow-600 text-black">
+                        Ativar Boost
+                      </Button>
+                    </div>
+                  </div>
+                  
+                  <div className="p-4 border border-miun-border rounded-lg">
+                    <h3 className="text-lg font-semibold text-white mb-2">Destaque Semanal</h3>
+                    <p className="text-miun-text-secondary mb-3">
+                      7 dias de visibilidade premium com desconto
+                    </p>
+                    <div className="flex justify-between items-center">
+                      <div>
+                        <span className="text-2xl font-bold text-miun-orange">R$ 99,90</span>
+                        <span className="text-sm text-miun-text-secondary line-through ml-2">R$ 139,30</span>
+                      </div>
+                      <Button className="premium-gradient text-white">
+                        Ativar
+                      </Button>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card className="bg-miun-card border-miun-border">
+                <CardHeader>
+                  <CardTitle className="text-white flex items-center">
+                    <Share className="w-5 h-5 mr-2 text-green-500" />
+                    Ferramentas de Marketing
+                  </CardTitle>
+                  <CardDescription className="text-miun-text-secondary">
+                    Promova seu negócio nas redes sociais
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <Button variant="outline" className="w-full border-miun-border bg-miun-dark hover:bg-miun-dark/50">
+                    <Smartphone className="w-4 h-4 mr-2" />
+                    Gerar QR Code
+                  </Button>
+                  <Button variant="outline" className="w-full border-miun-border bg-miun-dark hover:bg-miun-dark/50">
+                    <ExternalLink className="w-4 h-4 mr-2" />
+                    Link de Compartilhamento
+                  </Button>
+                  <Button variant="outline" className="w-full border-miun-border bg-miun-dark hover:bg-miun-dark/50">
+                    <Camera className="w-4 h-4 mr-2" />
+                    Kit de Mídia
+                  </Button>
+                  
+                  <Separator className="bg-miun-border" />
+                  
+                  <div className="space-y-2">
+                    <h4 className="text-sm font-medium text-white">Compartilhar em:</h4>
+                    <div className="grid grid-cols-2 gap-2">
+                      <Button size="sm" className="bg-blue-600 hover:bg-blue-700">
+                        Facebook
+                      </Button>
+                      <Button size="sm" className="bg-pink-600 hover:bg-pink-700">
+                        Instagram
+                      </Button>
+                      <Button size="sm" className="bg-green-600 hover:bg-green-700">
+                        WhatsApp
+                      </Button>
+                      <Button size="sm" className="bg-gray-600 hover:bg-gray-700">
+                        LinkedIn
+                      </Button>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Campaign History */}
+            <Card className="bg-miun-card border-miun-border">
+              <CardHeader>
+                <CardTitle className="text-white">Histórico de Campanhas</CardTitle>
+                <CardDescription className="text-miun-text-secondary">
+                  Acompanhe o desempenho das suas promoções
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="text-center py-12">
+                  <BarChart3 className="w-12 h-12 text-miun-orange mx-auto mb-4" />
+                  <h3 className="text-lg font-semibold text-white mb-2">
+                    Nenhuma campanha ativa
+                  </h3>
+                  <p className="text-miun-text-secondary mb-4">
+                    Comece promovendo seu negócio para aparecer primeiro
+                  </p>
+                  <Button className="premium-gradient text-white">
+                    Criar Primeira Campanha
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="business" className="space-y-6">
+            {/* Business Profile Management */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <Card className="bg-miun-card border-miun-border">
+                <CardHeader>
+                  <CardTitle className="text-white flex items-center">
+                    <Building className="w-5 h-5 mr-2 text-miun-orange" />
+                    Informações do Negócio
+                  </CardTitle>
+                  <CardDescription className="text-miun-text-secondary">
+                    Gerencie as informações básicas do seu estabelecimento
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <Label className="text-white">Nome do Negócio</Label>
+                      <Input 
+                        defaultValue={businessUser?.businessName || ''} 
+                        className="bg-miun-dark border-miun-border text-white mt-1"
+                      />
+                    </div>
+                    <div>
+                      <Label className="text-white">Proprietário</Label>
+                      <Input 
+                        defaultValue={businessUser?.ownerName || ''} 
+                        className="bg-miun-dark border-miun-border text-white mt-1"
+                      />
+                    </div>
+                    <div>
+                      <Label className="text-white">E-mail</Label>
+                      <Input 
+                        defaultValue={businessUser?.email || ''} 
+                        className="bg-miun-dark border-miun-border text-white mt-1"
+                        type="email"
+                      />
+                    </div>
+                    <div>
+                      <Label className="text-white">Telefone</Label>
+                      <Input 
+                        defaultValue={businessUser?.phone || ''} 
+                        className="bg-miun-dark border-miun-border text-white mt-1"
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <Label className="text-white">CNPJ (opcional)</Label>
+                    <Input 
+                      defaultValue={businessUser?.cnpj || ''} 
+                      placeholder="00.000.000/0001-00"
+                      className="bg-miun-dark border-miun-border text-white mt-1"
+                    />
+                  </div>
+                  <Button className="premium-gradient text-white">
+                    <Edit className="w-4 h-4 mr-2" />
+                    Salvar Alterações
+                  </Button>
+                </CardContent>
+              </Card>
+
+              <Card className="bg-miun-card border-miun-border">
+                <CardHeader>
+                  <CardTitle className="text-white flex items-center">
+                    <MapPin className="w-5 h-5 mr-2 text-green-500" />
+                    Localização
+                  </CardTitle>
+                  <CardDescription className="text-miun-text-secondary">
+                    Configure o endereço e localização do seu negócio
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div>
+                    <Label className="text-white">Endereço Completo</Label>
+                    <Textarea 
+                      placeholder="Rua, número, bairro, cidade - CEP"
+                      className="bg-miun-dark border-miun-border text-white mt-1 min-h-[80px]"
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <Label className="text-white">Latitude</Label>
+                      <Input 
+                        placeholder="-23.5505199"
+                        className="bg-miun-dark border-miun-border text-white mt-1"
+                      />
+                    </div>
+                    <div>
+                      <Label className="text-white">Longitude</Label>
+                      <Input 
+                        placeholder="-46.6333094"
+                        className="bg-miun-dark border-miun-border text-white mt-1"
+                      />
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <Button variant="outline" className="w-full border-miun-border bg-miun-dark hover:bg-miun-dark/50">
+                      <Map className="w-4 h-4 mr-2" />
+                      Usar Localização Atual
+                    </Button>
+                    <Button className="premium-gradient text-white w-full">
+                      Salvar Localização
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Business Details */}
+            <Card className="bg-miun-card border-miun-border">
+              <CardHeader>
+                <CardTitle className="text-white flex items-center">
+                  <Briefcase className="w-5 h-5 mr-2 text-miun-pink" />
+                  Detalhes do Negócio
+                </CardTitle>
+                <CardDescription className="text-miun-text-secondary">
+                  Informações detalhadas sobre seu estabelecimento
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <Label className="text-white">Descrição do Negócio</Label>
+                  <Textarea 
+                    placeholder="Descreva seu negócio, serviços oferecidos, diferenciais..."
+                    className="bg-miun-dark border-miun-border text-white mt-1 min-h-[120px]"
+                  />
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div>
-                    <label className="text-sm font-medium text-white block mb-2">
-                      Nome do Negócio
-                    </label>
-                    <p className="text-miun-text-secondary">
-                      {businessUser?.businessName || 'Não informado'}
-                    </p>
+                    <Label className="text-white">Site</Label>
+                    <Input 
+                      placeholder="https://seusite.com.br"
+                      className="bg-miun-dark border-miun-border text-white mt-1"
+                    />
                   </div>
                   <div>
-                    <label className="text-sm font-medium text-white block mb-2">
-                      Proprietário
-                    </label>
-                    <p className="text-miun-text-secondary">
-                      {businessUser?.ownerName || 'Não informado'}
-                    </p>
+                    <Label className="text-white">Faixa de Preço</Label>
+                    <Input 
+                      placeholder="R$ 20-50"
+                      className="bg-miun-dark border-miun-border text-white mt-1"
+                    />
                   </div>
                   <div>
-                    <label className="text-sm font-medium text-white block mb-2">
-                      E-mail
-                    </label>
-                    <p className="text-miun-text-secondary">
-                      {businessUser?.email || 'Não informado'}
-                    </p>
-                  </div>
-                  <div>
-                    <label className="text-sm font-medium text-white block mb-2">
-                      Telefone
-                    </label>
-                    <p className="text-miun-text-secondary">
-                      {businessUser?.phone || 'Não informado'}
-                    </p>
+                    <Label className="text-white">Horário de Funcionamento</Label>
+                    <Input 
+                      placeholder="Seg-Sex: 8h-18h"
+                      className="bg-miun-dark border-miun-border text-white mt-1"
+                    />
                   </div>
                 </div>
                 <Button className="premium-gradient text-white">
-                  Editar Informações
+                  Salvar Detalhes
                 </Button>
+              </CardContent>
+            </Card>
+
+            {/* Business Photos */}
+            <Card className="bg-miun-card border-miun-border">
+              <CardHeader>
+                <CardTitle className="text-white flex items-center">
+                  <Camera className="w-5 h-5 mr-2 text-yellow-500" />
+                  Galeria de Fotos
+                </CardTitle>
+                <CardDescription className="text-miun-text-secondary">
+                  Adicione fotos atrativas do seu estabelecimento
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+                  {[1, 2, 3, 4].map((i) => (
+                    <div key={i} className="aspect-square border-2 border-dashed border-miun-border rounded-lg flex items-center justify-center bg-miun-dark/50">
+                      <div className="text-center">
+                        <Camera className="w-8 h-8 text-miun-text-secondary mx-auto mb-2" />
+                        <p className="text-xs text-miun-text-secondary">Adicionar Foto</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <div className="flex items-center justify-between">
+                  <p className="text-sm text-miun-text-secondary">
+                    {currentPlan.limits.photos === 'ilimitadas' ? 'Fotos ilimitadas' : `Até ${currentPlan.limits.photos} fotos`}
+                  </p>
+                  <Button className="premium-gradient text-white">
+                    <Upload className="w-4 h-4 mr-2" />
+                    Adicionar Fotos
+                  </Button>
+                </div>
               </CardContent>
             </Card>
           </TabsContent>
 
           <TabsContent value="settings" className="space-y-6">
+            {/* Account Settings */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <Card className="bg-miun-card border-miun-border">
+                <CardHeader>
+                  <CardTitle className="text-white flex items-center">
+                    <Settings className="w-5 h-5 mr-2 text-miun-orange" />
+                    Configurações da Conta
+                  </CardTitle>
+                  <CardDescription className="text-miun-text-secondary">
+                    Gerencie suas preferências de conta
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <Label className="text-white">Notificações por Email</Label>
+                      <p className="text-sm text-miun-text-secondary">Receba atualizações sobre seu negócio</p>
+                    </div>
+                    <Switch />
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <Label className="text-white">Perfil Público</Label>
+                      <p className="text-sm text-miun-text-secondary">Seu negócio aparece nas buscas</p>
+                    </div>
+                    <Switch defaultChecked />
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <Label className="text-white">Análises Detalhadas</Label>
+                      <p className="text-sm text-miun-text-secondary">Receba relatórios semanais</p>
+                    </div>
+                    <Switch />
+                  </div>
+                  <Separator className="bg-miun-border" />
+                  <div>
+                    <Label className="text-white">Alterar Senha</Label>
+                    <div className="space-y-2 mt-2">
+                      <Input type="password" placeholder="Senha atual" className="bg-miun-dark border-miun-border text-white" />
+                      <Input type="password" placeholder="Nova senha" className="bg-miun-dark border-miun-border text-white" />
+                      <Input type="password" placeholder="Confirmar nova senha" className="bg-miun-dark border-miun-border text-white" />
+                    </div>
+                    <Button className="premium-gradient text-white mt-2">
+                      Alterar Senha
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card className="bg-miun-card border-miun-border">
+                <CardHeader>
+                  <CardTitle className="text-white flex items-center">
+                    <CreditCard className="w-5 h-5 mr-2 text-green-500" />
+                    Plano e Faturamento
+                  </CardTitle>
+                  <CardDescription className="text-miun-text-secondary">
+                    Gerencie seu plano e pagamentos
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="p-4 border border-miun-border rounded-lg bg-gradient-to-r from-miun-orange/10 to-miun-pink/10">
+                    <div className="flex items-center justify-between mb-2">
+                      <h3 className="text-lg font-semibold text-white">{currentPlan.name}</h3>
+                      <Badge className={currentPlan.color}>Ativo</Badge>
+                    </div>
+                    <p className="text-2xl font-bold text-white mb-2">{currentPlan.price}</p>
+                    <p className="text-sm text-miun-text-secondary mb-3">por mês</p>
+                    <ul className="space-y-1">
+                      {currentPlan.features.map((feature, index) => (
+                        <li key={index} className="text-sm text-miun-text-secondary flex items-center">
+                          <CheckCircle className="w-3 h-3 text-green-500 mr-2" />
+                          {feature}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <Button variant="outline" className="w-full border-miun-border bg-miun-dark hover:bg-miun-dark/50">
+                      <Crown className="w-4 h-4 mr-2" />
+                      Upgrade de Plano
+                    </Button>
+                    <Button variant="outline" className="w-full border-miun-border bg-miun-dark hover:bg-miun-dark/50">
+                      <CreditCard className="w-4 h-4 mr-2" />
+                      Histórico de Pagamentos
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Business Verification */}
             <Card className="bg-miun-card border-miun-border">
               <CardHeader>
-                <CardTitle className="text-white">Configurações da Conta</CardTitle>
+                <CardTitle className="text-white flex items-center">
+                  <Award className="w-5 h-5 mr-2 text-blue-500" />
+                  Verificação do Negócio
+                </CardTitle>
                 <CardDescription className="text-miun-text-secondary">
-                  Gerencie suas preferências e configurações
+                  Verifique seu negócio para ganhar credibilidade
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                  <div className="text-center p-4 border border-miun-border rounded-lg">
+                    <div className="w-12 h-12 bg-blue-500/20 rounded-full flex items-center justify-center mx-auto mb-3">
+                      <Award className="w-6 h-6 text-blue-500" />
+                    </div>
+                    <h3 className="text-white font-semibold mb-2">Verificação Básica</h3>
+                    <p className="text-sm text-miun-text-secondary mb-3">
+                      Confirme seu e-mail e telefone
+                    </p>
+                    <Badge className={businessUser?.email ? 'bg-green-500' : 'bg-yellow-500'}>
+                      {businessUser?.email ? 'Verificado' : 'Pendente'}
+                    </Badge>
+                  </div>
+                  
+                  <div className="text-center p-4 border border-miun-border rounded-lg">
+                    <div className="w-12 h-12 bg-green-500/20 rounded-full flex items-center justify-center mx-auto mb-3">
+                      <Building className="w-6 h-6 text-green-500" />
+                    </div>
+                    <h3 className="text-white font-semibold mb-2">Verificação CNPJ</h3>
+                    <p className="text-sm text-miun-text-secondary mb-3">
+                      Comprove a legalidade do negócio
+                    </p>
+                    <Badge className={businessUser?.cnpj ? 'bg-green-500' : 'bg-gray-500'}>
+                      {businessUser?.cnpj ? 'Verificado' : 'Opcional'}
+                    </Badge>
+                  </div>
+                  
+                  <div className="text-center p-4 border border-miun-border rounded-lg">
+                    <div className="w-12 h-12 bg-purple-500/20 rounded-full flex items-center justify-center mx-auto mb-3">
+                      <MapPin className="w-6 h-6 text-purple-500" />
+                    </div>
+                    <h3 className="text-white font-semibold mb-2">Verificação Local</h3>
+                    <p className="text-sm text-miun-text-secondary mb-3">
+                      Confirme localização física
+                    </p>
+                    <Badge className="bg-yellow-500">
+                      Pendente
+                    </Badge>
+                  </div>
+                </div>
+                
+                <div className="mt-6 text-center">
+                  <Button className="premium-gradient text-white">
+                    <CheckCircle className="w-4 h-4 mr-2" />
+                    Iniciar Verificação
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Danger Zone */}
+            <Card className="bg-miun-card border-red-500/20">
+              <CardHeader>
+                <CardTitle className="text-white flex items-center">
+                  <AlertCircle className="w-5 h-5 mr-2 text-red-500" />
+                  Zona de Perigo
+                </CardTitle>
+                <CardDescription className="text-miun-text-secondary">
+                  Ações irreversíveis para sua conta
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="text-center py-12">
-                  <Settings className="w-12 h-12 text-miun-orange mx-auto mb-4" />
-                  <h3 className="text-lg font-semibold text-white mb-2">
-                    Configurações
-                  </h3>
-                  <p className="text-miun-text-secondary mb-4">
-                    Personalize suas preferências e configurações de conta
-                  </p>
-                  <Button className="premium-gradient text-white">
-                    Em Breve
+                <Alert className="border-yellow-500/20 bg-yellow-500/10">
+                  <AlertCircle className="h-4 w-4 text-yellow-500" />
+                  <AlertTitle className="text-yellow-500">Atenção</AlertTitle>
+                  <AlertDescription className="text-miun-text-secondary">
+                    As ações abaixo são permanentes e não podem ser desfeitas.
+                  </AlertDescription>
+                </Alert>
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <Button variant="outline" className="border-red-500/50 text-red-500 hover:bg-red-500/10">
+                    <Trash2 className="w-4 h-4 mr-2" />
+                    Desativar Conta Temporariamente
                   </Button>
+                  <Dialog>
+                    <DialogTrigger asChild>
+                      <Button variant="destructive" className="bg-red-500 hover:bg-red-600">
+                        <Trash2 className="w-4 h-4 mr-2" />
+                        Excluir Conta Permanentemente
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent className="bg-miun-card border-miun-border">
+                      <DialogHeader>
+                        <DialogTitle className="text-white">Confirmar Exclusão</DialogTitle>
+                        <DialogDescription className="text-miun-text-secondary">
+                          Esta ação não pode ser desfeita. Todos os dados serão perdidos permanentemente.
+                        </DialogDescription>
+                      </DialogHeader>
+                      <div className="space-y-4">
+                        <Input 
+                          placeholder="Digite EXCLUIR para confirmar"
+                          className="bg-miun-dark border-miun-border text-white"
+                        />
+                        <div className="flex gap-2">
+                          <Button variant="outline" className="flex-1 border-miun-border">
+                            Cancelar
+                          </Button>
+                          <Button variant="destructive" className="flex-1">
+                            Excluir Permanentemente
+                          </Button>
+                        </div>
+                      </div>
+                    </DialogContent>
+                  </Dialog>
                 </div>
               </CardContent>
             </Card>
