@@ -1463,7 +1463,7 @@ export class DatabaseStorage implements IStorage {
       const [newBusiness] = await db.insert(businesses).values({
         name: businessUser.businessName || 'Meu Negócio',
         description: '',
-        categoryId: 1,
+        categoryId: null, // Sem categoria inicial - será definida pelo usuário
         address: '',
         phone: businessUser.phone || '',
         email: businessUser.email,
