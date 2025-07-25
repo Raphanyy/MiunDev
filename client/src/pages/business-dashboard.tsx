@@ -84,6 +84,9 @@ export default function BusinessDashboard() {
         queryClient.invalidateQueries({ queryKey: ['/api/business/dashboard/categories'] });
         queryClient.invalidateQueries({ queryKey: ['/api/categories'] });
         break;
+      case 'reviews':
+        queryClient.invalidateQueries({ queryKey: ['/api/business/dashboard/reviews'] });
+        break;
       case 'promotion':
         queryClient.invalidateQueries({ queryKey: ['/api/business/metrics'] });
         break;
@@ -209,6 +212,11 @@ export default function BusinessDashboard() {
   // Fetch business categories
   const { data: businessCategories, isLoading: businessCategoriesLoading } = useQuery({
     queryKey: ['/api/business/dashboard/categories'],
+  });
+
+  // Fetch business reviews
+  const { data: businessReviews, isLoading: reviewsLoading } = useQuery({
+    queryKey: ['/api/business/dashboard/reviews'],
   });
 
 
@@ -605,6 +613,10 @@ export default function BusinessDashboard() {
             <TabsTrigger value="business" className="text-white data-[state=active]:bg-miun-orange">
               <Building className="w-4 h-4 mr-2" />
               Meu Negócio
+            </TabsTrigger>
+            <TabsTrigger value="reviews" className="text-white data-[state=active]:bg-miun-orange">
+              <Star className="w-4 h-4 mr-2" />
+              Avaliações
             </TabsTrigger>
             <TabsTrigger value="promotion" className="text-white data-[state=active]:bg-miun-orange">
               <Zap className="w-4 h-4 mr-2" />
@@ -2112,6 +2124,148 @@ export default function BusinessDashboard() {
                 </div>
               </CardContent>
             </Card>
+          </TabsContent>
+
+          <TabsContent value="reviews" className="space-y-6">
+            {/* Reviews Header */}
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="text-2xl font-bold text-white">Avaliações Recebidas</h2>
+                <p className="text-miun-text-secondary">
+                  Veja todas as avaliações que seu negócio recebeu
+                </p>
+              </div>
+              <div className="flex items-center space-x-4">
+                <div className="text-center">
+                  <div className="flex items-center text-2xl font-bold text-white">
+                    <Star className="w-6 h-6 text-orange-500 fill-current mr-2" />
+                    {businessReviews && businessReviews.length > 0 
+                      ? (businessReviews.reduce((acc: number, review: any) => acc + review.rating, 0) / businessReviews.length).toFixed(1)
+                      : '5.00'
+                    }
+                  </div>
+                  <p className="text-sm text-miun-text-secondary">
+                    {businessReviews?.length || 0} avaliações
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Reviews Summary Card */}
+            <Card className="bg-gradient-to-r from-miun-orange/20 to-miun-pink/20 border-miun-border">
+              <CardHeader>
+                <CardTitle className="text-white flex items-center">
+                  <Star className="w-5 h-5 mr-2 text-orange-500" />
+                  Resumo das Avaliações
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                  {[5, 4, 3, 2, 1].map((rating) => {
+                    const count = businessReviews?.filter((review: any) => review.rating === rating).length || 0;
+                    const percentage = businessReviews?.length ? (count / businessReviews.length) * 100 : 0;
+                    
+                    return (
+                      <div key={rating} className="text-center">
+                        <div className="flex items-center justify-center mb-2">
+                          <span className="text-white font-semibold mr-1">{rating}</span>
+                          <Star className="w-4 h-4 text-orange-500 fill-current" />
+                        </div>
+                        <div className="w-full bg-miun-dark rounded-full h-2 mb-2">
+                          <div 
+                            className="bg-gradient-to-r from-orange-500 to-pink-500 h-2 rounded-full transition-all duration-300"
+                            style={{ width: `${percentage}%` }}
+                          ></div>
+                        </div>
+                        <p className="text-xs text-miun-text-secondary">{count} ({percentage.toFixed(0)}%)</p>
+                      </div>
+                    );
+                  })}
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Reviews List */}
+            {reviewsLoading ? (
+              <Card className="bg-miun-card border-miun-border">
+                <CardContent className="flex items-center justify-center py-8">
+                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-orange-500 mr-3"></div>
+                  <span className="text-white">Carregando avaliações...</span>
+                </CardContent>
+              </Card>
+            ) : businessReviews && businessReviews.length > 0 ? (
+              <div className="space-y-4">
+                {businessReviews.map((review: any) => (
+                  <Card key={review.id} className="bg-miun-card border-miun-border">
+                    <CardContent className="pt-6">
+                      <div className="flex items-start space-x-4">
+                        <Avatar className="w-12 h-12">
+                          <AvatarImage src={review.userProfileImage} />
+                          <AvatarFallback className="bg-miun-orange text-white">
+                            {review.userName.charAt(0).toUpperCase()}
+                          </AvatarFallback>
+                        </Avatar>
+                        <div className="flex-1">
+                          <div className="flex items-center justify-between mb-2">
+                            <div>
+                              <h4 className="text-white font-semibold">{review.userName}</h4>
+                              <div className="flex items-center">
+                                {[1, 2, 3, 4, 5].map((star) => (
+                                  <Star
+                                    key={star}
+                                    className={`w-4 h-4 ${
+                                      star <= review.rating
+                                        ? 'text-orange-500 fill-current'
+                                        : 'text-gray-600'
+                                    }`}
+                                  />
+                                ))}
+                                <span className="ml-2 text-sm text-miun-text-secondary">
+                                  {new Date(review.createdAt).toLocaleDateString('pt-BR')}
+                                </span>
+                              </div>
+                            </div>
+                            <Badge className={
+                              review.rating >= 4 ? 'bg-green-500' : 
+                              review.rating >= 3 ? 'bg-yellow-500' : 'bg-red-500'
+                            }>
+                              {review.rating >= 4 ? 'Positiva' : 
+                               review.rating >= 3 ? 'Neutra' : 'Negativa'}
+                            </Badge>
+                          </div>
+                          {review.comment && (
+                            <p className="text-miun-text-secondary leading-relaxed">
+                              "{review.comment}"
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            ) : (
+              <Card className="bg-miun-card border-miun-border">
+                <CardContent className="text-center py-12">
+                  <div className="w-16 h-16 bg-gradient-to-r from-orange-500/20 to-pink-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <Star className="w-8 h-8 text-orange-500" />
+                  </div>
+                  <h3 className="text-xl font-semibold text-white mb-2">
+                    Nenhuma avaliação ainda
+                  </h3>
+                  <p className="text-miun-text-secondary mb-6">
+                    Quando os clientes avaliarem seu negócio, você verá as avaliações aqui.
+                  </p>
+                  <Button 
+                    className="premium-gradient text-white"
+                    onClick={() => setActiveTab('business')}
+                  >
+                    <Share className="w-4 h-4 mr-2" />
+                    Compartilhar Negócio
+                  </Button>
+                </CardContent>
+              </Card>
+            )}
           </TabsContent>
 
           <TabsContent value="settings" className="space-y-6">

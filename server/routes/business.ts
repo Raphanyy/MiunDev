@@ -491,4 +491,33 @@ router.put('/dashboard/proprietor', authenticateBusinessUser, async (req: Authen
   }
 });
 
+// Get business reviews for dashboard
+router.get('/dashboard/reviews', authenticateBusinessUser, async (req: AuthenticatedBusinessRequest, res) => {
+  try {
+    const businessUserId = req.businessUser!.userId;
+    
+    const business = await storage.getBusinessByOwnerId(businessUserId);
+    if (!business) {
+      return res.status(404).json({ message: 'Negócio não encontrado' });
+    }
+    
+    const reviews = await storage.getBusinessReviews(business.id);
+    const reviewsWithUserData = await Promise.all(
+      reviews.map(async (review) => {
+        const user = await storage.getUser(review.userId);
+        return {
+          ...review,
+          userName: user?.username || 'Usuário anônimo',
+          userProfileImage: user?.profilePicture
+        };
+      })
+    );
+    
+    res.json(reviewsWithUserData);
+  } catch (error) {
+    console.error('Get business reviews error:', error);
+    res.status(500).json({ message: 'Erro interno do servidor' });
+  }
+});
+
 export default router;
