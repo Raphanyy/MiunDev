@@ -48,9 +48,13 @@ export function BusinessCard({
   };
 
   return (
-    <div className="business-card rounded-2xl overflow-hidden cursor-pointer" onClick={onClick}>
+    <div className="group relative bg-gradient-to-br from-miun-card/80 to-miun-card/40 backdrop-blur-xl rounded-xl overflow-hidden border border-miun-border/50 hover:border-orange-500/30 transition-all duration-300 hover:transform hover:scale-[1.02] cursor-pointer" onClick={onClick}>
+      <div className="absolute inset-0 bg-gradient-to-br from-orange-500/3 to-red-500/3 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+      
       {/* Image */}
-      <div className="relative w-full h-48 bg-miun-border">
+      <div className="relative w-full aspect-[4/3] bg-gradient-to-br from-gray-700/20 to-gray-800/20 overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
+        
         {/* Mostrar primeira foto do array de fotos reais do negócio */}
         {business.photos && business.photos.length > 0 && !imageError ? (
           <>
@@ -85,8 +89,15 @@ export function BusinessCard({
             />
           </>
         ) : (
-          <div className="w-full h-full bg-miun-border flex items-center justify-center">
-            <span className="text-miun-text-secondary text-sm">Sem imagem</span>
+          <div className="w-full h-full bg-gradient-to-br from-gray-700/40 to-gray-800/40 flex items-center justify-center">
+            <div className="text-center">
+              <div className="w-12 h-12 mx-auto mb-2 rounded-lg bg-gray-600/30 flex items-center justify-center">
+                <svg className="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                </svg>
+              </div>
+              <span className="text-miun-text-secondary text-xs">Sem imagem</span>
+            </div>
           </div>
         )}
         
@@ -96,82 +107,97 @@ export function BusinessCard({
             {getProximityBadge(business.proximityScore)}
           </div>
         )}
+
+        {/* Verified Badge */}
+        {business.isVerified && (
+          <div className="absolute top-3 right-3 z-20">
+            <span className="px-2 py-1 rounded-full bg-blue-500/20 text-blue-400 text-xs font-medium border border-blue-500/30">
+              ✓ Verificado
+            </span>
+          </div>
+        )}
       </div>
 
       {/* Content */}
-      <div className="p-6">
-        <div className="flex justify-between items-start mb-2">
-          <h4 className="font-semibold text-lg text-white truncate flex-1">
+      <div className="p-4 relative z-10">
+        <div className="flex items-start justify-between mb-2">
+          <h4 className="font-semibold text-white text-base group-hover:text-transparent group-hover:bg-gradient-to-r group-hover:from-[#FF5E3A] group-hover:to-[#FD2062] group-hover:bg-clip-text transition-all duration-300 truncate flex-1">
             {business.name}
           </h4>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="text-miun-text-secondary hover:text-orange-500 ml-2 flex-shrink-0"
-            onClick={handleFavoriteClick}
-          >
-            <Heart
-              className={`w-5 h-5 ${
-                business.isFavorited ? 'fill-orange-500 text-orange-500' : ''
-              }`}
-            />
-          </Button>
+          <div className="flex items-center gap-1 text-orange-400 ml-2">
+            <span className="text-xs font-medium">
+              {business.rating ? Number(business.rating).toFixed(1) : '0.0'}
+            </span>
+            <Star className="w-3 h-3 fill-current" />
+          </div>
         </div>
 
-        <div className="flex items-center text-miun-text-secondary text-sm mb-2">
-          <span>{business.categoryName || 'Estabelecimento'}</span>
+        {/* Category and Location Badge */}
+        <div className="flex items-center gap-2 mb-3">
+          <span className="px-2 py-1 rounded-lg bg-gray-500/20 text-gray-300 text-xs font-medium">
+            {business.categoryName || 'Estabelecimento'}
+          </span>
           {business.distance && (
-            <>
-              <span className="mx-2">•</span>
-              <MapPin className="w-3 h-3 mr-1" />
+            <div className="flex items-center gap-1 text-miun-text-secondary text-xs">
+              <MapPin className="w-3 h-3" />
               <span>{formatDistance(business.distance)}</span>
-            </>
+            </div>
           )}
         </div>
 
         {/* Descrição do negócio */}
-        <p className="text-miun-text-secondary text-sm mb-4 line-clamp-2">
+        <p className="text-miun-text-secondary text-xs mb-3 line-clamp-2">
           {business.description}
         </p>
 
         {/* Informações de endereço e contato */}
-        <div className="space-y-2 mb-4">
+        <div className="space-y-1 mb-3">
           {business.address && (
             <div className="flex items-center text-xs text-miun-text-secondary">
-              <MapPin className="w-3 h-3 mr-1" />
+              <MapPin className="w-3 h-3 mr-1 flex-shrink-0" />
               <span className="truncate">{business.address}</span>
             </div>
           )}
           {business.phone && (
-            <div className="text-xs text-miun-text-secondary">
-              📞 {business.phone}
+            <div className="flex items-center text-xs text-miun-text-secondary">
+              <svg className="w-3 h-3 mr-1 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
+              </svg>
+              <span>{business.phone}</span>
             </div>
           )}
           {business.workingHours && (
-            <div className="text-xs text-miun-text-secondary">
-              🕒 {business.workingHours}
+            <div className="flex items-center text-xs text-miun-text-secondary">
+              <svg className="w-3 h-3 mr-1 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+              <span>{business.workingHours}</span>
             </div>
           )}
         </div>
 
-        <div className="flex items-center justify-between">
-          <div className="flex items-center">
-            <Star className="w-4 h-4 text-orange-500 mr-1 fill-current" />
-            <span className="text-sm text-white">
-              {business.rating ? Number(business.rating).toFixed(1) : '0.0'}
-            </span>
-            <span className="text-miun-text-secondary text-sm ml-1">
-              ({business.reviewCount || 0})
-            </span>
+        {/* Bottom Info */}
+        <div className="flex items-center justify-between text-xs">
+          <div className="flex items-center gap-2 text-miun-text-secondary">
+            <span>({business.reviewCount || 0} avaliações)</span>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-3">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="w-6 h-6 text-miun-text-secondary hover:text-orange-500 p-0"
+              onClick={handleFavoriteClick}
+            >
+              <Heart
+                className={`w-4 h-4 ${
+                  business.isFavorited ? 'fill-orange-500 text-orange-500' : ''
+                }`}
+              />
+            </Button>
             {business.priceRange && (
-              <span className="text-orange-500 font-medium text-sm">
+              <span className="px-2 py-1 rounded-lg bg-orange-500/20 text-orange-400 text-xs font-medium">
                 {business.priceRange}
               </span>
-            )}
-            {business.isVerified && (
-              <span className="text-blue-400 text-sm">✓ Verificado</span>
             )}
           </div>
         </div>
