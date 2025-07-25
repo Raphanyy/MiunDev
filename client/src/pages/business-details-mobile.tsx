@@ -237,7 +237,7 @@ export default function BusinessDetailsMobile() {
         </div>
       </div>
 
-      {/* Photo Gallery Mobile - Swipe apenas (UMA FOTO POR VEZ) */}
+      {/* Photo Gallery Mobile - Swipe APENAS (UMA FOTO POR VEZ) */}
       <div className="relative w-full h-80 mt-16 overflow-hidden bg-black">
         {photos.length > 0 ? (
           <>
@@ -287,18 +287,6 @@ export default function BusinessDetailsMobile() {
                 </div>
               </div>
             )}
-            
-            {/* Botão "Ver todas" - Estilo Airbnb */}
-            <div className="absolute bottom-6 right-4 z-20">
-              <Button
-                onClick={() => setShowAllPhotos(true)}
-                size="sm"
-                className="bg-black/70 backdrop-blur-sm text-white hover:bg-black/80 border border-white/20 text-xs px-3 py-1.5"
-              >
-                <Grid3X3 className="w-3 h-3 mr-1" />
-                {photos.length}
-              </Button>
-            </div>
           </>
         ) : (
           <div className="w-full h-full flex items-center justify-center bg-gray-900/50">
