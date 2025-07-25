@@ -610,67 +610,7 @@ export class DatabaseStorage implements IStorage {
         await db.insert(categories).values(categoriesData);
       }
 
-      // Check if businesses exist
-      const existingBusinesses = await db.select().from(businesses).limit(1);
-      
-      if (existingBusinesses.length === 0) {
-        // Get category IDs for seeding businesses
-        const allCategories = await db.select().from(categories);
-        const comidaCategory = allCategories.find(cat => cat.slug === 'comida');
-        const lazerCategory = allCategories.find(cat => cat.slug === 'lazer');
-        
-        if (comidaCategory && lazerCategory) {
-          const businessesData = [
-            {
-              name: "Restaurante Villa",
-              description: "Culinária italiana autêntica",
-              categoryId: comidaCategory.id,
-              address: "Rua das Flores, 123",
-              latitude: "-23.5505199",
-              longitude: "-46.6333094",
-              phone: "(11) 3456-7890",
-              email: "contato@villa.com.br",
-              rating: "4.5",
-              reviewCount: 89,
-              priceRange: "R$ 45-80",
-              imageUrl: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=600&h=400&fit=crop",
-              isActive: true
-            },
-            {
-              name: "Café Central",
-              description: "Cafeteria aconchegante no centro",
-              categoryId: comidaCategory.id,
-              address: "Av. Paulista, 1000",
-              latitude: "-23.5618000",
-              longitude: "-46.6563000",
-              phone: "(11) 2345-6789",
-              email: "central@cafe.com.br",
-              rating: "4.2",
-              reviewCount: 156,
-              priceRange: "R$ 15-35",
-              imageUrl: "https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=600&h=400&fit=crop",
-              isActive: true
-            },
-            {
-              name: "Cinema Plaza",
-              description: "Salas modernas e confortáveis",
-              categoryId: lazerCategory.id,
-              address: "Shopping Plaza, Piso 3",
-              latitude: "-23.5489000",
-              longitude: "-46.6388000",
-              phone: "(11) 4567-8901",
-              email: "contato@cinemaplaza.com.br",
-              rating: "4.0",
-              reviewCount: 203,
-              priceRange: "R$ 20-45",
-              imageUrl: "https://images.unsplash.com/photo-1489185078293-20500d97364b?w=600&h=400&fit=crop",
-              isActive: true
-            }
-          ];
-
-          await db.insert(businesses).values(businessesData);
-        }
-      }
+      // Note: Business seeding removed - only businesses created through dashboard are allowed
     } catch (error) {
       console.error('Error seeding data:', error);
     }
