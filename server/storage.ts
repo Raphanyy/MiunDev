@@ -1050,7 +1050,6 @@ export class DatabaseStorage implements IStorage {
     const result = await db.update(businesses)
       .set({
         address: data.address,
-        street: data.street || null,
         neighborhood: data.neighborhood || null,
         city: data.city || null,
         state: data.state || null,
