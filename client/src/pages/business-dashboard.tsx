@@ -262,7 +262,7 @@ export default function BusinessDashboard() {
   }, [business]);
 
   useEffect(() => {
-    if (businessCategories) {
+    if (businessCategories && Array.isArray(businessCategories)) {
       setSelectedCategories(businessCategories.map((cat: any) => cat.id));
     }
   }, [businessCategories]);
@@ -477,25 +477,25 @@ export default function BusinessDashboard() {
                       <div className="flex justify-between text-sm mb-2">
                         <span className="text-miun-text-secondary">Alcance Potencial</span>
                         <span className="text-white">
-                          {currentMetrics.clicks > 0 ? 
-                            ((currentMetrics.calls / currentMetrics.clicks) * 100).toFixed(1) + '%' : 
+                          {(currentMetrics?.clicks || 0) > 0 ? 
+                            (((currentMetrics?.calls || 0) / (currentMetrics?.clicks || 1)) * 100).toFixed(1) + '%' : 
                             '0%'
                           }
                         </span>
                       </div>
-                      <Progress value={currentMetrics.clicks > 0 ? (currentMetrics.calls / currentMetrics.clicks) * 100 : 0} className="h-2" />
+                      <Progress value={(currentMetrics?.clicks || 0) > 0 ? ((currentMetrics?.calls || 0) / (currentMetrics?.clicks || 1)) * 100 : 0} className="h-2" />
                     </div>
                     <div>
                       <div className="flex justify-between text-sm mb-2">
                         <span className="text-miun-text-secondary">Engajamento</span>
                         <span className="text-white">
-                          {currentMetrics.views > 0 ? 
-                            ((currentMetrics.clicks / currentMetrics.views) * 100).toFixed(1) + '%' : 
+                          {(currentMetrics?.views || 0) > 0 ? 
+                            (((currentMetrics?.clicks || 0) / (currentMetrics?.views || 1)) * 100).toFixed(1) + '%' : 
                             '0%'
                           }
                         </span>
                       </div>
-                      <Progress value={currentMetrics.views > 0 ? (currentMetrics.clicks / currentMetrics.views) * 100 : 0} className="h-2" />
+                      <Progress value={(currentMetrics?.views || 0) > 0 ? ((currentMetrics?.clicks || 0) / (currentMetrics?.views || 1)) * 100 : 0} className="h-2" />
                     </div>
                   </div>
                 </CardContent>
@@ -793,8 +793,8 @@ export default function BusinessDashboard() {
                     <Target className="w-8 h-8 text-miun-orange mx-auto mb-2" />
                     <h3 className="text-lg font-semibold text-white mb-1">Taxa de Conversão</h3>
                     <p className="text-2xl font-bold text-miun-orange">
-                      {currentMetrics.clicks > 0 ? 
-                        ((currentMetrics.calls / currentMetrics.clicks) * 100).toFixed(1) + '%' : 
+                      {(currentMetrics?.clicks || 0) > 0 ? 
+                        (((currentMetrics?.calls || 0) / (currentMetrics?.clicks || 1)) * 100).toFixed(1) + '%' : 
                         '0%'
                       }
                     </p>
@@ -804,8 +804,8 @@ export default function BusinessDashboard() {
                     <MousePointer className="w-8 h-8 text-miun-pink mx-auto mb-2" />
                     <h3 className="text-lg font-semibold text-white mb-1">CTR</h3>
                     <p className="text-2xl font-bold text-miun-pink">
-                      {currentMetrics.views > 0 ? 
-                        ((currentMetrics.clicks / currentMetrics.views) * 100).toFixed(1) + '%' : 
+                      {(currentMetrics?.views || 0) > 0 ? 
+                        (((currentMetrics?.clicks || 0) / (currentMetrics?.views || 1)) * 100).toFixed(1) + '%' : 
                         '0%'
                       }
                     </p>
@@ -1186,7 +1186,7 @@ export default function BusinessDashboard() {
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    {categories?.map((category: any) => {
+                    {(categories && Array.isArray(categories)) ? categories.map((category: any) => {
                       const isSelected = selectedCategories.includes(category.id);
                       return (
                         <div 
@@ -1232,7 +1232,7 @@ export default function BusinessDashboard() {
                           </div>
                         </div>
                       );
-                    })}
+                    }) : null}
                   </div>
                   
                   <div className="pt-4 border-t border-miun-border">
@@ -1243,7 +1243,7 @@ export default function BusinessDashboard() {
                       </span>
                     </div>
                     <div className="flex flex-wrap gap-2">
-                      {businessCategories?.map((category: any) => (
+                      {(businessCategories && Array.isArray(businessCategories)) ? businessCategories.map((category: any) => (
                         <div key={category.id} className="inline-flex items-center px-3 py-1 rounded-full bg-miun-orange/20 border border-miun-orange text-miun-orange text-sm">
                           {category.name}
                           <X 
@@ -1253,7 +1253,7 @@ export default function BusinessDashboard() {
                             }}
                           />
                         </div>
-                      ))}
+                      )) : null}
                     </div>
                   </div>
                   
@@ -1474,15 +1474,44 @@ export default function BusinessDashboard() {
                         const files = Array.from(e.target.files || []);
                         files.forEach(file => {
                           if (businessPhotos.length < 6) {
-                            const reader = new FileReader();
-                            reader.onload = (event) => {
-                              if (event.target?.result) {
-                                setBusinessPhotos(prev => [...prev, event.target.result as string]);
+                            // Compress image before adding
+                            const canvas = document.createElement('canvas');
+                            const ctx = canvas.getContext('2d');
+                            const img = new Image();
+                            
+                            img.onload = () => {
+                              // Calculate new dimensions (max 800x600)
+                              let { width, height } = img;
+                              const maxWidth = 800;
+                              const maxHeight = 600;
+                              
+                              if (width > height) {
+                                if (width > maxWidth) {
+                                  height = (height * maxWidth) / width;
+                                  width = maxWidth;
+                                }
+                              } else {
+                                if (height > maxHeight) {
+                                  width = (width * maxHeight) / height;
+                                  height = maxHeight;
+                                }
                               }
+                              
+                              canvas.width = width;
+                              canvas.height = height;
+                              
+                              // Draw and compress
+                              ctx?.drawImage(img, 0, 0, width, height);
+                              const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.7);
+                              
+                              setBusinessPhotos(prev => [...prev, compressedDataUrl]);
                             };
-                            reader.readAsDataURL(file);
+                            
+                            img.src = URL.createObjectURL(file);
                           }
                         });
+                        // Clear the input
+                        e.target.value = '';
                       }}
                     />
                     <Button 
