@@ -484,7 +484,7 @@ export default function BusinessDetailsMobile() {
                     className="w-full bg-gradient-to-r from-orange-500 to-pink-500 hover:from-orange-600 hover:to-pink-600 text-white border-0"
                   >
                     <Star className="w-4 h-4 mr-2" />
-                    {userReview ? 'Editar avaliação' : 'Escrever avaliação'}
+                    {userReview ? 'Editar avaliação' : 'Nova avaliação'}
                   </Button>
                 </div>
               ) : (
@@ -499,7 +499,7 @@ export default function BusinessDetailsMobile() {
                     className="bg-gradient-to-r from-orange-500 to-pink-500 hover:from-orange-600 hover:to-pink-600 text-white border-0"
                   >
                     <Star className="w-4 h-4 mr-2" />
-                    Escrever avaliação
+                    Nova avaliação
                   </Button>
                 </div>
               )}

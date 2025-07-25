@@ -133,7 +133,7 @@ export function ReviewForm({ businessId, onSuccess, onCancel, existingReview }: 
           <MessageCircle className="w-4 h-4 text-orange-400" />
         </div>
         <h3 className="text-white font-semibold">
-          {existingReview ? "Editar Avaliação" : "Avaliar este negócio"}
+          {existingReview ? "Editar Avaliação" : "Nova avaliação"}
         </h3>
       </div>
 
@@ -179,7 +179,7 @@ export function ReviewForm({ businessId, onSuccess, onCancel, existingReview }: 
             value={comment}
             onChange={(e) => setComment(e.target.value)}
             placeholder="Compartilhe sua experiência..."
-            className="bg-black border-miun-border/30 text-white placeholder:text-miun-text-secondary/60 resize-none h-20 focus:bg-black"
+            className="bg-black/40 border border-orange-500/30 text-white placeholder:text-miun-text-secondary/60 resize-none h-20 focus:bg-black/60 focus:border-orange-400 focus:ring-2 focus:ring-orange-400/20 rounded-xl"
             maxLength={500}
           />
           <div className="flex justify-between text-xs text-miun-text-secondary/60">

@@ -357,7 +357,7 @@ export default function BusinessDetails() {
                       className="bg-gradient-to-r from-orange-500 to-pink-500 hover:from-orange-600 hover:to-pink-600 text-white"
                     >
                       <Star className="w-4 h-4 mr-2" />
-                      {userReview ? 'Editar avaliação' : 'Escrever avaliação'}
+                      {userReview ? 'Editar avaliação' : 'Nova avaliação'}
                     </Button>
                   </CardTitle>
                 </CardHeader>
