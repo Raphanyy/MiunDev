@@ -8,19 +8,31 @@ import uploadRoutes from "./routes/upload";
 import businessRoutes from "./routes/business";
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Auth routes
+  // ========================================
+  // SISTEMA DE ROTAS ORGANIZADAS - MIUN
+  // ========================================
+  
+  // 1. AUTENTICAÇÃO DE USUÁRIOS CONSUMIDORES
+  // Funções: login, registro, logout, verificação de sessão
   app.use("/api/auth", authRoutes);
   
-  // Profile routes
+  // 2. GERENCIAMENTO DE PERFIL DO USUÁRIO
+  // Funções: dados do perfil, preferências, atualizações
   app.use("/api/profile", profileRoutes);
   
-  // Upload routes
+  // 3. SISTEMA DE UPLOAD DE ARQUIVOS
+  // Funções: upload de imagens, gerenciamento de mídia
   app.use("/api/upload", uploadRoutes);
   
-  // Business routes
+  // 4. SISTEMA EMPRESARIAL COMPLETO
+  // Funções: autenticação empresarial, dashboard, gestão completa
   app.use("/api/business", businessRoutes);
 
-  // Categories
+  // ========================================
+  // 5. SISTEMA DE CATEGORIAS
+  // ========================================
+  
+  // Listar todas as categorias disponíveis
   app.get("/api/categories", async (req, res) => {
     try {
       const categories = await storage.getCategories();
