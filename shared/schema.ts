@@ -235,8 +235,6 @@ export type InsertUserCategory = typeof userCategories.$inferInsert;
 // Business types
 export type BusinessUser = typeof businessUsers.$inferSelect;
 export type InsertBusinessUser = z.infer<typeof insertBusinessUserSchema>;
-export type BusinessRegisterData = z.infer<typeof businessRegisterSchema>;
-export type BusinessLoginData = z.infer<typeof businessLoginSchema>;
 
 export type BusinessMetrics = typeof businessMetrics.$inferSelect;
 export type InsertBusinessMetrics = z.infer<typeof insertBusinessMetricsSchema>;

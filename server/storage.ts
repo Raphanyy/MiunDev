@@ -103,12 +103,16 @@ export class MemStorage implements IStorage {
   private favorites: Map<number, Favorite>;
   private reviews: Map<number, Review>;
   private userCategories: Map<number, UserCategory>;
+  private businessUsers: Map<number, BusinessUser>;
+  private businessMetrics: Map<number, BusinessMetrics>;
   private currentUserId: number;
   private currentCategoryId: number;
   private currentSubcategoryId: number;
   private currentBusinessId: number;
   private currentFavoriteId: number;
   private currentReviewId: number;
+  private currentBusinessUserId: number;
+  private currentBusinessMetricsId: number;
   private currentUserCategoryId: number;
 
   constructor() {
@@ -119,12 +123,16 @@ export class MemStorage implements IStorage {
     this.favorites = new Map();
     this.reviews = new Map();
     this.userCategories = new Map();
+    this.businessUsers = new Map();
+    this.businessMetrics = new Map();
     this.currentUserId = 1;
     this.currentCategoryId = 1;
     this.currentSubcategoryId = 1;
     this.currentBusinessId = 1;
     this.currentFavoriteId = 1;
     this.currentReviewId = 1;
+    this.currentBusinessUserId = 1;
+    this.currentBusinessMetricsId = 1;
     this.currentUserCategoryId = 1;
 
     this.seedData();
@@ -476,6 +484,74 @@ export class MemStorage implements IStorage {
       .filter(business => business.rating && parseFloat(business.rating) >= 4.0)
       .sort((a, b) => parseFloat(b.rating || '0') - parseFloat(a.rating || '0'))
       .slice(0, 6);
+  }
+
+  // Business Users methods
+  async getBusinessUser(id: number): Promise<BusinessUser | undefined> {
+    return this.businessUsers.get(id);
+  }
+
+  async getBusinessUserByEmail(email: string): Promise<BusinessUser | undefined> {
+    return Array.from(this.businessUsers.values()).find(
+      (user) => user.email === email
+    );
+  }
+
+  async createBusinessUser(insertBusinessUser: InsertBusinessUser): Promise<BusinessUser> {
+    const businessUser: BusinessUser = {
+      id: this.currentBusinessUserId++,
+      email: insertBusinessUser.email,
+      password: insertBusinessUser.password,
+      businessName: insertBusinessUser.businessName,
+      ownerName: insertBusinessUser.ownerName,
+      phone: insertBusinessUser.phone,
+      cnpj: insertBusinessUser.cnpj || null,
+      isActive: true,
+      createdAt: new Date(),
+    };
+    this.businessUsers.set(businessUser.id, businessUser);
+    return businessUser;
+  }
+
+  async updateBusinessUser(id: number, updates: Partial<BusinessUser>): Promise<BusinessUser | undefined> {
+    const businessUser = this.businessUsers.get(id);
+    if (!businessUser) return undefined;
+    
+    const updatedBusinessUser = { ...businessUser, ...updates };
+    this.businessUsers.set(id, updatedBusinessUser);
+    return updatedBusinessUser;
+  }
+
+  // Business Metrics methods
+  async getBusinessMetrics(businessUserId: number): Promise<BusinessMetrics | undefined> {
+    return Array.from(this.businessMetrics.values())
+      .find(metrics => metrics.businessId === businessUserId);
+  }
+
+  async createBusinessMetrics(insertMetrics: InsertBusinessMetrics): Promise<BusinessMetrics> {
+    const metrics: BusinessMetrics = {
+      id: this.currentBusinessMetricsId++,
+      businessId: insertMetrics.businessId || null,
+      views: insertMetrics.views || null,
+      clicks: insertMetrics.clicks || null,
+      calls: insertMetrics.calls || null,
+      websiteVisits: insertMetrics.websiteVisits || null,
+      favoritesCount: insertMetrics.favoritesCount || null,
+      reviewsReceived: insertMetrics.reviewsReceived || null,
+      date: new Date(),
+    };
+    this.businessMetrics.set(metrics.id, metrics);
+    return metrics;
+  }
+
+  async updateBusinessMetrics(businessUserId: number, updates: Partial<BusinessMetrics>): Promise<BusinessMetrics | undefined> {
+    const metrics = Array.from(this.businessMetrics.values())
+      .find(m => m.businessId === businessUserId);
+    if (!metrics) return undefined;
+    
+    const updatedMetrics = { ...metrics, ...updates };
+    this.businessMetrics.set(metrics.id, updatedMetrics);
+    return updatedMetrics;
   }
 }
 
