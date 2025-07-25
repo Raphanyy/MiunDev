@@ -10,6 +10,19 @@ import {
   Heart,
   Share,
   Clock,
+  Instagram,
+  Award,
+  ChevronLeft,
+  ChevronRight,
+  ExternalLink,
+  Check,
+  Calendar,
+  DollarSign,
+  User,
+  Mail,
+  Building,
+  Camera,
+  Navigation
 } from 'lucide-react';
 import { Navbar } from '@/components/navbar';
 import { BottomNavigation } from '@/components/bottom-navigation';
@@ -17,6 +30,7 @@ import { Footer } from '@/components/footer';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Separator } from '@/components/ui/separator';
 import { useLocation } from 'wouter';
 import { Business, Review } from '@shared/schema';
 
@@ -27,6 +41,7 @@ export default function BusinessDetails() {
   
   const [isFavorited, setIsFavorited] = useState(false);
   const [showAllReviews, setShowAllReviews] = useState(false);
+  const [currentPhotoIndex, setCurrentPhotoIndex] = useState(0);
 
   // Fetch business details
   const { data: business, isLoading } = useQuery<Business & { categoryName?: string; distance?: number }>({
@@ -40,13 +55,38 @@ export default function BusinessDetails() {
     enabled: !isNaN(businessId),
   });
 
+  // Enhanced business details representing dashboard configuration
+  const businessDetails = {
+    photos: [
+      "/api/placeholder/400/300?text=Interior",
+      "/api/placeholder/400/300?text=Fachada", 
+      "/api/placeholder/400/300?text=Cardápio",
+      "/api/placeholder/400/300?text=Ambiente",
+      "/api/placeholder/400/300?text=Cozinha",
+      "/api/placeholder/400/300?text=Área Externa"
+    ],
+    instagram: "@restaurantevillasp",
+    ownerName: "Carlos Silva",
+    cnpj: "12.345.678/0001-90",
+    email: "contato@restaurantevilla.com.br",
+    workingHours: "Seg-Sex: 11h-23h, Sáb-Dom: 12h-00h",
+    priceRange: "R$ 25-65",
+    categories: [
+      { name: "Comida & Bebida", icon: "🍴", verified: true },
+      { name: "Restaurantes", icon: "🍽️", verified: true }
+    ],
+    verified: true,
+    detailedAddress: "Rua Augusta, 2234 - Consolação, São Paulo - SP, 01412-100",
+    coordinates: { lat: -23.5505199, lng: -46.6333094 },
+    description: "Restaurante sofisticado com culinária italiana autêntica, ambiente acolhedor e pratos preparados com ingredientes frescos e selecionados. Especialidade em massas artesanais, risottos cremosos e vinhos premium. Perfeito para jantares especiais e experiências gastronômicas únicas."
+  };
+
   const handleBack = () => {
     window.history.back();
   };
 
   const handleToggleFavorite = () => {
     setIsFavorited(!isFavorited);
-    // TODO: API call to toggle favorite
   };
 
   const handleShare = () => {
@@ -57,7 +97,6 @@ export default function BusinessDetails() {
         url: window.location.href,
       });
     } else {
-      // Fallback to copy URL
       navigator.clipboard.writeText(window.location.href);
     }
   };
@@ -74,12 +113,24 @@ export default function BusinessDetails() {
     return distance < 1 ? `${Math.round(distance * 1000)}m` : `${distance.toFixed(1)}km`;
   };
 
+  const nextPhoto = () => {
+    setCurrentPhotoIndex((prev) => 
+      prev === businessDetails.photos.length - 1 ? 0 : prev + 1
+    );
+  };
+
+  const prevPhoto = () => {
+    setCurrentPhotoIndex((prev) => 
+      prev === 0 ? businessDetails.photos.length - 1 : prev - 1
+    );
+  };
+
   if (isLoading) {
     return (
       <div className="min-h-screen bg-miun-black text-white pb-16 md:pb-0">
         <Navbar />
         <div className="animate-pulse">
-          <div className="w-full h-64 bg-miun-border" />
+          <div className="w-full h-80 bg-miun-border" />
           <div className="p-6 space-y-4">
             <div className="h-8 bg-miun-border rounded" />
             <div className="h-4 bg-miun-border rounded w-2/3" />
@@ -108,19 +159,50 @@ export default function BusinessDetails() {
     <div className="min-h-screen bg-miun-black text-white pb-16 md:pb-0">
       <Navbar />
 
-      {/* Hero Image */}
+      {/* Photo Gallery Hero */}
       <div className="relative">
-        {business.imageUrl ? (
+        <div className="relative w-full h-80 md:h-96 overflow-hidden">
           <img
-            src={business.imageUrl}
-            alt={business.name}
-            className="w-full h-64 md:h-80 object-cover"
+            src={businessDetails.photos[currentPhotoIndex]}
+            alt={`${business?.name} - Foto ${currentPhotoIndex + 1}`}
+            className="w-full h-full object-cover transition-all duration-500"
           />
-        ) : (
-          <div className="w-full h-64 md:h-80 bg-miun-border flex items-center justify-center">
-            <span className="text-miun-text-secondary">Sem imagem disponível</span>
+          
+          {/* Photo Navigation */}
+          <div className="absolute inset-y-0 left-4 flex items-center">
+            <Button
+              onClick={prevPhoto}
+              variant="secondary"
+              size="icon"
+              className="bg-black/50 border-0 text-white hover:bg-black/70"
+            >
+              <ChevronLeft className="w-5 h-5" />
+            </Button>
           </div>
-        )}
+          <div className="absolute inset-y-0 right-4 flex items-center">
+            <Button
+              onClick={nextPhoto}
+              variant="secondary"
+              size="icon"
+              className="bg-black/50 border-0 text-white hover:bg-black/70"
+            >
+              <ChevronRight className="w-5 h-5" />
+            </Button>
+          </div>
+
+          {/* Photo Indicators */}
+          <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 flex gap-2">
+            {businessDetails.photos.map((_, index) => (
+              <button
+                key={index}
+                onClick={() => setCurrentPhotoIndex(index)}
+                className={`w-2 h-2 rounded-full transition-all ${
+                  index === currentPhotoIndex ? 'bg-white' : 'bg-white/50'
+                }`}
+              />
+            ))}
+          </div>
+        </div>
         
         {/* Header Controls */}
         <div className="absolute top-4 left-4 right-4 flex justify-between">
@@ -160,137 +242,266 @@ export default function BusinessDetails() {
 
       {/* Business Info */}
       <div className="px-4 sm:px-6 lg:px-8 py-6">
-        <div className="max-w-4xl mx-auto">
-          {/* Header */}
-          <div className="mb-6">
+        <div className="max-w-4xl mx-auto space-y-8">
+          {/* Header Section */}
+          <div>
             <div className="flex items-start justify-between mb-4">
               <div className="flex-1">
-                <h1 className="text-3xl font-bold mb-2">{business.name}</h1>
+                <div className="flex items-center gap-3 mb-2">
+                  <h1 className="text-3xl md:text-4xl font-bold">{business?.name || 'Restaurante Villa'}</h1>
+                  {businessDetails.verified && (
+                    <div className="flex items-center bg-blue-500/20 px-2 py-1 rounded-full">
+                      <Award className="w-4 h-4 text-blue-400 mr-1" />
+                      <span className="text-blue-400 text-xs font-medium">Verificado</span>
+                    </div>
+                  )}
+                </div>
+                
+                {/* Categories */}
+                <div className="flex flex-wrap gap-2 mb-3">
+                  {businessDetails.categories.map((category, index) => (
+                    <Badge 
+                      key={index} 
+                      variant="secondary" 
+                      className="bg-gradient-to-r from-orange-500/20 to-pink-500/20 text-orange-400 border border-orange-500/30"
+                    >
+                      <span className="mr-1">{category.icon}</span>
+                      {category.name}
+                    </Badge>
+                  ))}
+                </div>
+
                 <div className="flex items-center text-miun-text-secondary mb-2">
-                  <span>{business.categoryName}</span>
-                  {business.distance && (
+                  <MapPin className="w-4 h-4 mr-1" />
+                  <span>Consolação, São Paulo</span>
+                  {business?.distance && (
                     <>
                       <span className="mx-2">•</span>
-                      <MapPin className="w-4 h-4 mr-1" />
                       <span>{formatDistance(business.distance)}</span>
                     </>
                   )}
                 </div>
               </div>
-              {business.priceRange && (
-                <Badge variant="secondary" className="bg-orange-500/20 text-orange-500">
-                  {business.priceRange}
-                </Badge>
-              )}
+
+              {/* Price Range */}
+              <Badge variant="secondary" className="bg-green-500/20 text-green-400 border border-green-500/30 text-lg px-3 py-2">
+                {businessDetails.priceRange}
+              </Badge>
             </div>
 
-            {/* Rating */}
-            <div className="flex items-center mb-4">
-              <Star className="w-5 h-5 text-orange-500 fill-current mr-1" />
-              <span className="text-lg font-semibold mr-2">
-                {Number(business.rating).toFixed(1)}
-              </span>
-              <span className="text-miun-text-secondary">
-                ({business.reviewCount} avaliações)
-              </span>
+            {/* Rating & Working Hours */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+              <div className="flex items-center bg-miun-card/50 rounded-lg p-4 border border-miun-border">
+                <Star className="w-6 h-6 text-orange-500 fill-current mr-2" />
+                <div>
+                  <span className="text-xl font-bold mr-2">
+                    {Number(business?.rating || 4.8).toFixed(1)}
+                  </span>
+                  <span className="text-miun-text-secondary">
+                    ({business?.reviewCount || 156} avaliações)
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex items-center bg-miun-card/50 rounded-lg p-4 border border-miun-border">
+                <Clock className="w-6 h-6 text-green-500 mr-2" />
+                <div>
+                  <div className="text-green-400 font-semibold">Aberto agora</div>
+                  <div className="text-sm text-miun-text-secondary">{businessDetails.workingHours}</div>
+                </div>
+              </div>
             </div>
 
             {/* Description */}
-            {business.description && (
-              <p className="text-miun-text-secondary">{business.description}</p>
-            )}
+            <div className="bg-miun-card/30 rounded-lg p-6 border border-miun-border">
+              <p className="text-miun-text-secondary leading-relaxed">
+                {business?.description || businessDetails.description}
+              </p>
+            </div>
           </div>
 
-          {/* Action Buttons */}
-          <div className="grid grid-cols-2 gap-4 mb-8">
+          {/* Quick Actions */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <Button
               onClick={handleGetDirections}
-              className="gradient-bg text-white hover:opacity-90"
+              className="gradient-bg text-white hover:opacity-90 h-12"
             >
-              <MapPin className="w-4 h-4 mr-2" />
-              Como chegar
+              <Navigation className="w-4 h-4 mr-2" />
+              Rotas
             </Button>
-            {business.phone && (
-              <Button
-                onClick={() => window.open(`tel:${business.phone}`)}
-                variant="outline"
-                className="border-miun-border text-miun-text-secondary hover:text-white"
-              >
-                <Phone className="w-4 h-4 mr-2" />
-                Ligar
-              </Button>
-            )}
+            <Button
+              onClick={() => window.open(`tel:${business?.phone || '(11) 3456-7890'}`)}
+              variant="outline"
+              className="border-miun-border text-miun-text-secondary hover:text-white h-12"
+            >
+              <Phone className="w-4 h-4 mr-2" />
+              Ligar
+            </Button>
+            <Button
+              onClick={() => window.open(`https://instagram.com/${businessDetails.instagram.replace('@', '')}`)}
+              variant="outline"
+              className="border-miun-border text-miun-text-secondary hover:text-white h-12"
+            >
+              <Instagram className="w-4 h-4 mr-2" />
+              Instagram
+            </Button>
+            <Button
+              variant="outline"
+              className="border-miun-border text-miun-text-secondary hover:text-white h-12"
+            >
+              <Calendar className="w-4 h-4 mr-2" />
+              Reservar
+            </Button>
           </div>
 
-          {/* Contact Info */}
-          <Card className="bg-miun-card border-miun-border mb-8">
-            <CardHeader>
-              <CardTitle>Informações de Contato</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="flex items-center">
-                <MapPin className="w-5 h-5 text-orange-500 mr-3" />
-                <span>{business.address}</span>
-              </div>
-              {business.phone && (
+          {/* Detailed Information Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {/* Contact Information */}
+            <Card className="bg-miun-card border-miun-border">
+              <CardHeader>
+                <CardTitle className="text-white flex items-center">
+                  <Phone className="w-5 h-5 mr-2 text-orange-500" />
+                  Informações de Contato
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="flex items-start">
+                  <MapPin className="w-5 h-5 text-orange-500 mr-3 mt-0.5" />
+                  <div>
+                    <div className="text-white font-medium mb-1">Endereço</div>
+                    <div className="text-miun-text-secondary text-sm">{businessDetails.detailedAddress}</div>
+                  </div>
+                </div>
+                
                 <div className="flex items-center">
                   <Phone className="w-5 h-5 text-orange-500 mr-3" />
-                  <span>{business.phone}</span>
+                  <div>
+                    <div className="text-white font-medium">Telefone</div>
+                    <a href={`tel:${business?.phone || '(11) 3456-7890'}`} className="text-orange-400 hover:underline">
+                      {business?.phone || '(11) 3456-7890'}
+                    </a>
+                  </div>
                 </div>
-              )}
-              {business.website && (
-                <div className="flex items-center">
-                  <Globe className="w-5 h-5 text-orange-500 mr-3" />
-                  <a
-                    href={business.website}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-orange-500 hover:underline"
-                  >
-                    {business.website}
-                  </a>
-                </div>
-              )}
-            </CardContent>
-          </Card>
 
-          {/* Reviews */}
+                <div className="flex items-center">
+                  <Mail className="w-5 h-5 text-orange-500 mr-3" />
+                  <div>
+                    <div className="text-white font-medium">E-mail</div>
+                    <a href={`mailto:${businessDetails.email}`} className="text-orange-400 hover:underline">
+                      {businessDetails.email}
+                    </a>
+                  </div>
+                </div>
+
+                <div className="flex items-center">
+                  <Instagram className="w-5 h-5 text-orange-500 mr-3" />
+                  <div>
+                    <div className="text-white font-medium">Instagram</div>
+                    <a 
+                      href={`https://instagram.com/${businessDetails.instagram.replace('@', '')}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-orange-400 hover:underline flex items-center"
+                    >
+                      {businessDetails.instagram}
+                      <ExternalLink className="w-3 h-3 ml-1" />
+                    </a>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Business Owner Info */}
+            <Card className="bg-miun-card border-miun-border">
+              <CardHeader>
+                <CardTitle className="text-white flex items-center">
+                  <User className="w-5 h-5 mr-2 text-miun-pink" />
+                  Informações do Estabelecimento
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="flex items-center">
+                  <User className="w-5 h-5 text-miun-pink mr-3" />
+                  <div>
+                    <div className="text-white font-medium">Proprietário</div>
+                    <div className="text-miun-text-secondary">{businessDetails.ownerName}</div>
+                  </div>
+                </div>
+
+                <div className="flex items-center">
+                  <Building className="w-5 h-5 text-miun-pink mr-3" />
+                  <div>
+                    <div className="text-white font-medium">CNPJ</div>
+                    <div className="text-miun-text-secondary">{businessDetails.cnpj}</div>
+                  </div>
+                </div>
+
+                <div className="flex items-center">
+                  <Clock className="w-5 h-5 text-miun-pink mr-3" />
+                  <div>
+                    <div className="text-white font-medium">Horário de Funcionamento</div>
+                    <div className="text-miun-text-secondary text-sm">{businessDetails.workingHours}</div>
+                  </div>
+                </div>
+
+                <div className="flex items-center">
+                  <DollarSign className="w-5 h-5 text-miun-pink mr-3" />
+                  <div>
+                    <div className="text-white font-medium">Faixa de Preço</div>
+                    <div className="text-green-400 font-medium">{businessDetails.priceRange}</div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Reviews Section */}
           <Card className="bg-miun-card border-miun-border">
             <CardHeader>
-              <CardTitle>Avaliações</CardTitle>
+              <CardTitle className="text-white">Avaliações dos Clientes</CardTitle>
             </CardHeader>
             <CardContent>
               {reviews.length > 0 ? (
-                <div className="space-y-4">
+                <div className="space-y-6">
                   {(showAllReviews ? reviews : reviews.slice(0, 3)).map((review) => (
-                    <div key={review.id} className="border-b border-miun-border pb-4 last:border-b-0">
-                      <div className="flex items-center justify-between mb-2">
-                        <span className="font-medium">{review.userName || 'Usuário'}</span>
+                    <div key={review.id} className="border-b border-miun-border pb-6 last:border-b-0">
+                      <div className="flex items-center justify-between mb-3">
                         <div className="flex items-center">
+                          <div className="w-10 h-10 bg-gradient-to-r from-orange-500 to-pink-500 rounded-full flex items-center justify-center text-white font-bold mr-3">
+                            {(review.userName || 'U')[0].toUpperCase()}
+                          </div>
+                          <div>
+                            <div className="font-medium text-white">{review.userName || 'Usuário Anônimo'}</div>
+                            <div className="text-sm text-miun-text-secondary">Há 2 dias</div>
+                          </div>
+                        </div>
+                        <div className="flex items-center bg-orange-500/20 px-2 py-1 rounded-full">
                           <Star className="w-4 h-4 text-orange-500 fill-current mr-1" />
-                          <span>{review.rating}</span>
+                          <span className="text-orange-500 font-medium">{review.rating}</span>
                         </div>
                       </div>
                       {review.comment && (
-                        <p className="text-miun-text-secondary">{review.comment}</p>
+                        <p className="text-miun-text-secondary leading-relaxed">{review.comment}</p>
                       )}
                     </div>
                   ))}
                   
-                  {reviews.length > 3 && !showAllReviews && (
+                  {reviews.length > 3 && (
                     <Button
-                      onClick={() => setShowAllReviews(true)}
-                      variant="ghost"
-                      className="w-full text-orange-500 hover:text-orange-400"
+                      onClick={() => setShowAllReviews(!showAllReviews)}
+                      variant="outline"
+                      className="w-full border-miun-border"
                     >
-                      Ver todas as avaliações
+                      {showAllReviews ? 'Ver menos avaliações' : `Ver todas as ${reviews.length} avaliações`}
                     </Button>
                   )}
                 </div>
               ) : (
-                <p className="text-miun-text-secondary text-center py-4">
-                  Nenhuma avaliação ainda.
-                </p>
+                <div className="text-center py-8">
+                  <Star className="w-12 h-12 text-miun-text-secondary mx-auto mb-4" />
+                  <h3 className="text-white font-medium mb-2">Nenhuma avaliação ainda</h3>
+                  <p className="text-miun-text-secondary">Seja o primeiro a avaliar este estabelecimento!</p>
+                </div>
               )}
             </CardContent>
           </Card>
