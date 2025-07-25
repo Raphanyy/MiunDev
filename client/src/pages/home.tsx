@@ -256,6 +256,38 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Melhores Experiências Section */}
+      <section className="py-16 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto">
+          <div className="flex items-center justify-between mb-12">
+            <div>
+              <h3 className="text-3xl font-bold gradient-text mb-2">Melhores Experiências</h3>
+              <p className="text-miun-text-secondary">Negócios com as melhores avaliações da região</p>
+            </div>
+            <button 
+              onClick={() => setLocation('/app/search')}
+              className="text-orange-500 hover:text-orange-400 font-medium text-sm transition-all duration-200 hover:underline flex items-center gap-1"
+            >
+              Ver todos
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {featuredBusinesses.slice(0, 6).map((business) => (
+              <BusinessCard
+                key={business.id}
+                business={business}
+                onClick={() => handleBusinessClick(business.id)}
+                onToggleFavorite={() => handleToggleFavorite(business.id)}
+              />
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* Categories Section */}
       <section className="py-12 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto">
@@ -334,34 +366,7 @@ export default function Home() {
         </section>
       )}
 
-      {/* Principais Destaques Section */}
-      <section className="py-16 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto">
-          <div className="flex items-center justify-between mb-12">
-            <div>
-              <h3 className="text-3xl font-bold gradient-text mb-2">Principais Destaques</h3>
-              <p className="text-miun-text-secondary">Negócios em destaque na sua região</p>
-            </div>
-            <button className="text-orange-500 hover:text-orange-400 font-medium text-sm transition-all duration-200 hover:underline flex items-center gap-1">
-              Ver todos
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-              </svg>
-            </button>
-          </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {featuredBusinesses.slice(0, 6).map((business) => (
-              <BusinessCard
-                key={business.id}
-                business={business}
-                onClick={() => handleBusinessClick(business.id)}
-                onToggleFavorite={() => handleToggleFavorite(business.id)}
-              />
-            ))}
-          </div>
-        </div>
-      </section>
 
       {/* Stats Section */}
       <section className="py-16 px-4 sm:px-6 lg:px-8 bg-miun-card/30">
