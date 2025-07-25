@@ -208,11 +208,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // For now, use demo user ID (since we're using the existing auth system)
       const userId = 1; // Demo user ID matching the current system
 
-      // Check if user already reviewed this business
-      const existingReview = await storage.getUserReview(userId, businessId);
-      if (existingReview) {
-        return res.status(400).json({ message: "Você já avaliou este negócio" });
-      }
+      // Allow updating existing review instead of blocking
+      // const existingReview = await storage.getUserReview(userId, businessId);
+      // if (existingReview) {
+      //   return res.status(400).json({ message: "Você já avaliou este negócio" });
+      // }
 
       // Validate review data
       const reviewData = createReviewSchema.parse({
@@ -235,6 +235,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Dados de avaliação inválidos" });
       }
       res.status(500).json({ message: "Failed to create review" });
+    }
+  });
+
+  app.delete("/api/businesses/:id/reviews", async (req, res) => {
+    try {
+      const businessId = parseInt(req.params.id);
+      if (isNaN(businessId)) {
+        return res.status(400).json({ message: "Invalid business ID" });
+      }
+
+      // Use demo user ID
+      const userId = 1;
+
+      // Check if user has a review for this business
+      const existingReview = await storage.getUserReview(userId, businessId);
+      if (!existingReview) {
+        return res.status(404).json({ message: "Avaliação não encontrada" });
+      }
+
+      // Delete the review
+      await storage.deleteReview(userId, businessId);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting review:", error);
+      res.status(500).json({ message: "Failed to delete review" });
     }
   });
 

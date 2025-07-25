@@ -833,7 +833,18 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createReview(review: InsertReview): Promise<Review> {
-    const result = await db.insert(reviews).values(review).returning();
+    // Use upsert to allow updating existing reviews
+    const result = await db.insert(reviews)
+      .values(review)
+      .onConflictDoUpdate({
+        target: [reviews.userId, reviews.businessId],
+        set: {
+          rating: review.rating,
+          comment: review.comment,
+          createdAt: new Date(),
+        }
+      })
+      .returning();
     
     // Update business rating and review count
     await this.updateBusinessRating(review.businessId!);
@@ -846,6 +857,14 @@ export class DatabaseStorage implements IStorage {
       .where(and(eq(reviews.userId, userId), eq(reviews.businessId, businessId)))
       .limit(1);
     return result[0];
+  }
+
+  async deleteReview(userId: number, businessId: number): Promise<void> {
+    await db.delete(reviews)
+      .where(and(eq(reviews.userId, userId), eq(reviews.businessId, businessId)));
+    
+    // Update business rating after deletion
+    await this.updateBusinessRating(businessId);
   }
 
   private async updateBusinessRating(businessId: number): Promise<void> {

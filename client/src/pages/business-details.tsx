@@ -61,6 +61,9 @@ export default function BusinessDetails() {
     enabled: !isNaN(businessId),
   });
 
+  // Check if current user has already reviewed this business (using demo user ID = 1)
+  const userReview = reviews.find(review => review.userId === 1);
+
   // Usar dados reais do negócio do banco de dados
   const businessDetails = {
     photos: business?.photos && business.photos.length > 0 ? business.photos : ["/api/placeholder/400/300?text=Sem+Foto"],
@@ -425,7 +428,9 @@ export default function BusinessDetails() {
                   <div className="w-8 h-8 bg-gradient-to-r from-orange-500/20 to-pink-500/20 rounded-full flex items-center justify-center">
                     <Star className="w-4 h-4 text-orange-400" />
                   </div>
-                  <span className="font-medium">Avaliar este negócio</span>
+                  <span className="font-medium">
+                    {userReview ? "Editar Avaliação" : "Avaliar este negócio"}
+                  </span>
                 </button>
               </div>
             )}
@@ -436,6 +441,11 @@ export default function BusinessDetails() {
                 businessId={business?.id!}
                 onSuccess={() => setShowReviewForm(false)}
                 onCancel={() => setShowReviewForm(false)}
+                existingReview={userReview ? {
+                  id: userReview.id,
+                  rating: userReview.rating,
+                  comment: userReview.comment
+                } : null}
               />
             )}
 

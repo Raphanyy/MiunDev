@@ -10,12 +10,17 @@ interface ReviewFormProps {
   businessId: number;
   onSuccess?: () => void;
   onCancel?: () => void;
+  existingReview?: {
+    id: number;
+    rating: number;
+    comment: string | null;
+  } | null;
 }
 
-export function ReviewForm({ businessId, onSuccess, onCancel }: ReviewFormProps) {
-  const [rating, setRating] = useState(0);
+export function ReviewForm({ businessId, onSuccess, onCancel, existingReview }: ReviewFormProps) {
+  const [rating, setRating] = useState(existingReview?.rating || 0);
   const [hoverRating, setHoverRating] = useState(0);
-  const [comment, setComment] = useState("");
+  const [comment, setComment] = useState(existingReview?.comment || "");
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -61,6 +66,46 @@ export function ReviewForm({ businessId, onSuccess, onCancel }: ReviewFormProps)
     },
   });
 
+  const deleteReviewMutation = useMutation({
+    mutationFn: async () => {
+      const response = await fetch(`/api/businesses/${businessId}/reviews`, {
+        method: 'DELETE',
+      });
+      
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || 'Erro ao excluir avaliação');
+      }
+    },
+    onSuccess: () => {
+      toast({
+        title: "Avaliação excluída!",
+        description: "Sua avaliação foi removida com sucesso.",
+      });
+      
+      // Reset form
+      setRating(0);
+      setComment("");
+      
+      // Refresh data
+      queryClient.invalidateQueries({ queryKey: [`/api/businesses/${businessId}/reviews`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/businesses/${businessId}`] });
+      
+      if (onSuccess) onSuccess();
+    },
+    onError: (error) => {
+      toast({
+        title: "Erro ao excluir avaliação",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleDelete = () => {
+    deleteReviewMutation.mutate();
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     
@@ -85,7 +130,9 @@ export function ReviewForm({ businessId, onSuccess, onCancel }: ReviewFormProps)
         <div className="w-8 h-8 bg-gradient-to-r from-orange-500/20 to-pink-500/20 rounded-full flex items-center justify-center">
           <MessageCircle className="w-4 h-4 text-orange-400" />
         </div>
-        <h3 className="text-white font-semibold">Avaliar este negócio</h3>
+        <h3 className="text-white font-semibold">
+          {existingReview ? "Editar Avaliação" : "Avaliar este negócio"}
+        </h3>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-4">
@@ -159,6 +206,18 @@ export function ReviewForm({ businessId, onSuccess, onCancel }: ReviewFormProps)
             )}
           </Button>
           
+          {existingReview && (
+            <Button
+              type="button"
+              onClick={handleDelete}
+              disabled={deleteReviewMutation.isPending}
+              variant="outline"
+              className="px-6 py-2.5 border-red-500/50 text-red-400 hover:bg-red-500/20 rounded-xl"
+            >
+              {deleteReviewMutation.isPending ? "Excluindo..." : "Excluir"}
+            </Button>
+          )}
+
           {onCancel && (
             <Button
               type="button"
