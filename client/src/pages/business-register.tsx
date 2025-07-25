@@ -30,8 +30,10 @@ export default function BusinessRegister() {
   });
 
   const registerMutation = useMutation({
-    mutationFn: (data: BusinessRegisterData) =>
-      apiRequest('/api/business/auth/register', 'POST', data),
+    mutationFn: async (data: BusinessRegisterData) => {
+      const response = await apiRequest('POST', '/api/business/auth/register', data);
+      return response.json();
+    },
     onSuccess: (data: any) => {
       // Store the token
       localStorage.setItem('businessToken', data.token);

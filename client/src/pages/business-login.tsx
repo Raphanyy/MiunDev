@@ -26,8 +26,10 @@ export default function BusinessLogin() {
   });
 
   const loginMutation = useMutation({
-    mutationFn: (data: BusinessLoginData) =>
-      apiRequest('/api/business/auth/login', 'POST', data),
+    mutationFn: async (data: BusinessLoginData) => {
+      const response = await apiRequest('POST', '/api/business/auth/login', data);
+      return response.json();
+    },
     onSuccess: () => {
       toast({
         title: 'Login realizado!',
