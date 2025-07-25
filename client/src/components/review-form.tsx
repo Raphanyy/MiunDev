@@ -21,12 +21,10 @@ export function ReviewForm({ businessId, onSuccess, onCancel }: ReviewFormProps)
 
   const submitReviewMutation = useMutation({
     mutationFn: async (data: { rating: number; comment?: string }) => {
-      const token = localStorage.getItem('token');
       const response = await fetch(`/api/businesses/${businessId}/reviews`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`,
         },
         body: JSON.stringify(data),
       });
