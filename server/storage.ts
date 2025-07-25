@@ -765,11 +765,11 @@ export class DatabaseStorage implements IStorage {
         ...result[0],
         amenities: amenities.map(a => a.name || ''),
         policies: policies[0] ? {
-          agePolicy: policies[0].agePolicy,
-          cancellationPolicy: policies[0].cancellationPolicy,
-          houseRules: policies[0].houseRules,
-          safetyPolicy: policies[0].safetyPolicy
-        } : undefined,
+          agePolicy: policies[0].agePolicy || policies[0].age_policy,
+          cancellationPolicy: policies[0].cancellationPolicy || policies[0].cancellation_policy,
+          houseRules: policies[0].houseRules || policies[0].house_rules,
+          safetyPolicy: policies[0].safetyPolicy || policies[0].safety_policy
+        } : null,
         faqs: faqs.map(f => ({
           question: f.question || '',
           answer: f.answer || ''
@@ -777,12 +777,15 @@ export class DatabaseStorage implements IStorage {
         hostInfo: hostInfo[0] ? {
           name: hostInfo[0].name,
           bio: hostInfo[0].bio,
-          experienceYears: hostInfo[0].experienceYears,
-          responseTime: hostInfo[0].responseTime,
-          responseRate: hostInfo[0].responseRate,
-          isSuperhostEligible: hostInfo[0].isSuperhostEligible
-        } : undefined
+          experienceYears: hostInfo[0].experienceYears || hostInfo[0].experience_years,
+          responseTime: hostInfo[0].responseTime || hostInfo[0].response_time,
+          responseRate: hostInfo[0].responseRate || hostInfo[0].response_rate,
+          isSuperhostEligible: hostInfo[0].isSuperhostEligible || hostInfo[0].is_superhost_eligible
+        } : null
       };
+
+      // Debug log to check data retrieval
+      console.log(`Debug: Business ${id} - Policies found: ${policies.length}, FAQs found: ${faqs.length}, Host info found: ${hostInfo.length}`);
 
       console.log(`Storage: Extended business data loaded for ${extendedBusiness.name}`);
       return extendedBusiness;
