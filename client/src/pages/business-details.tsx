@@ -499,7 +499,10 @@ export default function BusinessDetails() {
                         <span className="font-medium">Taxa de resposta:</span> {business.hostInfo.responseRate}%
                       </div>
                     )}
-                    
+                    <Button variant="outline" className="w-full mt-4 border-miun-border text-white hover:bg-miun-card/50">
+                      <MessageCircle className="w-4 h-4 mr-2" />
+                      Entrar em contato
+                    </Button>
                   </div>
                 </div>
               </div>
