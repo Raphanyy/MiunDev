@@ -701,7 +701,7 @@ export default function BusinessDashboard() {
                 <CardContent className="space-y-4">
                   <Button variant="outline" className="w-full border-miun-border bg-miun-dark hover:bg-miun-dark/50">
                     <Smartphone className="w-4 h-4 mr-2" />
-                    Gerar QR Code
+                    Gerar Miun Code
                   </Button>
                   <Button variant="outline" className="w-full border-miun-border bg-miun-dark hover:bg-miun-dark/50">
                     <ExternalLink className="w-4 h-4 mr-2" />
