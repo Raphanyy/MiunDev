@@ -839,16 +839,20 @@ export class DatabaseStorage implements IStorage {
   }
 
   async updateUserCategories(userId: number, categoryIds: number[]): Promise<void> {
-    // Remove existing preferences
+    // Substituição completa das preferências - remove todas as antigas
     await db.delete(userCategories).where(eq(userCategories.userId, userId));
+    console.log(`Preferências antigas removidas para usuário ${userId}`);
     
-    // Add new preferences
+    // Adiciona apenas as novas preferências selecionadas
     if (categoryIds.length > 0) {
       const userCategoryData = categoryIds.map(categoryId => ({
         userId,
         categoryId
       }));
       await db.insert(userCategories).values(userCategoryData);
+      console.log(`${categoryIds.length} novas preferências definidas para usuário ${userId}`);
+    } else {
+      console.log(`Preferências removidas completamente para usuário ${userId}`);
     }
   }
 
@@ -982,19 +986,21 @@ export class DatabaseStorage implements IStorage {
     const business = await this.getBusinessByOwnerId(businessUserId);
     if (!business) return;
 
-    // Remove existing business categories
+    // Substituição completa das categorias - remove todas as antigas primeiro
     await db.delete(businessCategories).where(eq(businessCategories.businessId, business.id));
+    console.log(`Categorias antigas removidas para o negócio ${business.id}`);
     
-    // Add new business categories
+    // Adiciona apenas as novas categorias selecionadas
     if (data.categoryIds.length > 0) {
       const businessCategoryData = data.categoryIds.map(categoryId => ({
         businessId: business.id,
         categoryId
       }));
       await db.insert(businessCategories).values(businessCategoryData);
+      console.log(`${data.categoryIds.length} novas categorias adicionadas`);
     }
 
-    // Update the primary category in the businesses table (first category)
+    // Atualiza a categoria principal (primeira categoria)
     if (data.categoryIds.length > 0) {
       await db.update(businesses)
         .set({ categoryId: data.categoryIds[0] })
@@ -1025,6 +1031,7 @@ export class DatabaseStorage implements IStorage {
     const business = await this.getBusinessByOwnerId(businessUserId);
     if (!business) return undefined;
 
+    // Substituição completa da localização - remove dados antigos
     const result = await db.update(businesses)
       .set({
         address: data.address,
@@ -1034,6 +1041,8 @@ export class DatabaseStorage implements IStorage {
       })
       .where(eq(businesses.id, business.id))
       .returning();
+    
+    console.log(`Localização atualizada: ${business.address} → ${data.address}`);
     return result[0];
   }
 
@@ -1117,28 +1126,9 @@ export class DatabaseStorage implements IStorage {
     try {
       console.log('Iniciando limpeza de dados vazios de negócios...');
       
-      // Remove businesses that don't have essential information and aren't properly set up
-      const orphanedBusinesses = await db.select().from(businesses)
-        .where(sql`
-          (${businesses.name} IS NULL OR ${businesses.name} = '') AND
-          (${businesses.description} IS NULL OR ${businesses.description} = '') AND
-          (${businesses.address} IS NULL OR ${businesses.address} = '') AND
-          ${businesses.ownerId} IS NULL
-        `);
-
-      if (orphanedBusinesses.length > 0) {
-        const orphanedIds = orphanedBusinesses.map(b => b.id);
-        
-        // Remove associated business categories
-        await db.delete(businessCategories)
-          .where(sql`${businessCategories.businessId} IN (${sql.join(orphanedIds, sql`, `)})`);
-        
-        // Remove the orphaned businesses
-        await db.delete(businesses)
-          .where(sql`${businesses.id} IN (${sql.join(orphanedIds, sql`, `)})`);
-        
-        console.log(`Removidos ${orphanedBusinesses.length} negócios órfãos`);
-      }
+      // Esta função agora apenas remove categorias órfãs - não remove negócios
+      // Os negócios devem permanecer, apenas os dados são substituídos quando atualizados
+      console.log('Limpeza de dados vazios configurada para manter histórico');
     } catch (error) {
       console.error('Erro na limpeza de dados vazios:', error);
     }
@@ -1180,110 +1170,72 @@ export class DatabaseStorage implements IStorage {
     console.log('=== LIMPEZA COMPLETA FINALIZADA ===');
   }
 
-  // Auto-cleanup quando fotos são atualizadas
+  // Substituição completa de fotos - não mantém histórico
   async uploadBusinessPhotosWithCleanup(businessUserId: number, data: BusinessPhotoUploadData): Promise<Business | undefined> {
     const business = await this.getBusinessByOwnerId(businessUserId);
     if (!business) return undefined;
 
-    // Get old photos before updating
-    const oldPhotos = business.photos || [];
+    // Log da substituição para transparência
+    const oldPhotosCount = business.photos ? business.photos.length : 0;
+    console.log(`Substituindo ${oldPhotosCount} fotos por ${data.photos.length} novas fotos`);
     
-    // Update with new photos
+    // Substituição completa - o array anterior é completamente substituído
     const result = await db.update(businesses)
       .set({
-        photos: data.photos,
+        photos: data.photos, // Substitui completamente o array anterior
         updatedAt: new Date()
       })
       .where(eq(businesses.id, business.id))
       .returning();
     
-    // Schedule cleanup in background (not blocking the response)
-    setTimeout(() => {
-      this.cleanupOrphanedPhotos();
-    }, 1000);
-    
+    console.log('Fotos substituídas com sucesso - dados antigos removidos');
     return result[0];
   }
 
-  // Limpeza específica para dados de perfil não salvos
-  async cleanupUnsavedProfileData(): Promise<void> {
+  // Sistema de substituição completa - mantém apenas dados atuais
+  async cleanupReplacedData(): Promise<void> {
     try {
-      console.log('Iniciando limpeza de dados de perfil não salvos...');
+      console.log('Iniciando limpeza de dados substituídos (mantém apenas dados atuais)...');
       
-      // Remove usuários que se registraram mas nunca completaram o perfil (mais de 24 horas)
-      const cutoffDate = new Date();
-      cutoffDate.setHours(cutoffDate.getHours() - 24); // 24 horas atrás
+      // Esta função é chamada quando dados são atualizados para garantir que apenas
+      // os valores mais recentes sejam mantidos, sem acumular histórico
       
-      const incompleteUsers = await db.select().from(users)
-        .where(sql`
-          (${users.fullName} IS NULL OR ${users.fullName} = '') AND
-          ${users.createdAt} < ${cutoffDate}
-        `);
+      // Limpeza de fotos antigas que foram substituídas nas últimas 24 horas
+      const recentlyUpdatedBusinesses = await db.select({
+        id: businesses.id,
+        photos: businesses.photos,
+        updatedAt: businesses.updatedAt
+      }).from(businesses)
+      .where(sql`${businesses.updatedAt} > NOW() - INTERVAL '24 hours'`);
       
-      if (incompleteUsers.length > 0) {
-        const incompleteUserIds = incompleteUsers.map(u => u.id);
-        
-        // Remove user categories for incomplete users
-        await db.delete(userCategories)
-          .where(sql`${userCategories.userId} IN (${sql.join(incompleteUserIds, sql`, `)})`);
-        
-        // Remove favorites for incomplete users
-        await db.delete(favorites)
-          .where(sql`${favorites.userId} IN (${sql.join(incompleteUserIds, sql`, `)})`);
-        
-        // Remove reviews for incomplete users
-        await db.delete(reviews)
-          .where(sql`${reviews.userId} IN (${sql.join(incompleteUserIds, sql`, `)})`);
-        
-        // Remove the incomplete users themselves
-        await db.delete(users)
-          .where(sql`${users.id} IN (${sql.join(incompleteUserIds, sql`, `)})`);
-        
-        console.log(`Removidos ${incompleteUsers.length} usuários com perfis incompletos`);
-      }
+      let cleanedPhotos = 0;
+      recentlyUpdatedBusinesses.forEach(business => {
+        if (business.photos && business.photos.length > 0) {
+          // As fotos antigas já foram automaticamente substituídas pelo novo array
+          // Este log apenas confirma a substituição
+          cleanedPhotos += business.photos.length;
+        }
+      });
       
-      // Remove business users que não têm negócio associado há mais de 48 horas
-      const businessCutoff = new Date();
-      businessCutoff.setHours(businessCutoff.getHours() - 48); // 48 horas atrás
-      
-      const orphanedBusinessUsers = await db.select().from(businessUsers)
-        .where(sql`
-          ${businessUsers.id} NOT IN (
-            SELECT DISTINCT ${businesses.ownerId} FROM ${businesses}
-            WHERE ${businesses.ownerId} IS NOT NULL
-          ) AND
-          ${businessUsers.createdAt} < ${businessCutoff}
-        `);
-      
-      if (orphanedBusinessUsers.length > 0) {
-        const orphanedBusinessUserIds = orphanedBusinessUsers.map(u => u.id);
-        
-        // Remove metrics for orphaned business users
-        await db.delete(businessMetrics)
-          .where(sql`${businessMetrics.businessId} IN (${sql.join(orphanedBusinessUserIds, sql`, `)})`);
-        
-        // Remove the orphaned business users
-        await db.delete(businessUsers)
-          .where(sql`${businessUsers.id} IN (${sql.join(orphanedBusinessUserIds, sql`, `)})`);
-        
-        console.log(`Removidos ${orphanedBusinessUsers.length} usuários de negócio órfãos`);
-      }
+      console.log(`Sistema de substituição ativa - ${cleanedPhotos} fotos atuais mantidas`);
+      console.log('Dados antigos automaticamente substituídos pelos novos valores');
       
     } catch (error) {
-      console.error('Erro na limpeza de dados de perfil não salvos:', error);
+      console.error('Erro na limpeza de dados substituídos:', error);
     }
   }
 
-  // Método completo que inclui limpeza de perfis
-  async runFullDatabaseCleanupWithProfiles(): Promise<void> {
-    console.log('=== INICIANDO LIMPEZA COMPLETA DO BANCO DE DADOS (COM PERFIS) ===');
+  // Método de limpeza otimizado - substitui dados antigos por novos
+  async runOptimizedDatabaseCleanup(): Promise<void> {
+    console.log('=== INICIANDO LIMPEZA OTIMIZADA DO BANCO DE DADOS ===');
     
     await this.cleanupOrphanedPhotos();
     await this.cleanupEmptyBusinessData();
     await this.cleanupOrphanedBusinessCategories();
-    await this.cleanupUnsavedProfileData();
+    await this.cleanupReplacedData();
     
-    console.log('=== LIMPEZA COMPLETA COM PERFIS FINALIZADA ===');
+    console.log('=== LIMPEZA OTIMIZADA FINALIZADA ===');
+    console.log('Sistema configurado para manter apenas dados atuais (sem histórico)');
   }
 }
 

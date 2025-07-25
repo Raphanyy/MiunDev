@@ -82,7 +82,7 @@ app.use((req, res, next) => {
     setTimeout(async () => {
       try {
         log('Executando primeira limpeza automática do banco de dados...');
-        await storage.runFullDatabaseCleanupWithProfiles();
+        await storage.runOptimizedDatabaseCleanup();
         log('Primeira limpeza automática concluída com sucesso');
       } catch (error) {
         console.error('Erro na primeira limpeza automática:', error);
@@ -93,7 +93,7 @@ app.use((req, res, next) => {
     setInterval(async () => {
       try {
         log('Executando limpeza automática periódica do banco de dados...');
-        await storage.runFullDatabaseCleanupWithProfiles();
+        await storage.runOptimizedDatabaseCleanup();
         log('Limpeza automática periódica concluída com sucesso');
       } catch (error) {
         console.error('Erro na limpeza automática periódica:', error);

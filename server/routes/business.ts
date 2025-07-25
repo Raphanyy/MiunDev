@@ -309,12 +309,12 @@ router.get('/dashboard/business', async (req, res) => {
 // Database cleanup endpoint (administrative)
 router.post('/admin/cleanup', async (req, res) => {
   try {
-    console.log('Executando limpeza administrativa do banco de dados...');
-    await storage.runFullDatabaseCleanup();
+    console.log('Executando limpeza administrativa otimizada do banco de dados...');
+    await storage.runOptimizedDatabaseCleanup();
     
     res.json({ 
       success: true, 
-      message: 'Limpeza do banco de dados executada com sucesso'
+      message: 'Limpeza otimizada do banco de dados executada com sucesso - mantém apenas dados atuais'
     });
   } catch (error) {
     console.error('Database cleanup error:', error);
