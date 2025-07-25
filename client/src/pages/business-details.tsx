@@ -34,7 +34,25 @@ import {
   Utensils,
   CreditCard,
   Users,
-  Flag
+  Flag,
+  HelpCircle,
+  AlertTriangle,
+  Ban,
+  Bookmark,
+  ThumbsUp,
+  Quote,
+  FileText,
+  UserCheck,
+  Crown,
+  Zap,
+  TrendingUp,
+  Activity,
+  ChevronDown,
+  ChevronUp,
+  Info,
+  Lock,
+  RefreshCw,
+  BadgeCheck
 } from 'lucide-react';
 import { Navbar } from '@/components/navbar';
 import { BottomNavigation } from '@/components/bottom-navigation';
@@ -47,6 +65,7 @@ import { useLocation } from 'wouter';
 import { Business, Review, ReviewWithUser } from '@shared/schema';
 import { ReviewForm } from '@/components/review-form';
 import { PhotoGalleryModal } from '@/components/photo-gallery-modal';
+import { X } from 'lucide-react';
 
 export default function BusinessDetails() {
   const params = useParams();
@@ -58,6 +77,9 @@ export default function BusinessDetails() {
   const [currentPhotoIndex, setCurrentPhotoIndex] = useState(0);
   const [showReviewForm, setShowReviewForm] = useState(false);
   const [showAllPhotos, setShowAllPhotos] = useState(false);
+  const [showAllAmenities, setShowAllAmenities] = useState(false);
+  const [expandedFaq, setExpandedFaq] = useState<number | null>(null);
+  const [showPolicy, setShowPolicy] = useState(false);
 
   // Fetch business details
   const { data: business, isLoading } = useQuery<Business & { categoryName?: string; distance?: number }>({
@@ -121,12 +143,64 @@ export default function BusinessDetails() {
   };
 
   const amenities = [
-    { icon: Wifi, label: "Wi-Fi gratuito" },
-    { icon: Car, label: "Estacionamento" },
-    { icon: Coffee, label: "Café disponível" },
-    { icon: Utensils, label: "Área gourmet" },
-    { icon: CreditCard, label: "Aceita cartão" },
-    { icon: Users, label: "Grupos aceitos" }
+    { icon: Wifi, label: "Wi-Fi gratuito", category: "Conectividade" },
+    { icon: Car, label: "Estacionamento", category: "Transporte" },
+    { icon: Coffee, label: "Café disponível", category: "Alimentação" },
+    { icon: Utensils, label: "Área gourmet", category: "Alimentação" },
+    { icon: CreditCard, label: "Aceita cartão", category: "Pagamento" },
+    { icon: Users, label: "Grupos aceitos", category: "Capacidade" },
+    { icon: Shield, label: "Seguro", category: "Segurança" },
+    { icon: Activity, label: "Ar condicionado", category: "Conforto" },
+    { icon: Camera, label: "Fotos permitidas", category: "Entretenimento" },
+    { icon: Clock, label: "Atendimento 24h", category: "Disponibilidade" },
+    { icon: Ban, label: "Não fumante", category: "Regras" },
+    { icon: UserCheck, label: "Staff qualificado", category: "Serviço" }
+  ];
+
+  const faqs = [
+    {
+      question: "Qual é a política de cancelamento?",
+      answer: "Cancelamentos podem ser feitos até 24 horas antes da data agendada sem custos. Cancelamentos feitos com menos de 24 horas terão uma taxa de 50%."
+    },
+    {
+      question: "Posso levar crianças?",
+      answer: "Sim, crianças são bem-vindas! Temos facilidades especiais para famílias e menu infantil disponível."
+    },
+    {
+      question: "Vocês aceitam cartão?",
+      answer: "Aceitamos cartões de crédito e débito das principais bandeiras, PIX e dinheiro."
+    },
+    {
+      question: "É necessário fazer reserva?",
+      answer: "Recomendamos fazer reserva, especialmente para fins de semana e feriados. Também atendemos por ordem de chegada, sujeito à disponibilidade."
+    },
+    {
+      question: "Tem estacionamento?",
+      answer: "Sim, temos estacionamento gratuito para clientes com capacidade para 50 veículos."
+    }
+  ];
+
+  const policies = [
+    {
+      title: "Política de Idade",
+      description: "Menores de 18 anos devem estar acompanhados por responsável.",
+      icon: UserCheck
+    },
+    {
+      title: "Política de Cancelamento",
+      description: "Cancelamentos gratuitos até 24h antes. Taxa de 50% para cancelamentos tardios.",
+      icon: RefreshCw
+    },
+    {
+      title: "Regras da Casa",
+      description: "Proibido fumar nas áreas internas. Respeite outros clientes e funcionários.",
+      icon: FileText
+    },
+    {
+      title: "Segurança",
+      description: "Todos os protocolos de segurança são seguidos rigorosamente.",
+      icon: Shield
+    }
   ];
 
   return (
@@ -272,13 +346,25 @@ export default function BusinessDetails() {
             <div className="bg-gradient-to-br from-miun-card/60 to-miun-card/30 backdrop-blur-xl rounded-xl p-6 border border-miun-border/30">
               <h2 className="text-xl font-semibold mb-4 text-white">O que este lugar oferece</h2>
               <div className="grid grid-cols-2 gap-4">
-                {amenities.map((amenity, index) => (
-                  <div key={index} className="flex items-center gap-3 p-3 bg-miun-card/40 border border-miun-border/20 rounded-lg hover:border-miun-border/40 transition-all">
+                {amenities.slice(0, showAllAmenities ? amenities.length : 6).map((amenity, index) => (
+                  <div key={index} className="flex items-center gap-3 p-3 bg-miun-card/40 border border-miun-border/20 rounded-lg hover:border-miun-border/40 transition-all group">
                     <amenity.icon className="w-5 h-5 text-orange-400" />
-                    <span className="text-miun-text-secondary">{amenity.label}</span>
+                    <div className="flex-1">
+                      <span className="text-miun-text-secondary">{amenity.label}</span>
+                      <p className="text-xs text-miun-text-secondary/60">{amenity.category}</p>
+                    </div>
                   </div>
                 ))}
               </div>
+              {amenities.length > 6 && (
+                <Button
+                  variant="outline"
+                  onClick={() => setShowAllAmenities(!showAllAmenities)}
+                  className="w-full mt-4 border-miun-border text-white hover:bg-miun-card/50"
+                >
+                  {showAllAmenities ? 'Ver menos comodidades' : `Mostrar todas as ${amenities.length} comodidades`}
+                </Button>
+              )}
             </div>
 
             {/* Working Hours */}
@@ -371,6 +457,96 @@ export default function BusinessDetails() {
               )}
             </div>
 
+            {/* Host/Owner Info */}
+            <div className="bg-gradient-to-br from-miun-card/60 to-miun-card/30 backdrop-blur-xl rounded-xl p-6 border border-miun-border/30">
+              <h2 className="text-xl font-semibold mb-4 text-white">Conheça o proprietário</h2>
+              <div className="flex items-start gap-4">
+                <div className="w-16 h-16 bg-gradient-to-r from-orange-500 to-pink-500 rounded-full flex items-center justify-center text-white text-xl font-bold flex-shrink-0">
+                  {business.name[0]}
+                </div>
+                <div className="flex-1">
+                  <div className="flex items-center gap-2 mb-2">
+                    <h3 className="text-lg font-semibold text-white">Administrador</h3>
+                    <Badge className="bg-green-500/20 text-green-300 border border-green-500/30 flex items-center gap-1">
+                      <Crown className="w-3 h-3" />
+                      Superhost
+                    </Badge>
+                  </div>
+                  <p className="text-miun-text-secondary mb-3">
+                    Gerencia este estabelecimento há mais de 2 anos. Especialista em proporcionar experiências únicas para os visitantes.
+                  </p>
+                  <div className="grid grid-cols-3 gap-4 text-center">
+                    <div>
+                      <div className="text-lg font-bold text-white">4.9</div>
+                      <div className="text-xs text-miun-text-secondary">Avaliação</div>
+                    </div>
+                    <div>
+                      <div className="text-lg font-bold text-white">{reviews.length}</div>
+                      <div className="text-xs text-miun-text-secondary">Avaliações</div>
+                    </div>
+                    <div>
+                      <div className="text-lg font-bold text-white">2</div>
+                      <div className="text-xs text-miun-text-secondary">Anos</div>
+                    </div>
+                  </div>
+                  <Button variant="outline" className="w-full mt-4 border-miun-border text-white hover:bg-miun-card/50">
+                    <MessageCircle className="w-4 h-4 mr-2" />
+                    Entrar em contato
+                  </Button>
+                </div>
+              </div>
+            </div>
+
+            {/* Policies */}
+            <div className="bg-gradient-to-br from-miun-card/60 to-miun-card/30 backdrop-blur-xl rounded-xl p-6 border border-miun-border/30">
+              <h2 className="text-xl font-semibold mb-4 text-white">Políticas e regras</h2>
+              <div className="space-y-4">
+                {policies.map((policy, index) => (
+                  <div key={index} className="flex items-start gap-3 p-3 bg-miun-card/40 border border-miun-border/20 rounded-lg">
+                    <policy.icon className="w-5 h-5 text-orange-400 mt-0.5 flex-shrink-0" />
+                    <div>
+                      <h4 className="font-medium text-white mb-1">{policy.title}</h4>
+                      <p className="text-sm text-miun-text-secondary">{policy.description}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <Button 
+                variant="outline" 
+                onClick={() => setShowPolicy(true)}
+                className="w-full mt-4 border-miun-border text-white hover:bg-miun-card/50"
+              >
+                Ver política completa
+              </Button>
+            </div>
+
+            {/* FAQ */}
+            <div className="bg-gradient-to-br from-miun-card/60 to-miun-card/30 backdrop-blur-xl rounded-xl p-6 border border-miun-border/30">
+              <h2 className="text-xl font-semibold mb-4 text-white">Perguntas frequentes</h2>
+              <div className="space-y-3">
+                {faqs.map((faq, index) => (
+                  <div key={index} className="border border-miun-border/20 rounded-lg overflow-hidden">
+                    <button
+                      onClick={() => setExpandedFaq(expandedFaq === index ? null : index)}
+                      className="w-full text-left p-4 bg-miun-card/40 hover:bg-miun-card/60 transition-all flex items-center justify-between"
+                    >
+                      <span className="font-medium text-white">{faq.question}</span>
+                      {expandedFaq === index ? (
+                        <ChevronUp className="w-4 h-4 text-orange-400" />
+                      ) : (
+                        <ChevronDown className="w-4 h-4 text-orange-400" />
+                      )}
+                    </button>
+                    {expandedFaq === index && (
+                      <div className="p-4 bg-miun-card/20 border-t border-miun-border/20">
+                        <p className="text-miun-text-secondary">{faq.answer}</p>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+
             {/* Location */}
             <div className="bg-gradient-to-br from-miun-card/60 to-miun-card/30 backdrop-blur-xl rounded-xl p-6 border border-miun-border/30">
               <h2 className="text-xl font-semibold mb-4 text-white">Onde você estará</h2>
@@ -380,7 +556,20 @@ export default function BusinessDetails() {
                   <p>Mapa da localização</p>
                 </div>
               </div>
-              <p className="text-miun-text-secondary">{business.address}</p>
+              <div className="space-y-3">
+                <p className="text-miun-text-secondary">{business.address}</p>
+                <div className="p-3 bg-miun-card/40 rounded-lg border border-miun-border/20">
+                  <h4 className="font-medium text-white mb-2">Sobre a localização</h4>
+                  <p className="text-sm text-miun-text-secondary">
+                    Localizado no coração de {business.neighborhood}, este estabelecimento oferece fácil acesso a transporte público, 
+                    restaurantes e pontos turísticos da região. A área é conhecida por sua segurança e movimento durante todo o dia.
+                  </p>
+                </div>
+                <Button variant="outline" className="w-full border-miun-border text-white hover:bg-miun-card/50">
+                  <Navigation className="w-4 h-4 mr-2" />
+                  Abrir no mapa
+                </Button>
+              </div>
             </div>
           </div>
 
@@ -404,6 +593,11 @@ export default function BusinessDetails() {
                   </div>
 
                   <div className="space-y-3 mb-6">
+                    <Button className="w-full bg-gradient-to-r from-orange-500 to-pink-500 hover:from-orange-600 hover:to-pink-600 text-white font-medium">
+                      <Calendar className="w-4 h-4 mr-2" />
+                      Fazer reserva
+                    </Button>
+                    
                     {business.phone && (
                       <Button variant="outline" className="w-full justify-start border-miun-border text-white hover:bg-miun-card/50">
                         <Phone className="w-4 h-4 mr-3" />
@@ -435,11 +629,20 @@ export default function BusinessDetails() {
                     </Button>
                   </div>
 
-                  <Button className="w-full bg-gradient-to-r from-orange-500 to-pink-500 hover:from-orange-600 hover:to-pink-600 text-white font-medium">
+                  <Button variant="outline" className="w-full border-miun-border text-white hover:bg-miun-card/50 flex items-center justify-center gap-2">
+                    <Heart className="w-4 h-4" />
                     Adicionar aos favoritos
                   </Button>
 
-                  <div className="mt-4 pt-4 border-t border-miun-border/30">
+                  <div className="mt-4 pt-4 border-t border-miun-border/30 space-y-3">
+                    <div className="flex items-center gap-2 text-sm text-miun-text-secondary hover:text-orange-300 cursor-pointer transition-colors">
+                      <Share className="w-4 h-4" />
+                      <span>Compartilhar</span>
+                    </div>
+                    <div className="flex items-center gap-2 text-sm text-miun-text-secondary hover:text-orange-300 cursor-pointer transition-colors">
+                      <Bookmark className="w-4 h-4" />
+                      <span>Salvar na lista</span>
+                    </div>
                     <div className="flex items-center gap-2 text-sm text-miun-text-secondary hover:text-orange-300 cursor-pointer transition-colors">
                       <Flag className="w-4 h-4" />
                       <span>Denunciar este anúncio</span>
@@ -460,6 +663,51 @@ export default function BusinessDetails() {
         onClose={() => setShowAllPhotos(false)}
         initialIndex={currentPhotoIndex}
       />
+
+      {/* Policy Modal */}
+      {showPolicy && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-gradient-to-br from-miun-card/90 to-miun-card/70 backdrop-blur-xl rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto border border-miun-border/30">
+            <div className="p-6">
+              <div className="flex items-center justify-between mb-6">
+                <h2 className="text-2xl font-bold text-white">Políticas completas</h2>
+                <Button variant="ghost" onClick={() => setShowPolicy(false)} className="text-white hover:bg-miun-card/50">
+                  <X className="w-5 h-5" />
+                </Button>
+              </div>
+              
+              <div className="space-y-6">
+                <div>
+                  <h3 className="text-lg font-semibold text-white mb-3">Política de Cancelamento</h3>
+                  <p className="text-miun-text-secondary leading-relaxed">
+                    Cancelamentos gratuitos até 24 horas antes da data agendada. Para cancelamentos feitos com menos de 24 horas de antecedência, 
+                    será cobrada uma taxa de 50% do valor total. Em caso de não comparecimento (no-show), o valor total será cobrado.
+                  </p>
+                </div>
+                
+                <div>
+                  <h3 className="text-lg font-semibold text-white mb-3">Regras da Casa</h3>
+                  <ul className="space-y-2 text-miun-text-secondary">
+                    <li>• Proibido fumar nas áreas internas</li>
+                    <li>• Respeite outros clientes e funcionários</li>
+                    <li>• Mantenha o ambiente limpo</li>
+                    <li>• Siga as orientações da equipe</li>
+                    <li>• Não é permitido consumo de bebidas alcóolicas próprias</li>
+                  </ul>
+                </div>
+                
+                <div>
+                  <h3 className="text-lg font-semibold text-white mb-3">Segurança e Saúde</h3>
+                  <p className="text-miun-text-secondary leading-relaxed">
+                    Seguimos todos os protocolos de segurança e higiene. Nossos funcionários são treinados em primeiros socorros. 
+                    Câmeras de segurança estão instaladas nas áreas comuns para garantir a segurança de todos.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Review Form Modal */}
       {showReviewForm && (
