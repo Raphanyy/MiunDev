@@ -638,6 +638,233 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Ao Seu Redor Section */}
+      <section className="py-16 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto">
+          <div className="flex items-center justify-between mb-12">
+            <div>
+              <h3 className="text-3xl font-bold gradient-text mb-2">Ao Seu Redor</h3>
+              <p className="text-miun-text-secondary">Negócios locais próximos de você</p>
+            </div>
+            <button className="text-orange-500 hover:text-orange-400 font-medium text-sm transition-all duration-200 hover:underline flex items-center gap-1">
+              Ver todos
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {/* Local Business Card 1 */}
+            <div className="group relative bg-gradient-to-br from-miun-card/80 to-miun-card/40 backdrop-blur-xl rounded-xl overflow-hidden border border-miun-border/50 hover:border-orange-500/30 transition-all duration-300 hover:transform hover:scale-[1.02]">
+              <div className="absolute inset-0 bg-gradient-to-br from-green-500/3 to-blue-500/3 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+              
+              {/* Simple Image Placeholder */}
+              <div className="aspect-[4/3] relative overflow-hidden bg-gradient-to-br from-gray-700/20 to-gray-800/20">
+                <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent"></div>
+                <div className="absolute top-3 right-3 z-20">
+                  <span className="px-2 py-1 rounded-full bg-green-500/20 text-green-400 text-xs font-medium border border-green-500/30">
+                    Básico
+                  </span>
+                </div>
+                
+                {/* Category Badge */}
+                <div className="absolute top-3 left-3 z-20">
+                  <span className="px-2 py-1 rounded-full bg-blue-500/80 backdrop-blur-sm text-white text-xs font-medium">
+                    Padaria
+                  </span>
+                </div>
+              </div>
+
+              {/* Content */}
+              <div className="p-4 relative z-10">
+                <div className="flex items-start justify-between mb-2">
+                  <h4 className="font-semibold text-white text-base group-hover:text-transparent group-hover:bg-gradient-to-r group-hover:from-[#FF5E3A] group-hover:to-[#FD2062] group-hover:bg-clip-text transition-all duration-300">
+                    Padaria do Bairro
+                  </h4>
+                  <div className="flex items-center gap-1 text-orange-400">
+                    <span className="text-xs font-medium">4.2</span>
+                    <svg className="w-3 h-3 fill-current" viewBox="0 0 24 24">
+                      <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                    </svg>
+                  </div>
+                </div>
+
+                <p className="text-miun-text-secondary text-xs mb-3 line-clamp-2">
+                  Pães frescos, doces caseiros e café especial do bairro há 15 anos.
+                </p>
+
+                <div className="flex items-center justify-between text-xs">
+                  <div className="flex items-center gap-1 text-miun-text-secondary">
+                    <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    </svg>
+                    <span>200m</span>
+                  </div>
+                  <span className="px-2 py-1 rounded-lg bg-green-500/20 text-green-400 font-medium">
+                    $
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Local Business Card 2 */}
+            <div className="group relative bg-gradient-to-br from-miun-card/80 to-miun-card/40 backdrop-blur-xl rounded-xl overflow-hidden border border-miun-border/50 hover:border-orange-500/30 transition-all duration-300 hover:transform hover:scale-[1.02]">
+              <div className="absolute inset-0 bg-gradient-to-br from-orange-500/3 to-yellow-500/3 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+              
+              <div className="aspect-[4/3] relative overflow-hidden bg-gradient-to-br from-gray-700/20 to-gray-800/20">
+                <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent"></div>
+                <div className="absolute top-3 right-3 z-20">
+                  <span className="px-2 py-1 rounded-full bg-green-500/20 text-green-400 text-xs font-medium border border-green-500/30">
+                    Básico
+                  </span>
+                </div>
+                
+                <div className="absolute top-3 left-3 z-20">
+                  <span className="px-2 py-1 rounded-full bg-orange-500/80 backdrop-blur-sm text-white text-xs font-medium">
+                    Farmácia
+                  </span>
+                </div>
+              </div>
+
+              <div className="p-4 relative z-10">
+                <div className="flex items-start justify-between mb-2">
+                  <h4 className="font-semibold text-white text-base group-hover:text-transparent group-hover:bg-gradient-to-r group-hover:from-[#FF5E3A] group-hover:to-[#FD2062] group-hover:bg-clip-text transition-all duration-300">
+                    Farmácia Central
+                  </h4>
+                  <div className="flex items-center gap-1 text-orange-400">
+                    <span className="text-xs font-medium">4.0</span>
+                    <svg className="w-3 h-3 fill-current" viewBox="0 0 24 24">
+                      <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                    </svg>
+                  </div>
+                </div>
+
+                <p className="text-miun-text-secondary text-xs mb-3 line-clamp-2">
+                  Medicamentos, manipulados e produtos de higiene com atendimento familiar.
+                </p>
+
+                <div className="flex items-center justify-between text-xs">
+                  <div className="flex items-center gap-1 text-miun-text-secondary">
+                    <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 616 0z"/>
+                    </svg>
+                    <span>350m</span>
+                  </div>
+                  <span className="px-2 py-1 rounded-lg bg-green-500/20 text-green-400 font-medium">
+                    $
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Local Business Card 3 */}
+            <div className="group relative bg-gradient-to-br from-miun-card/80 to-miun-card/40 backdrop-blur-xl rounded-xl overflow-hidden border border-miun-border/50 hover:border-orange-500/30 transition-all duration-300 hover:transform hover:scale-[1.02]">
+              <div className="absolute inset-0 bg-gradient-to-br from-purple-500/3 to-pink-500/3 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+              
+              <div className="aspect-[4/3] relative overflow-hidden bg-gradient-to-br from-gray-700/20 to-gray-800/20">
+                <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent"></div>
+                <div className="absolute top-3 right-3 z-20">
+                  <span className="px-2 py-1 rounded-full bg-green-500/20 text-green-400 text-xs font-medium border border-green-500/30">
+                    Básico
+                  </span>
+                </div>
+                
+                <div className="absolute top-3 left-3 z-20">
+                  <span className="px-2 py-1 rounded-full bg-purple-500/80 backdrop-blur-sm text-white text-xs font-medium">
+                    Salão
+                  </span>
+                </div>
+              </div>
+
+              <div className="p-4 relative z-10">
+                <div className="flex items-start justify-between mb-2">
+                  <h4 className="font-semibold text-white text-base group-hover:text-transparent group-hover:bg-gradient-to-r group-hover:from-[#FF5E3A] group-hover:to-[#FD2062] group-hover:bg-clip-text transition-all duration-300">
+                    Salão Bella Vita
+                  </h4>
+                  <div className="flex items-center gap-1 text-orange-400">
+                    <span className="text-xs font-medium">4.5</span>
+                    <svg className="w-3 h-3 fill-current" viewBox="0 0 24 24">
+                      <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                    </svg>
+                  </div>
+                </div>
+
+                <p className="text-miun-text-secondary text-xs mb-3 line-clamp-2">
+                  Cortes modernos, coloração e tratamentos com produtos de qualidade.
+                </p>
+
+                <div className="flex items-center justify-between text-xs">
+                  <div className="flex items-center gap-1 text-miun-text-secondary">
+                    <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    </svg>
+                    <span>150m</span>
+                  </div>
+                  <span className="px-2 py-1 rounded-lg bg-yellow-500/20 text-yellow-400 font-medium">
+                    $$
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Local Business Card 4 */}
+            <div className="group relative bg-gradient-to-br from-miun-card/80 to-miun-card/40 backdrop-blur-xl rounded-xl overflow-hidden border border-miun-border/50 hover:border-orange-500/30 transition-all duration-300 hover:transform hover:scale-[1.02]">
+              <div className="absolute inset-0 bg-gradient-to-br from-red-500/3 to-orange-500/3 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+              
+              <div className="aspect-[4/3] relative overflow-hidden bg-gradient-to-br from-gray-700/20 to-gray-800/20">
+                <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent"></div>
+                <div className="absolute top-3 right-3 z-20">
+                  <span className="px-2 py-1 rounded-full bg-green-500/20 text-green-400 text-xs font-medium border border-green-500/30">
+                    Básico
+                  </span>
+                </div>
+                
+                <div className="absolute top-3 left-3 z-20">
+                  <span className="px-2 py-1 rounded-full bg-red-500/80 backdrop-blur-sm text-white text-xs font-medium">
+                    Mercado
+                  </span>
+                </div>
+              </div>
+
+              <div className="p-4 relative z-10">
+                <div className="flex items-start justify-between mb-2">
+                  <h4 className="font-semibold text-white text-base group-hover:text-transparent group-hover:bg-gradient-to-r group-hover:from-[#FF5E3A] group-hover:to-[#FD2062] group-hover:bg-clip-text transition-all duration-300">
+                    Mini Mercado Silva
+                  </h4>
+                  <div className="flex items-center gap-1 text-orange-400">
+                    <span className="text-xs font-medium">3.8</span>
+                    <svg className="w-3 h-3 fill-current" viewBox="0 0 24 24">
+                      <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                    </svg>
+                  </div>
+                </div>
+
+                <p className="text-miun-text-secondary text-xs mb-3 line-clamp-2">
+                  Produtos básicos, hortifruti fresco e atendimento personalizado.
+                </p>
+
+                <div className="flex items-center justify-between text-xs">
+                  <div className="flex items-center gap-1 text-miun-text-secondary">
+                    <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 616 0z"/>
+                    </svg>
+                    <span>300m</span>
+                  </div>
+                  <span className="px-2 py-1 rounded-lg bg-green-500/20 text-green-400 font-medium">
+                    $
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Stats Section */}
       <section className="py-16 px-4 sm:px-6 lg:px-8 bg-miun-card/30">
         <div className="max-w-7xl mx-auto">
