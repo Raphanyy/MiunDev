@@ -167,57 +167,64 @@ export default function BusinessDetails() {
       <Navbar />
       
       <div className="pt-16">
-        {/* Hero Section with Photos */}
+        {/* Hero Section with Airbnb-style Photo Grid */}
         <div className="relative h-[60vh] bg-gradient-to-br from-miun-card to-miun-background">
           {photos.length > 0 ? (
-            <div className="relative h-full overflow-hidden">
-              <img
-                src={photos[currentPhotoIndex]}
-                alt={business.name}
-                className="w-full h-full object-cover"
-              />
-              <div className="absolute inset-0 bg-black/30" />
+            <div className="h-full grid grid-cols-4 gap-2 p-2">
+              {/* Main Large Photo */}
+              <div className="col-span-2 relative overflow-hidden rounded-xl">
+                <img
+                  src={photos[0]}
+                  alt={business.name}
+                  className="w-full h-full object-cover hover:scale-105 transition-transform duration-300 cursor-pointer"
+                  onClick={() => setShowAllPhotos(true)}
+                />
+                <div className="absolute inset-0 bg-black/20 hover:bg-black/10 transition-colors" />
+              </div>
               
-              {/* Photo Navigation */}
-              {photos.length > 1 && (
-                <>
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    className="absolute left-4 top-1/2 -translate-y-1/2 bg-black/50 border-white/20 text-white hover:bg-black/70"
-                    onClick={() => setCurrentPhotoIndex(prev => prev === 0 ? photos.length - 1 : prev - 1)}
-                  >
-                    <ArrowLeft className="w-4 h-4" />
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    className="absolute right-4 top-1/2 -translate-y-1/2 bg-black/50 border-white/20 text-white hover:bg-black/70"
-                    onClick={() => setCurrentPhotoIndex(prev => prev === photos.length - 1 ? 0 : prev + 1)}
-                  >
-                    <ArrowLeft className="w-4 h-4 rotate-180" />
-                  </Button>
-                </>
-              )}
-              
-              {/* Photo Indicators */}
-              {photos.length > 1 && (
-                <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2">
-                  {photos.map((_, index) => (
-                    <button
-                      key={index}
-                      className={`w-2 h-2 rounded-full transition-all ${
-                        index === currentPhotoIndex ? 'bg-white' : 'bg-white/50'
-                      }`}
-                      onClick={() => setCurrentPhotoIndex(index)}
+              {/* Grid of 4 Smaller Photos */}
+              <div className="col-span-2 grid grid-cols-2 gap-2">
+                {photos.slice(1, 5).map((photo, index) => (
+                  <div key={index} className="relative overflow-hidden rounded-xl">
+                    <img
+                      src={photo}
+                      alt={`${business.name} - Foto ${index + 2}`}
+                      className="w-full h-full object-cover hover:scale-105 transition-transform duration-300 cursor-pointer"
+                      onClick={() => {
+                        setCurrentPhotoIndex(index + 1);
+                        setShowAllPhotos(true);
+                      }}
                     />
-                  ))}
-                </div>
-              )}
+                    <div className="absolute inset-0 bg-black/20 hover:bg-black/10 transition-colors" />
+                    
+                    {/* Show More Photos Overlay on Last Photo */}
+                    {index === 3 && photos.length > 5 && (
+                      <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
+                        <div className="text-white text-center">
+                          <div className="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-2">
+                            <Eye className="w-4 h-4" />
+                          </div>
+                          <span className="text-sm font-medium">+{photos.length - 5}</span>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                ))}
+                
+                {/* Fill empty slots if less than 5 photos */}
+                {photos.length < 5 && [...Array(5 - photos.length)].map((_, index) => (
+                  <div key={`empty-${index}`} className="bg-miun-background rounded-xl flex items-center justify-center">
+                    <Building className="w-8 h-8 text-miun-text-secondary/50" />
+                  </div>
+                ))}
+              </div>
             </div>
           ) : (
-            <div className="h-full flex items-center justify-center bg-gradient-to-br from-miun-card to-miun-background">
-              <Building className="w-24 h-24 text-miun-text-secondary" />
+            <div className="h-full flex items-center justify-center bg-gradient-to-br from-miun-card to-miun-background rounded-xl">
+              <div className="text-center">
+                <Building className="w-24 h-24 text-miun-text-secondary mx-auto mb-4" />
+                <p className="text-miun-text-secondary">Nenhuma foto disponível</p>
+              </div>
             </div>
           )}
           
@@ -226,7 +233,7 @@ export default function BusinessDetails() {
             <Button
               variant="outline"
               size="icon"
-              className="bg-black/50 border-white/20 text-white hover:bg-black/70"
+              className="bg-black/70 border-white/20 text-white hover:bg-black/80 backdrop-blur-sm"
               onClick={() => setIsFavorited(!isFavorited)}
             >
               <Heart className={`w-4 h-4 ${isFavorited ? 'fill-red-500 text-red-500' : ''}`} />
@@ -234,18 +241,18 @@ export default function BusinessDetails() {
             <Button
               variant="outline"
               size="icon"
-              className="bg-black/50 border-white/20 text-white hover:bg-black/70"
+              className="bg-black/70 border-white/20 text-white hover:bg-black/80 backdrop-blur-sm"
             >
               <Share className="w-4 h-4" />
             </Button>
             {photos.length > 1 && (
               <Button
                 variant="outline"
-                className="bg-black/50 border-white/20 text-white hover:bg-black/70"
+                className="bg-black/70 border-white/20 text-white hover:bg-black/80 backdrop-blur-sm"
                 onClick={() => setShowAllPhotos(true)}
               >
                 <Eye className="w-4 h-4 mr-2" />
-                Ver todas as fotos
+                Mostrar todas as fotos ({photos.length})
               </Button>
             )}
           </div>
