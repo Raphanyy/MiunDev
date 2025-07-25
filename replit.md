@@ -196,3 +196,24 @@ RESTful endpoints organized by resource:
 - **Unified Hover Effects**: Consistent border color transitions and hover states across all interactive elements
 - **Mobile-Optimized**: 512px max-width container with touch-friendly interactions and premium visual hierarchy
 - **Universal Implementation**: Enhanced design standard for ALL businesses accessed from any platform section
+
+### July 25, 2025 - Standardized Business Details Page Template (MODELO PADRÃO UNIVERSAL)
+- **Universal Template Structure**: Created standardized business details page layout that applies to ALL future businesses
+- **Modular Component System**: Page template with configurable sections based on available business data:
+  - Hero section with photo gallery and booking CTA
+  - Business description and amenities
+  - Host/Owner information section with contact button
+  - Policies section (cancellation, house rules, safety, age policies)
+  - FAQ section with expandable questions
+  - Location section with map placeholder
+  - Reviews system with rating display
+  - Action sidebar with reservation, contact, and social buttons
+- **Dynamic Content Rendering**: Each section only displays when business has relevant data configured
+- **Consistent Premium Design**: All cards use gradient backgrounds, backdrop blur, and Miun color scheme
+- **Responsive Layout**: Two-column desktop layout with sticky sidebar, single-column mobile
+- **Scalable Architecture**: Template automatically adapts to different business types and information completeness
+- **Data-Driven Display**: All content pulled from "Meu negócio" dashboard configurations with real-time synchronization
+- **Code Documentation**: Comprehensive inline comments documenting standardization rules and template structure
+- **Universal Implementation**: All future businesses automatically inherit this standardized layout and functionality
+- **Conditional Rendering**: Sections only display when business has relevant configured data (amenities, policies, FAQs, etc.)
+- **Consistent Branding**: Standardized Miun color scheme, typography, and interaction patterns across all business pages

@@ -67,6 +67,32 @@ import { ReviewForm } from '@/components/review-form';
 import { PhotoGalleryModal } from '@/components/photo-gallery-modal';
 import { X } from 'lucide-react';
 
+/**
+ * MODELO PADRÃO UNIVERSAL - Página de Detalhes do Negócio
+ * 
+ * Esta é a estrutura padronizada para TODOS os negócios na plataforma.
+ * 
+ * SEÇÕES DO TEMPLATE (em ordem):
+ * 1. Hero - Galeria de fotos + CTA principal
+ * 2. Informações básicas - Título, categoria, avaliações, localização
+ * 3. Descrição - Sobre o negócio
+ * 4. Comodidades - Lista de amenities (se configurado)
+ * 5. Avaliações - Sistema de reviews
+ * 6. Informações do Proprietário - Host info + contato
+ * 7. Políticas - Regras e políticas (se configurado)
+ * 8. FAQ - Perguntas frequentes (se configurado)
+ * 9. Localização - Mapa e detalhes do local
+ * 10. Sidebar - Ações principais (reserva, contato, favoritar)
+ * 
+ * CARACTERÍSTICAS:
+ * - Design responsivo (mobile-first)
+ * - Renderização condicional baseada em dados disponíveis
+ * - Integração completa com dashboard "Meu negócio"
+ * - Esquema de cores Miun (gradientes orange/pink)
+ * - Interações premium com hover effects
+ * 
+ * IMPORTANTE: Qualquer mudança neste template afeta TODOS os negócios!
+ */
 export default function BusinessDetails() {
   const params = useParams();
   const [, setLocation] = useLocation();
@@ -142,7 +168,9 @@ export default function BusinessDetails() {
     refetchReviews();
   };
 
-  // Dynamic amenities from business dashboard configuration
+  // PADRONIZAÇÃO UNIVERSAL: Mapeamento dinâmico de comodidades
+  // Todas as amenities são configuradas via dashboard "Meu negócio"
+  // REGRA: Sempre usar ícones consistentes para amenities similares
   const amenities = business?.amenities?.map(amenity => {
     // Map amenity names to icons
     const iconMap: { [key: string]: any } = {
@@ -171,10 +199,14 @@ export default function BusinessDetails() {
     };
   }) || [];
 
-  // Dynamic FAQs from business dashboard configuration
+  // PADRONIZAÇÃO UNIVERSAL: FAQs dinâmicas
+  // Todas as FAQs são gerenciadas via dashboard "Meu negócio"
+  // REGRA: Exibir apenas se configurado pelo proprietário
   const faqs = business?.faqs || [];
 
-  // Dynamic policies from business dashboard configuration
+  // PADRONIZAÇÃO UNIVERSAL: Políticas dinâmicas  
+  // Todas as políticas são gerenciadas via dashboard "Meu negócio"
+  // REGRA: Renderizar apenas políticas com conteúdo configurado
   const policies = [
     ...(business?.policies?.agePolicy ? [{
       title: 'Política de Idade',
@@ -493,7 +525,6 @@ export default function BusinessDetails() {
                         <div className="text-xs text-miun-text-secondary">Anos</div>
                       </div>
                     </div>
-                    
                     
                     <Button variant="outline" className="w-full mt-4 border-miun-border text-white hover:bg-miun-card/50">
                       <MessageCircle className="w-4 h-4 mr-2" />
