@@ -739,7 +739,10 @@ export default function BusinessDashboard() {
                 </CardContent>
               </Card>
 
-              <Card className="bg-miun-card border-miun-border">
+              <Card 
+                className="bg-miun-card border-miun-border cursor-pointer hover:bg-miun-card/80 transition-colors"
+                onClick={() => setActiveTab('reviews')}
+              >
                 <CardHeader>
                   <CardTitle className="text-white flex items-center">
                     <Star className="w-5 h-5 mr-2 text-yellow-500" />
@@ -749,23 +752,64 @@ export default function BusinessDashboard() {
                 <CardContent>
                   <div className="text-center">
                     <div className="text-3xl font-bold text-white mb-2">
-                      {business?.rating || '0.0'}
+                      {businessReviews && businessReviews.length > 0 
+                        ? (businessReviews.reduce((acc: number, review: any) => acc + review.rating, 0) / businessReviews.length).toFixed(1)
+                        : '5.00'
+                      }
                     </div>
                     <div className="flex justify-center mb-2">
-                      {[...Array(5)].map((_, i) => (
-                        <Star 
-                          key={i} 
-                          className={`w-4 h-4 ${
-                            i < Math.floor(Number(business?.rating || 0)) 
-                              ? 'text-yellow-500 fill-current' 
-                              : 'text-gray-500'
-                          }`} 
-                        />
-                      ))}
+                      {[...Array(5)].map((_, i) => {
+                        const averageRating = businessReviews && businessReviews.length > 0 
+                          ? businessReviews.reduce((acc: number, review: any) => acc + review.rating, 0) / businessReviews.length
+                          : 5;
+                        return (
+                          <Star 
+                            key={i} 
+                            className={`w-4 h-4 ${
+                              i < Math.floor(averageRating) 
+                                ? 'text-yellow-500 fill-current' 
+                                : 'text-gray-500'
+                            }`} 
+                          />
+                        );
+                      })}
                     </div>
                     <p className="text-sm text-miun-text-secondary">
-                      {currentMetrics.reviewsReceived || 0} avaliações
+                      {businessReviews?.length || 0} avaliações
                     </p>
+                    {businessReviews && businessReviews.length > 0 && (
+                      <div className="mt-3 space-y-2">
+                        <div className="flex justify-between text-xs text-miun-text-secondary">
+                          <span>Distribuição</span>
+                          <span>
+                            {businessReviews.filter((r: any) => r.rating >= 4).length} positivas
+                          </span>
+                        </div>
+                        <div className="flex space-x-1">
+                          {[5, 4, 3, 2, 1].map((rating) => {
+                            const count = businessReviews.filter((r: any) => r.rating === rating).length;
+                            const percentage = (count / businessReviews.length) * 100;
+                            return (
+                              <div 
+                                key={rating}
+                                className="flex-1 h-2 rounded-full overflow-hidden bg-miun-dark"
+                              >
+                                <div 
+                                  className={`h-full transition-all duration-300 ${
+                                    rating >= 4 ? 'bg-green-500' : 
+                                    rating === 3 ? 'bg-yellow-500' : 'bg-red-500'
+                                  }`}
+                                  style={{ width: `${percentage}%` }}
+                                />
+                              </div>
+                            );
+                          })}
+                        </div>
+                        <p className="text-xs text-miun-text-secondary text-center">
+                          Clique para ver detalhes
+                        </p>
+                      </div>
+                    )}
                   </div>
                 </CardContent>
               </Card>
