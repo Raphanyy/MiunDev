@@ -193,7 +193,7 @@ export function ReviewForm({ businessId, onSuccess, onCancel, existingReview }: 
                   <Star
                     className={`w-12 h-12 transition-all duration-300 ${
                       (hoverRating || rating) >= star
-                        ? "text-yellow-400 fill-yellow-400 drop-shadow-xl"
+                        ? "text-orange-400 fill-orange-400 drop-shadow-xl"
                         : "text-gray-600 hover:text-gray-500"
                     }`}
                   />
@@ -268,7 +268,7 @@ export function ReviewForm({ businessId, onSuccess, onCancel, existingReview }: 
                     <Star
                       key={star}
                       className={`w-5 h-5 ${
-                        star <= rating ? "text-yellow-400 fill-yellow-400" : "text-gray-600"
+                        star <= rating ? "text-orange-400 fill-orange-400" : "text-gray-600"
                       }`}
                     />
                   ))}
