@@ -740,7 +740,7 @@ export default function BusinessDashboard() {
               <CardHeader>
                 <CardTitle className="text-white">Crie uma campanha interna</CardTitle>
                 <CardDescription className="text-miun-text-secondary">
-                  Acompanhe o desempenho das suas promoções
+                  Crie campanhas de Marketing dentro da própria Miun e eleve a sua visibilidade
                 </CardDescription>
               </CardHeader>
               <CardContent>
