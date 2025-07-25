@@ -298,7 +298,7 @@ export default function BusinessDashboard() {
                   <div className="space-y-4">
                     <div>
                       <div className="flex justify-between text-sm mb-2">
-                        <span className="text-miun-text-secondary">Taxa de Conversão</span>
+                        <span className="text-miun-text-secondary">Alcance Potencial</span>
                         <span className="text-white">
                           {currentMetrics.clicks > 0 ? 
                             ((currentMetrics.calls / currentMetrics.clicks) * 100).toFixed(1) + '%' : 
