@@ -110,6 +110,7 @@ export default function BusinessDashboard() {
     });
   };
   const [businessInfo, setBusinessInfo] = useState({
+    username: '',
     businessName: '',
     ownerName: '',
     email: '',
@@ -437,6 +438,7 @@ export default function BusinessDashboard() {
   useEffect(() => {
     if (businessUser) {
       setBusinessInfo({
+        username: businessUser.username || '',
         businessName: businessUser.businessName || '',
         ownerName: businessUser.ownerName || '',
         email: businessUser.email || '',
@@ -1455,6 +1457,15 @@ export default function BusinessDashboard() {
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <Label className="text-white">Nome de Usuário</Label>
+                      <Input 
+                        value={businessInfo.username}
+                        onChange={(e) => setBusinessInfo({...businessInfo, username: e.target.value})}
+                        className="bg-miun-dark border-miun-border text-white mt-1"
+                        placeholder="ex: meurestaurante123"
+                      />
+                    </div>
                     <div>
                       <Label className="text-white">Nome do Negócio</Label>
                       <Input 

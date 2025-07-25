@@ -37,6 +37,7 @@ export const subcategories = pgTable("subcategories", {
 // Business owners/managers table
 export const businessUsers = pgTable("business_users", {
   id: serial("id").primaryKey(),
+  username: text("username").notNull().unique(),
   email: text("email").notNull().unique(),
   password: text("password").notNull(),
   businessName: text("business_name").notNull(),
@@ -222,6 +223,7 @@ export const loginSchema = z.object({
 
 // Business auth schemas
 export const businessRegisterSchema = z.object({
+  username: z.string().min(3, "Nome de usuário deve ter pelo menos 3 caracteres").max(30, "Nome de usuário deve ter no máximo 30 caracteres").regex(/^[a-zA-Z0-9_-]+$/, "Nome de usuário pode conter apenas letras, números, _ e -"),
   email: z.string().email("E-mail inválido"),
   password: z.string().min(6, "Senha deve ter pelo menos 6 caracteres"),
   businessName: z.string().min(2, "Nome do negócio deve ter pelo menos 2 caracteres"),
@@ -231,7 +233,7 @@ export const businessRegisterSchema = z.object({
 });
 
 export const businessLoginSchema = z.object({
-  email: z.string().email("E-mail inválido"),
+  username: z.string().min(1, "Nome de usuário é obrigatório"),
   password: z.string().min(1, "Senha é obrigatória"),
 });
 
@@ -295,6 +297,7 @@ export const insertBusinessCategorySchema = createInsertSchema(businessCategorie
 
 // Business profile update schemas
 export const updateBusinessInfoSchema = z.object({
+  username: z.string().min(3, "Nome de usuário deve ter pelo menos 3 caracteres").max(30, "Nome de usuário deve ter no máximo 30 caracteres").regex(/^[a-zA-Z0-9_-]+$/, "Nome de usuário pode conter apenas letras, números, _ e -").optional(),
   businessName: z.string().min(2, "Nome do negócio deve ter pelo menos 2 caracteres"),
   ownerName: z.string().min(2, "Nome do proprietário deve ter pelo menos 2 caracteres"),
   email: z.string().email("E-mail inválido"),

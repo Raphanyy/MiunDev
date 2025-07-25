@@ -102,6 +102,7 @@ export interface IStorage {
   // Business Users
   getBusinessUser(id: number): Promise<BusinessUser | undefined>;
   getBusinessUserByEmail(email: string): Promise<BusinessUser | undefined>;
+  getBusinessUserByUsername(username: string): Promise<BusinessUser | undefined>;
   createBusinessUser(businessUser: InsertBusinessUser): Promise<BusinessUser>;
   updateBusinessUser(id: number, updates: Partial<BusinessUser>): Promise<BusinessUser | undefined>;
 
@@ -443,9 +444,16 @@ export class MemStorage implements IStorage {
     );
   }
 
+  async getBusinessUserByUsername(username: string): Promise<BusinessUser | undefined> {
+    return Array.from(this.businessUsers.values()).find(
+      (user) => user.username === username
+    );
+  }
+
   async createBusinessUser(insertBusinessUser: InsertBusinessUser): Promise<BusinessUser> {
     const businessUser: BusinessUser = {
       id: this.currentBusinessUserId++,
+      username: insertBusinessUser.username,
       email: insertBusinessUser.email,
       password: insertBusinessUser.password,
       businessName: insertBusinessUser.businessName,
@@ -887,6 +895,11 @@ export class DatabaseStorage implements IStorage {
     return result[0];
   }
 
+  async getBusinessUserByUsername(username: string): Promise<BusinessUser | undefined> {
+    const result = await db.select().from(businessUsers).where(eq(businessUsers.username, username));
+    return result[0];
+  }
+
   async createBusinessUser(businessUser: InsertBusinessUser): Promise<BusinessUser> {
     const result = await db.insert(businessUsers).values(businessUser).returning();
     const newUser = result[0];
@@ -921,15 +934,29 @@ export class DatabaseStorage implements IStorage {
 
   // Business Profile Management Methods
   async updateBusinessInfo(businessUserId: number, data: UpdateBusinessInfoData): Promise<BusinessUser | undefined> {
+    // Check if username is being changed and if it's already taken
+    if (data.username) {
+      const existingUser = await this.getBusinessUserByUsername(data.username);
+      if (existingUser && existingUser.id !== businessUserId) {
+        throw new Error('Nome de usuário já está sendo usado');
+      }
+    }
+
     // Atualiza o business_users
+    const updateData: any = {
+      businessName: data.businessName,
+      ownerName: data.ownerName,
+      email: data.email,
+      phone: data.phone,
+      cnpj: data.cnpj || null
+    };
+
+    if (data.username) {
+      updateData.username = data.username;
+    }
+
     const result = await db.update(businessUsers)
-      .set({
-        businessName: data.businessName,
-        ownerName: data.ownerName,
-        email: data.email,
-        phone: data.phone,
-        cnpj: data.cnpj || null
-      })
+      .set(updateData)
       .where(eq(businessUsers.id, businessUserId))
       .returning();
     

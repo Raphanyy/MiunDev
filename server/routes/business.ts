@@ -21,11 +21,16 @@ router.post('/auth/register', async (req, res) => {
   try {
     const data = businessRegisterSchema.parse(req.body);
     
-    // Check if business user already exists
-    const existingUser = await storage.getBusinessUserByEmail(data.email);
+    // Check if business user already exists (by username or email)
+    const existingUserByEmail = await storage.getBusinessUserByEmail(data.email);
+    const existingUserByUsername = await storage.getBusinessUserByUsername(data.username);
     
-    if (existingUser) {
+    if (existingUserByEmail) {
       return res.status(400).json({ message: 'E-mail já cadastrado' });
+    }
+    
+    if (existingUserByUsername) {
+      return res.status(400).json({ message: 'Nome de usuário já está sendo usado' });
     }
 
     // Hash password
@@ -33,6 +38,7 @@ router.post('/auth/register', async (req, res) => {
 
     // Create business user
     const newUser = await storage.createBusinessUser({
+      username: data.username,
       email: data.email,
       password: hashedPassword,
       businessName: data.businessName,
@@ -63,8 +69,8 @@ router.post('/auth/login', async (req, res) => {
   try {
     const data = businessLoginSchema.parse(req.body);
 
-    // Find business user
-    const user = await storage.getBusinessUserByEmail(data.email);
+    // Find business user by username
+    const user = await storage.getBusinessUserByUsername(data.username);
 
     if (!user) {
       return res.status(401).json({ message: 'Credenciais inválidas' });

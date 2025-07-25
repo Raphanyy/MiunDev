@@ -20,7 +20,7 @@ export default function BusinessLogin() {
   const form = useForm<BusinessLoginData>({
     resolver: zodResolver(businessLoginSchema),
     defaultValues: {
-      email: '',
+      username: '',
       password: '',
     },
   });
@@ -86,15 +86,15 @@ export default function BusinessLogin() {
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
                 <FormField
                   control={form.control}
-                  name="email"
+                  name="username"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-white">E-mail</FormLabel>
+                      <FormLabel className="text-white">Nome de Usuário</FormLabel>
                       <FormControl>
                         <Input
                           {...field}
-                          type="email"
-                          placeholder="seu@email.com"
+                          type="text"
+                          placeholder="ex: meurestaurante123"
                           className="!bg-black !text-white border-miun-border focus:border-miun-orange"
                         />
                       </FormControl>

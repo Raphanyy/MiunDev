@@ -20,6 +20,7 @@ export default function BusinessRegister() {
   const form = useForm<BusinessRegisterData>({
     resolver: zodResolver(businessRegisterSchema),
     defaultValues: {
+      username: '',
       email: '',
       password: '',
       businessName: '',
@@ -91,6 +92,24 @@ export default function BusinessRegister() {
                       <FormControl>
                         <Input
                           placeholder="Digite o nome do seu negócio"
+                          className="bg-miun-dark border-miun-border text-white"
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="username"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-white">Nome de Usuário</FormLabel>
+                      <FormControl>
+                        <Input
+                          placeholder="ex: meurestaurante123"
                           className="bg-miun-dark border-miun-border text-white"
                           {...field}
                         />

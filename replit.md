@@ -218,6 +218,18 @@ RESTful endpoints organized by resource:
 - **Conditional Rendering**: Sections only display when business has relevant configured data (amenities, policies, FAQs, etc.)
 - **Consistent Branding**: Standardized Miun color scheme, typography, and interaction patterns across all business pages
 
+### July 25, 2025 - Universal Business Username System Implementation
+- **Unique Business Usernames**: Each business now has a required unique username for individual identification and data management
+- **Database Schema Update**: Added `username` field to `business_users` table with unique constraint and validation
+- **Authentication System Enhancement**: Business login now uses username instead of email for improved user experience
+- **Username Validation**: Implemented regex validation (letters, numbers, underscore, hyphen) with 3-30 character length requirement
+- **Duplicate Prevention**: System prevents username conflicts during registration and profile updates
+- **Dashboard Integration**: Business info form now includes username field for profile management
+- **Backend Storage Support**: Added `getBusinessUserByUsername` method to both MemStorage and DatabaseStorage
+- **Form Updates**: Updated business registration and login forms to include username field with proper validation
+- **Profile Management**: Username can be updated through dashboard with conflict detection and error handling
+- **Universal User Identification**: Each business has individual username for precise data routing and management
+
 ### July 25, 2025 - Universal Business Details Standards Implementation
 - **Web/Mobile Route Separation**: Established distinct standards for `/app/business/:id` (web) and `/app/business/:id/mobile` (mobile)
 - **Photo Gallery Standards**: Web uses Airbnb grid layout (1 large + 4 small), Mobile uses single-photo swipe navigation
