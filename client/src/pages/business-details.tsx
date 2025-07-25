@@ -183,17 +183,17 @@ export default function BusinessDetails() {
       {/* Compact Profile Content */}
       <div className="p-4 max-w-lg mx-auto">
         
-        {/* Photo Section - Thumbnail Style */}
+        {/* Photo Section - Rectangular Thumbnail */}
         <div className="relative mb-6">
           <div className="flex gap-3">
             {/* Main Photo Thumbnail */}
-            <div className="relative w-24 h-24 rounded-2xl overflow-hidden bg-miun-card/30 flex-shrink-0">
+            <div className="relative w-28 h-20 rounded-xl overflow-hidden bg-miun-card/30 flex-shrink-0">
               <img
                 src={businessDetails.photos[currentPhotoIndex]}
                 alt={business?.name}
                 className="w-full h-full object-cover"
                 onError={(e) => {
-                  (e.target as HTMLImageElement).src = "/api/placeholder/96/96?text=Foto";
+                  (e.target as HTMLImageElement).src = "/api/placeholder/112/80?text=Foto";
                 }}
               />
               

@@ -187,7 +187,7 @@ RESTful endpoints organized by resource:
 
 ### July 25, 2025 - Tinder-Style Compact Business Profile (PADRÃO UNIVERSAL)
 - **Tinder-Inspired Layout**: Compact profile design similar to dating app profiles with thumbnail photo and essential info
-- **24x24px Thumbnail Photo**: Small, rounded photo thumbnail with photo count indicator and navigation dots
+- **28x20px Rectangular Thumbnail**: Compact rectangular photo thumbnail optimized for showcasing establishment photos with count indicator
 - **Compact Header**: Clean top navigation with back button, share, and favorite actions
 - **Side-by-Side Layout**: Photo thumbnail alongside business name, category, rating, and location in minimal space
 - **Streamlined Cards**: Three compact info cards (Contato, Detalhes, Avaliações) with glassmorphism effects
