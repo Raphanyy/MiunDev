@@ -116,9 +116,7 @@ export default function BusinessDashboard() {
     neighborhood: '',
     city: '',
     state: '',
-    zipCode: '',
-    latitude: '',
-    longitude: ''
+    zipCode: ''
   });
   const [businessDetails, setBusinessDetails] = useState({
     description: '',
@@ -297,9 +295,7 @@ export default function BusinessDashboard() {
         neighborhood: business.neighborhood || '',
         city: business.city || '',
         state: business.state || '',
-        zipCode: business.zipCode || '',
-        latitude: business.latitude || '',
-        longitude: business.longitude || ''
+        zipCode: business.zipCode || ''
       });
       setBusinessDetails({
         description: business.description || '',
@@ -1463,63 +1459,10 @@ export default function BusinessDashboard() {
                     />
                   </div>
 
-                  {/* Coordenadas */}
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <Label className="text-white">Latitude</Label>
-                      <Input 
-                        value={businessLocation.latitude}
-                        onChange={(e) => setBusinessLocation({...businessLocation, latitude: e.target.value})}
-                        placeholder="-23.5505199"
-                        className="bg-miun-dark border-miun-border text-white mt-1"
-                      />
-                    </div>
-                    <div>
-                      <Label className="text-white">Longitude</Label>
-                      <Input 
-                        value={businessLocation.longitude}
-                        onChange={(e) => setBusinessLocation({...businessLocation, longitude: e.target.value})}
-                        placeholder="-46.6333094"
-                        className="bg-miun-dark border-miun-border text-white mt-1"
-                      />
-                    </div>
-                  </div>
-
-                  {/* Botões de ação */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {/* Botão de ação */}
+                  <div className="flex justify-end">
                     <Button 
-                      variant="outline" 
-                      className="border-miun-border bg-miun-dark hover:bg-miun-dark/50"
-                      onClick={() => {
-                        if (navigator.geolocation) {
-                          navigator.geolocation.getCurrentPosition(
-                            (position) => {
-                              setBusinessLocation({
-                                ...businessLocation,
-                                latitude: position.coords.latitude.toString(),
-                                longitude: position.coords.longitude.toString()
-                              });
-                              toast({
-                                title: "Localização obtida!",
-                                description: "Coordenadas atualizadas com sua localização atual.",
-                              });
-                            },
-                            (error) => {
-                              toast({
-                                title: "Erro de geolocalização",
-                                description: "Não foi possível obter sua localização atual.",
-                                variant: "destructive",
-                              });
-                            }
-                          );
-                        }
-                      }}
-                    >
-                      <Smartphone className="w-4 h-4 mr-2" />
-                      Usar Localização Atual
-                    </Button>
-                    <Button 
-                      className="premium-gradient text-white w-full"
+                      className="premium-gradient text-white"
                       onClick={() => updateLocationMutation.mutate(businessLocation)}
                       disabled={updateLocationMutation.isPending}
                     >

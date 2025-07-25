@@ -241,8 +241,6 @@ export const updateBusinessLocationSchema = z.object({
   city: z.string().min(2, "Cidade deve ter pelo menos 2 caracteres").optional(),
   state: z.string().min(2, "Estado deve ter pelo menos 2 caracteres").optional(),
   zipCode: z.string().min(8, "CEP deve ter pelo menos 8 caracteres").optional(),
-  latitude: z.string().optional(),
-  longitude: z.string().optional(),
 });
 
 export const updateBusinessDetailsSchema = z.object({
