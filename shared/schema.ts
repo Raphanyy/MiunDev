@@ -53,6 +53,11 @@ export const businesses = pgTable("businesses", {
   description: text("description"),
   categoryId: integer("category_id").references(() => categories.id),
   address: text("address").notNull(),
+  street: text("street"), // Rua e número
+  neighborhood: text("neighborhood"), // Bairro
+  city: text("city"), // Cidade
+  state: text("state"), // Estado
+  zipCode: text("zip_code"), // CEP
   latitude: decimal("latitude", { precision: 10, scale: 8 }),
   longitude: decimal("longitude", { precision: 11, scale: 8 }),
   phone: text("phone"),
@@ -230,7 +235,12 @@ export const updateBusinessCategoriesSchema = z.object({
 });
 
 export const updateBusinessLocationSchema = z.object({
-  address: z.string().min(5, "Endereço deve ter pelo menos 5 caracteres"),
+  address: z.string().min(5, "Endereço completo deve ter pelo menos 5 caracteres"),
+  street: z.string().min(3, "Rua deve ter pelo menos 3 caracteres").optional(),
+  neighborhood: z.string().min(2, "Bairro deve ter pelo menos 2 caracteres").optional(),
+  city: z.string().min(2, "Cidade deve ter pelo menos 2 caracteres").optional(),
+  state: z.string().min(2, "Estado deve ter pelo menos 2 caracteres").optional(),
+  zipCode: z.string().min(8, "CEP deve ter pelo menos 8 caracteres").optional(),
   latitude: z.string().optional(),
   longitude: z.string().optional(),
 });

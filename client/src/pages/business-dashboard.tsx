@@ -112,6 +112,11 @@ export default function BusinessDashboard() {
   });
   const [businessLocation, setBusinessLocation] = useState({
     address: '',
+    street: '',
+    neighborhood: '',
+    city: '',
+    state: '',
+    zipCode: '',
     latitude: '',
     longitude: ''
   });
@@ -288,6 +293,11 @@ export default function BusinessDashboard() {
     if (business) {
       setBusinessLocation({
         address: business.address || '',
+        street: business.street || '',
+        neighborhood: business.neighborhood || '',
+        city: business.city || '',
+        state: business.state || '',
+        zipCode: business.zipCode || '',
         latitude: business.latitude || '',
         longitude: business.longitude || ''
       });
@@ -1359,15 +1369,101 @@ export default function BusinessDashboard() {
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
+                  {/* Campos separados de endereço */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="md:col-span-2">
+                      <Label className="text-white">Rua e Número</Label>
+                      <Input 
+                        value={businessLocation.street}
+                        onChange={(e) => {
+                          const newLocation = {...businessLocation, street: e.target.value};
+                          setBusinessLocation(newLocation);
+                          // Auto-update address field
+                          const fullAddress = `${newLocation.street}, ${newLocation.neighborhood}, ${newLocation.city} - ${newLocation.state}, ${newLocation.zipCode}`.replace(/,\s*,/g, ',').replace(/^,\s*|,\s*$/g, '');
+                          setBusinessLocation(prev => ({...prev, address: fullAddress}));
+                        }}
+                        placeholder="Ex: Rua das Flores, 123"
+                        className="bg-miun-dark border-miun-border text-white mt-1"
+                      />
+                    </div>
+                    
+                    <div>
+                      <Label className="text-white">Bairro</Label>
+                      <Input 
+                        value={businessLocation.neighborhood}
+                        onChange={(e) => {
+                          const newLocation = {...businessLocation, neighborhood: e.target.value};
+                          setBusinessLocation(newLocation);
+                          // Auto-update address field
+                          const fullAddress = `${newLocation.street}, ${newLocation.neighborhood}, ${newLocation.city} - ${newLocation.state}, ${newLocation.zipCode}`.replace(/,\s*,/g, ',').replace(/^,\s*|,\s*$/g, '');
+                          setBusinessLocation(prev => ({...prev, address: fullAddress}));
+                        }}
+                        placeholder="Ex: Centro"
+                        className="bg-miun-dark border-miun-border text-white mt-1"
+                      />
+                    </div>
+                    
+                    <div>
+                      <Label className="text-white">Cidade</Label>
+                      <Input 
+                        value={businessLocation.city}
+                        onChange={(e) => {
+                          const newLocation = {...businessLocation, city: e.target.value};
+                          setBusinessLocation(newLocation);
+                          // Auto-update address field
+                          const fullAddress = `${newLocation.street}, ${newLocation.neighborhood}, ${newLocation.city} - ${newLocation.state}, ${newLocation.zipCode}`.replace(/,\s*,/g, ',').replace(/^,\s*|,\s*$/g, '');
+                          setBusinessLocation(prev => ({...prev, address: fullAddress}));
+                        }}
+                        placeholder="Ex: São Paulo"
+                        className="bg-miun-dark border-miun-border text-white mt-1"
+                      />
+                    </div>
+                    
+                    <div>
+                      <Label className="text-white">Estado</Label>
+                      <Input 
+                        value={businessLocation.state}
+                        onChange={(e) => {
+                          const newLocation = {...businessLocation, state: e.target.value};
+                          setBusinessLocation(newLocation);
+                          // Auto-update address field
+                          const fullAddress = `${newLocation.street}, ${newLocation.neighborhood}, ${newLocation.city} - ${newLocation.state}, ${newLocation.zipCode}`.replace(/,\s*,/g, ',').replace(/^,\s*|,\s*$/g, '');
+                          setBusinessLocation(prev => ({...prev, address: fullAddress}));
+                        }}
+                        placeholder="Ex: SP"
+                        className="bg-miun-dark border-miun-border text-white mt-1"
+                      />
+                    </div>
+                    
+                    <div>
+                      <Label className="text-white">CEP</Label>
+                      <Input 
+                        value={businessLocation.zipCode}
+                        onChange={(e) => {
+                          const newLocation = {...businessLocation, zipCode: e.target.value};
+                          setBusinessLocation(newLocation);
+                          // Auto-update address field
+                          const fullAddress = `${newLocation.street}, ${newLocation.neighborhood}, ${newLocation.city} - ${newLocation.state}, ${newLocation.zipCode}`.replace(/,\s*,/g, ',').replace(/^,\s*|,\s*$/g, '');
+                          setBusinessLocation(prev => ({...prev, address: fullAddress}));
+                        }}
+                        placeholder="Ex: 01234-567"
+                        className="bg-miun-dark border-miun-border text-white mt-1"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Endereço completo (auto-gerado) */}
                   <div>
-                    <Label className="text-white">Endereço Completo</Label>
+                    <Label className="text-white">Endereço Completo (Gerado automaticamente)</Label>
                     <Textarea 
                       value={businessLocation.address}
                       onChange={(e) => setBusinessLocation({...businessLocation, address: e.target.value})}
-                      placeholder="Rua, número, bairro, cidade - CEP"
-                      className="bg-miun-dark border-miun-border text-white mt-1 min-h-[80px]"
+                      className="bg-miun-dark border-miun-border text-white mt-1 min-h-[60px]"
+                      placeholder="O endereço será gerado automaticamente conforme você preenche os campos acima"
                     />
                   </div>
+
+                  {/* Coordenadas */}
                   <div className="grid grid-cols-2 gap-4">
                     <div>
                       <Label className="text-white">Latitude</Label>
@@ -1388,9 +1484,38 @@ export default function BusinessDashboard() {
                       />
                     </div>
                   </div>
-                  <div className="space-y-2">
-                    <Button variant="outline" className="w-full border-miun-border bg-miun-dark hover:bg-miun-dark/50">
-                      <Map className="w-4 h-4 mr-2" />
+
+                  {/* Botões de ação */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <Button 
+                      variant="outline" 
+                      className="border-miun-border bg-miun-dark hover:bg-miun-dark/50"
+                      onClick={() => {
+                        if (navigator.geolocation) {
+                          navigator.geolocation.getCurrentPosition(
+                            (position) => {
+                              setBusinessLocation({
+                                ...businessLocation,
+                                latitude: position.coords.latitude.toString(),
+                                longitude: position.coords.longitude.toString()
+                              });
+                              toast({
+                                title: "Localização obtida!",
+                                description: "Coordenadas atualizadas com sua localização atual.",
+                              });
+                            },
+                            (error) => {
+                              toast({
+                                title: "Erro de geolocalização",
+                                description: "Não foi possível obter sua localização atual.",
+                                variant: "destructive",
+                              });
+                            }
+                          );
+                        }
+                      }}
+                    >
+                      <Smartphone className="w-4 h-4 mr-2" />
                       Usar Localização Atual
                     </Button>
                     <Button 
