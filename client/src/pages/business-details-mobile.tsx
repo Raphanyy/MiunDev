@@ -84,6 +84,8 @@ export default function BusinessDetailsMobile() {
   const [isFavorited, setIsFavorited] = useState(false);
   const [showAllReviews, setShowAllReviews] = useState(false);
   const [currentPhotoIndex, setCurrentPhotoIndex] = useState(0);
+  const [touchStart, setTouchStart] = useState<number | null>(null);
+  const [touchEnd, setTouchEnd] = useState<number | null>(null);
   const [showReviewForm, setShowReviewForm] = useState(false);
   const [showAllPhotos, setShowAllPhotos] = useState(false);
   const [showAllAmenities, setShowAllAmenities] = useState(false);
@@ -178,6 +180,33 @@ export default function BusinessDetailsMobile() {
     setExpandedSection(expandedSection === section ? null : section);
   };
 
+  // Swipe handlers for photo navigation
+  const minSwipeDistance = 50;
+
+  const onTouchStart = (e: React.TouchEvent) => {
+    setTouchEnd(null);
+    setTouchStart(e.targetTouches[0].clientX);
+  };
+
+  const onTouchMove = (e: React.TouchEvent) => {
+    setTouchEnd(e.targetTouches[0].clientX);
+  };
+
+  const onTouchEnd = () => {
+    if (!touchStart || !touchEnd) return;
+    
+    const distance = touchStart - touchEnd;
+    const isLeftSwipe = distance > minSwipeDistance;
+    const isRightSwipe = distance < -minSwipeDistance;
+
+    if (isLeftSwipe && currentPhotoIndex < photos.length - 1) {
+      setCurrentPhotoIndex(currentPhotoIndex + 1);
+    }
+    if (isRightSwipe && currentPhotoIndex > 0) {
+      setCurrentPhotoIndex(currentPhotoIndex - 1);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-black text-white">
       {/* Sticky Header - Estilo Airbnb com cores Miun */}
@@ -208,22 +237,38 @@ export default function BusinessDetailsMobile() {
         </div>
       </div>
 
-      {/* Photo Gallery - Full Width Airbnb Style */}
+      {/* Photo Gallery - Swipe Style como Airbnb */}
       <div className="pt-16">
         {photos.length > 0 ? (
-          <div className="relative h-80">
-            <img
-              src={photos[currentPhotoIndex]}
-              alt={business.name}
-              className="w-full h-full object-cover"
-            />
+          <div 
+            className="relative h-80 overflow-hidden"
+            onTouchStart={onTouchStart}
+            onTouchMove={onTouchMove}
+            onTouchEnd={onTouchEnd}
+          >
+            {/* Container das fotos com transição suave */}
+            <div 
+              className="flex transition-transform duration-300 ease-out h-full"
+              style={{ transform: `translateX(-${currentPhotoIndex * 100}%)` }}
+            >
+              {photos.map((photo, index) => (
+                <div key={index} className="w-full h-full flex-shrink-0">
+                  <img
+                    src={photo}
+                    alt={`${business.name} - Foto ${index + 1}`}
+                    className="w-full h-full object-cover"
+                    draggable={false}
+                  />
+                </div>
+              ))}
+            </div>
             
-            {/* Photo Counter */}
+            {/* Photo Counter - Estilo Airbnb */}
             <div className="absolute top-4 right-4 bg-black/70 backdrop-blur-sm text-white px-3 py-1 rounded-full text-sm border border-miun-border/20">
               {currentPhotoIndex + 1} / {photos.length}
             </div>
             
-            {/* Navigation Dots */}
+            {/* Navigation Dots - Estilo Airbnb */}
             {photos.length > 1 && (
               <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 flex gap-2">
                 {photos.map((_, index) => (
@@ -232,7 +277,7 @@ export default function BusinessDetailsMobile() {
                     onClick={() => setCurrentPhotoIndex(index)}
                     className={`w-2 h-2 rounded-full transition-all ${
                       index === currentPhotoIndex 
-                        ? 'bg-orange-400 shadow-lg shadow-orange-400/30' 
+                        ? 'bg-white shadow-lg' 
                         : 'bg-white/50 hover:bg-white/70'
                     }`}
                   />
@@ -240,35 +285,13 @@ export default function BusinessDetailsMobile() {
               </div>
             )}
             
-            {/* Navigation Arrows */}
-            {photos.length > 1 && (
-              <>
-                {currentPhotoIndex > 0 && (
-                  <button
-                    onClick={() => setCurrentPhotoIndex(currentPhotoIndex - 1)}
-                    className="absolute left-4 top-1/2 transform -translate-y-1/2 w-8 h-8 bg-black/70 backdrop-blur-sm rounded-full flex items-center justify-center hover:bg-black/80 transition-all border border-miun-border/20"
-                  >
-                    <ChevronLeft className="w-4 h-4 text-white" />
-                  </button>
-                )}
-                {currentPhotoIndex < photos.length - 1 && (
-                  <button
-                    onClick={() => setCurrentPhotoIndex(currentPhotoIndex + 1)}
-                    className="absolute right-4 top-1/2 transform -translate-y-1/2 w-8 h-8 bg-black/70 backdrop-blur-sm rounded-full flex items-center justify-center hover:bg-black/80 transition-all border border-miun-border/20"
-                  >
-                    <ChevronRight className="w-4 h-4 text-white" />
-                  </button>
-                )}
-              </>
-            )}
-            
-            {/* Ver todas as fotos */}
+            {/* Ver todas as fotos - Fixo no canto */}
             <Button
               onClick={() => setShowAllPhotos(true)}
-              className="absolute bottom-4 right-4 bg-gradient-to-r from-miun-card/90 to-miun-card/80 backdrop-blur-sm text-white hover:from-miun-card hover:to-miun-card/90 text-sm border border-miun-border/30 transition-all"
+              className="absolute bottom-4 right-4 bg-black/70 backdrop-blur-sm text-white hover:bg-black/80 text-sm border border-white/20 transition-all"
             >
               <Grid3X3 className="w-4 h-4 mr-1" />
-              Ver fotos
+              {photos.length}
             </Button>
           </div>
         ) : (
