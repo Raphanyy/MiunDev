@@ -186,7 +186,7 @@ export default function BusinessDetails() {
         {/* Photo Section - Large Rectangular Display */}
         <div className="relative mb-6">
           {/* Large Photo Display */}
-          <div className="relative w-full h-48 rounded-xl overflow-hidden bg-gradient-to-br from-miun-card/40 to-miun-card/20 backdrop-blur-sm border border-miun-border/30 mb-4">
+          <div className="relative w-full h-56 rounded-xl overflow-hidden bg-gradient-to-br from-miun-card/40 to-miun-card/20 backdrop-blur-sm border border-miun-border/30 mb-4">
             <img
               src={businessDetails.photos[currentPhotoIndex]}
               alt={business?.name}
