@@ -82,8 +82,8 @@ export default function BusinessDetails() {
   const handleShare = () => {
     if (navigator.share) {
       navigator.share({
-        title: business?.name,
-        text: business?.description,
+        title: business?.name || 'Negócio',
+        text: business?.description || 'Confira este negócio no Miun',
         url: window.location.href,
       });
     } else {
@@ -183,14 +183,14 @@ export default function BusinessDetails() {
       {/* Compact Profile Content */}
       <div className="p-4 max-w-lg mx-auto">
         
-        {/* Photo Section - Large Display */}
+        {/* Photo Section - Large Rectangular Display */}
         <div className="relative mb-6">
           {/* Large Photo Display */}
-          <div className="relative w-full h-48 rounded-2xl overflow-hidden bg-miun-card/30 mb-4">
+          <div className="relative w-full h-48 rounded-xl overflow-hidden bg-gradient-to-br from-miun-card/40 to-miun-card/20 backdrop-blur-sm border border-miun-border/30 mb-4">
             <img
               src={businessDetails.photos[currentPhotoIndex]}
               alt={business?.name}
-              className="w-full h-full object-contain bg-miun-black/50"
+              className="w-full h-full object-cover"
               onError={(e) => {
                 (e.target as HTMLImageElement).src = "/api/placeholder/400/192?text=Foto+do+Estabelecimento";
               }}
@@ -198,8 +198,8 @@ export default function BusinessDetails() {
             
             {/* Photo count indicator */}
             {businessDetails.photos.length > 1 && (
-              <div className="absolute bottom-3 right-3 bg-black/70 backdrop-blur-sm rounded-lg px-2 py-1">
-                <span className="text-white text-sm font-medium">
+              <div className="absolute bottom-2 right-2 bg-black/70 backdrop-blur-sm rounded-md px-2 py-1">
+                <span className="text-white text-xs font-medium">
                   {currentPhotoIndex + 1}/{businessDetails.photos.length}
                 </span>
               </div>
@@ -210,13 +210,13 @@ export default function BusinessDetails() {
               <>
                 <button
                   onClick={prevPhoto}
-                  className="absolute left-3 top-1/2 transform -translate-y-1/2 bg-black/50 backdrop-blur-sm text-white hover:bg-black/70 rounded-full w-8 h-8 flex items-center justify-center transition-all"
+                  className="absolute left-2 top-1/2 transform -translate-y-1/2 bg-black/40 backdrop-blur-sm text-white hover:bg-black/60 rounded-full w-7 h-7 flex items-center justify-center transition-all"
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </button>
                 <button
                   onClick={nextPhoto}
-                  className="absolute right-3 top-1/2 transform -translate-y-1/2 bg-black/50 backdrop-blur-sm text-white hover:bg-black/70 rounded-full w-8 h-8 flex items-center justify-center transition-all"
+                  className="absolute right-2 top-1/2 transform -translate-y-1/2 bg-black/40 backdrop-blur-sm text-white hover:bg-black/60 rounded-full w-7 h-7 flex items-center justify-center transition-all"
                 >
                   <ChevronRight className="w-4 h-4" />
                 </button>
