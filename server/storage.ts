@@ -37,7 +37,7 @@ import {
 } from "@shared/schema";
 import { drizzle } from "drizzle-orm/neon-http";
 import { neon } from "@neondatabase/serverless";
-import { eq, ilike, desc, sql } from "drizzle-orm";
+import { eq, ilike, desc, sql, and, or, isNotNull } from "drizzle-orm";
 import { db } from "./db";
 
 export interface IStorage {
@@ -1263,28 +1263,17 @@ export class DatabaseStorage implements IStorage {
     userId?: number;
   }): Promise<(Business & { categoryName?: string; isFavorited?: boolean; proximityScore?: number })[]> {
     try {
-      // Base query for active businesses with complete location data
+      // Base query for all active businesses 
       const result = await db
-        .select({
-          ...businesses,
-          categoryName: categories.name,
-        })
+        .select()
         .from(businesses)
         .leftJoin(categories, eq(businesses.categoryId, categories.id))
-        .where(
-          and(
-            eq(businesses.isActive, true),
-            isNotNull(businesses.address),
-            or(
-              isNotNull(businesses.neighborhood),
-              isNotNull(businesses.city),
-              isNotNull(businesses.state)
-            )
-          )
-        );
+        .where(eq(businesses.isActive, true));
 
       // Calculate proximity scores based on location matching
-      const businessesWithProximity = result.map(business => {
+      const businessesWithProximity = result.map(row => {
+        const business = row.businesses;
+        const category = row.categories;
         let proximityScore = 0;
         
         // Simplified location matching: bairro, cidade, estado
@@ -1294,7 +1283,9 @@ export class DatabaseStorage implements IStorage {
 
         // Highest priority: neighborhood match (score: 100)
         if (filters.neighborhood && business.neighborhood) {
-          const match = business.neighborhood.toLowerCase().includes(filters.neighborhood.toLowerCase());
+          const businessNeighborhood = business.neighborhood.toLowerCase();
+          const filterNeighborhood = filters.neighborhood.toLowerCase();
+          const match = businessNeighborhood.includes(filterNeighborhood);
           console.log(`Neighborhood check: "${business.neighborhood}".includes("${filters.neighborhood}") = ${match}`);
           if (match) {
             proximityScore = 100;

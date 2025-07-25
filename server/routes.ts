@@ -60,8 +60,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         userId?: string;
       };
 
+      // Importar função corrigida temporariamente
+      const { getNearbyBusinessesFixed } = await import('./nearby-fix');
+      
       // Get businesses sorted by location proximity (simplified format)
-      const businesses = await storage.getNearbyBusinesses({
+      const businesses = await getNearbyBusinessesFixed({
         neighborhood,
         city,
         state,
