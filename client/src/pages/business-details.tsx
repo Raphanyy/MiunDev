@@ -745,7 +745,7 @@ export default function BusinessDetails() {
                     {business.phone && (
                       <Button variant="outline" className="w-full justify-start border-miun-border text-white hover:bg-miun-card/50">
                         <Phone className="w-4 h-4 mr-3" />
-                        Ligar agora
+                        Contato
                       </Button>
                     )}
                     
@@ -762,6 +762,11 @@ export default function BusinessDetails() {
                         Ver no Instagram
                       </Button>
                     )}
+                    
+                    <Button variant="outline" className="w-full justify-start border-miun-border text-white hover:bg-miun-card/50">
+                      <Calendar className="w-4 h-4 mr-3" />
+                      Eventos
+                    </Button>
                     
                     <Button 
                       variant="outline" 

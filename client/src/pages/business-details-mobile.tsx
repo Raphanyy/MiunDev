@@ -624,6 +624,10 @@ export default function BusinessDetailsMobile() {
             </Button>
           )}
           <Button variant="outline" className="flex items-center gap-2 border-miun-border text-white hover:bg-miun-card/50">
+            <Calendar className="w-4 h-4" />
+            Eventos
+          </Button>
+          <Button variant="outline" className="flex items-center gap-2 border-miun-border text-white hover:bg-miun-card/50">
             <Share className="w-4 h-4" />
             Compartilhar
           </Button>

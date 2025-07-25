@@ -238,3 +238,5 @@ RESTful endpoints organized by resource:
 - **Premium Visual Elements**: Gradient accent lines, backdrop blur effects, and hover animations throughout the interface
 - **Mobile-Optimized Interactions**: Touch-friendly buttons, proper spacing, and responsive typography for all screen sizes
 - **Consistent Branding**: All UI elements use Miun's gradient palette while maintaining Airbnb's proven UX patterns
+- **Enhanced Action Buttons**: Added "Eventos" button to contact actions and changed "Ligar" to "Contato" for better user experience
+- **Universal Implementation**: Applied consistent button changes across both mobile and desktop business details pages
