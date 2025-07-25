@@ -220,6 +220,8 @@ export type InsertReview = z.infer<typeof insertReviewSchema>;
 // Auth types
 export type RegisterData = z.infer<typeof registerSchema>;
 export type LoginData = z.infer<typeof loginSchema>;
+export type BusinessRegisterData = z.infer<typeof businessRegisterSchema>;
+export type BusinessLoginData = z.infer<typeof businessLoginSchema>;
 
 // Profile types
 export type UpdateProfileData = z.infer<typeof updateProfileSchema>;

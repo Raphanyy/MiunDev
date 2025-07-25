@@ -144,13 +144,7 @@ export default function BusinessLogin() {
                 Não tem uma conta?{' '}
                 <Button
                   variant="link"
-                  onClick={() => {
-                    setLocation('/business');
-                    // Scroll to the registration form after navigation
-                    setTimeout(() => {
-                      document.getElementById('cadastro')?.scrollIntoView({ behavior: 'smooth' });
-                    }, 100);
-                  }}
+                  onClick={() => setLocation('/business-register')}
                   className="text-miun-orange hover:text-miun-pink p-0 h-auto"
                 >
                   Cadastre seu negócio
