@@ -44,7 +44,8 @@ import {
   Check,
   X,
   Save,
-  RefreshCcw
+  RefreshCcw,
+  User
 } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -126,6 +127,25 @@ export default function BusinessDashboard() {
   });
   const [selectedCategories, setSelectedCategories] = useState<number[]>([]);
   const [businessPhotos, setBusinessPhotos] = useState<string[]>([]);
+  
+  // Extended business details states
+  const [businessAmenities, setBusinessAmenities] = useState<string[]>([]);
+  const [businessPolicies, setBusinessPolicies] = useState({
+    agePolicy: '',
+    cancellationPolicy: '',
+    houseRules: '',
+    safetyPolicy: ''
+  });
+  const [businessFaqs, setBusinessFaqs] = useState<{question: string; answer: string}[]>([]);
+  const [hostInfo, setHostInfo] = useState({
+    name: '',
+    bio: '',
+    experienceYears: 0,
+    responseTime: '',
+    responseRate: 100,
+    isSuperhostEligible: false
+  });
+  const [locationDetails, setLocationDetails] = useState('');
   
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -274,6 +294,48 @@ export default function BusinessDashboard() {
     },
   });
 
+  // Extended details mutations
+  const updateExtendedDetailsMutation = useMutation({
+    mutationFn: async (data: any) => {
+      const response = await apiRequest('PUT', '/api/business/dashboard/extended-details', data);
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Sucesso!",
+        description: "Detalhes estendidos atualizados com sucesso.",
+      });
+      queryClient.invalidateQueries({ queryKey: ['/api/business/dashboard/business'] });
+    },
+    onError: () => {
+      toast({
+        title: "Erro",
+        description: "Erro ao atualizar detalhes estendidos. Tente novamente.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const updateAmenitiesMutation = useMutation({
+    mutationFn: async (amenities: string[]) => {
+      const response = await apiRequest('PUT', '/api/business/dashboard/amenities', { amenities });
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Sucesso!",
+        description: "Amenidades atualizadas com sucesso.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Erro",
+        description: "Erro ao atualizar amenidades. Tente novamente.",
+        variant: "destructive",
+      });
+    },
+  });
+
   // Initialize form states with loaded data
   useEffect(() => {
     if (businessUser) {
@@ -304,6 +366,23 @@ export default function BusinessDashboard() {
         workingHours: business.workingHours || ''
       });
       setBusinessPhotos(business.photos || []);
+      
+      // Initialize extended details
+      if (business.amenities) {
+        setBusinessAmenities(business.amenities);
+      }
+      if (business.policies) {
+        setBusinessPolicies(business.policies);
+      }
+      if (business.faqs) {
+        setBusinessFaqs(business.faqs);
+      }
+      if (business.hostInfo) {
+        setHostInfo(business.hostInfo);
+      }
+      if (business.locationDetails) {
+        setLocationDetails(business.locationDetails);
+      }
     }
   }, [business]);
 
@@ -1543,6 +1622,290 @@ export default function BusinessDashboard() {
                 </Button>
               </CardContent>
             </Card>
+
+            {/* Extended Business Details - New Sections */}
+            <div className="space-y-6">
+              {/* Business Amenities */}
+              <Card className="bg-miun-card border-miun-border">
+                <CardHeader>
+                  <CardTitle className="text-white flex items-center">
+                    <CheckCircle className="w-5 h-5 mr-2 text-green-500" />
+                    Amenidades
+                  </CardTitle>
+                  <CardDescription className="text-miun-text-secondary">
+                    Configure as amenidades oferecidas pelo seu estabelecimento
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+                    {[
+                      'Wi-Fi gratuito', 'Ar condicionado', 'Estacionamento', 'Acessibilidade',
+                      'Pet friendly', 'Delivery', 'Cartão de crédito', 'Ambiente climatizado',
+                      'Música ao vivo', 'TV', 'Banheiro', 'Área externa',
+                      'Área fumante', 'Playground', 'Área VIP', 'Serviço de mesa'
+                    ].map((amenity) => {
+                      const isSelected = businessAmenities.includes(amenity);
+                      return (
+                        <div
+                          key={amenity}
+                          onClick={() => {
+                            if (isSelected) {
+                              setBusinessAmenities(businessAmenities.filter(a => a !== amenity));
+                            } else {
+                              setBusinessAmenities([...businessAmenities, amenity]);
+                            }
+                          }}
+                          className={`p-3 rounded-lg border cursor-pointer transition-all text-center ${
+                            isSelected 
+                              ? 'border-green-500 bg-green-500/10' 
+                              : 'border-miun-border hover:border-green-500/50'
+                          }`}
+                        >
+                          <span className="text-sm text-white">{amenity}</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <Button 
+                    className="premium-gradient text-white w-full"
+                    onClick={() => updateAmenitiesMutation.mutate(businessAmenities)}
+                    disabled={updateAmenitiesMutation.isPending}
+                  >
+                    {updateAmenitiesMutation.isPending ? (
+                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                    ) : (
+                      <Save className="w-4 h-4 mr-2" />
+                    )}
+                    Salvar Amenidades
+                  </Button>
+                </CardContent>
+              </Card>
+
+              {/* Business Policies */}
+              <Card className="bg-miun-card border-miun-border">
+                <CardHeader>
+                  <CardTitle className="text-white flex items-center">
+                    <AlertCircle className="w-5 h-5 mr-2 text-blue-500" />
+                    Políticas do Estabelecimento
+                  </CardTitle>
+                  <CardDescription className="text-miun-text-secondary">
+                    Configure políticas importantes para seus clientes
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div>
+                    <Label className="text-white">Política de Idade</Label>
+                    <Textarea 
+                      value={businessPolicies.agePolicy}
+                      onChange={(e) => setBusinessPolicies({...businessPolicies, agePolicy: e.target.value})}
+                      placeholder="Ex: Estabelecimento adequado para todas as idades..."
+                      className="bg-miun-dark border-miun-border text-white mt-1"
+                    />
+                  </div>
+                  <div>
+                    <Label className="text-white">Política de Cancelamento</Label>
+                    <Textarea 
+                      value={businessPolicies.cancellationPolicy}
+                      onChange={(e) => setBusinessPolicies({...businessPolicies, cancellationPolicy: e.target.value})}
+                      placeholder="Ex: Cancelamentos com até 24h de antecedência..."
+                      className="bg-miun-dark border-miun-border text-white mt-1"
+                    />
+                  </div>
+                  <div>
+                    <Label className="text-white">Regras da Casa</Label>
+                    <Textarea 
+                      value={businessPolicies.houseRules}
+                      onChange={(e) => setBusinessPolicies({...businessPolicies, houseRules: e.target.value})}
+                      placeholder="Ex: Proibido fumar em área interna..."
+                      className="bg-miun-dark border-miun-border text-white mt-1"
+                    />
+                  </div>
+                  <div>
+                    <Label className="text-white">Política de Segurança</Label>
+                    <Textarea 
+                      value={businessPolicies.safetyPolicy}
+                      onChange={(e) => setBusinessPolicies({...businessPolicies, safetyPolicy: e.target.value})}
+                      placeholder="Ex: Utilizamos todos os protocolos de segurança..."
+                      className="bg-miun-dark border-miun-border text-white mt-1"
+                    />
+                  </div>
+                  <Button 
+                    className="premium-gradient text-white w-full"
+                    onClick={() => updateExtendedDetailsMutation.mutate({ policies: businessPolicies })}
+                    disabled={updateExtendedDetailsMutation.isPending}
+                  >
+                    {updateExtendedDetailsMutation.isPending ? (
+                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                    ) : (
+                      <Save className="w-4 h-4 mr-2" />
+                    )}
+                    Salvar Políticas
+                  </Button>
+                </CardContent>
+              </Card>
+
+              {/* FAQ Section */}
+              <Card className="bg-miun-card border-miun-border">
+                <CardHeader>
+                  <CardTitle className="text-white flex items-center">
+                    <MessageCircle className="w-5 h-5 mr-2 text-purple-500" />
+                    Perguntas Frequentes (FAQ)
+                  </CardTitle>
+                  <CardDescription className="text-miun-text-secondary">
+                    Adicione respostas para as perguntas mais comuns dos clientes
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  {businessFaqs.map((faq, index) => (
+                    <div key={index} className="p-4 border border-miun-border rounded-lg">
+                      <div className="space-y-3">
+                        <div>
+                          <Label className="text-white">Pergunta</Label>
+                          <Input 
+                            value={faq.question}
+                            onChange={(e) => {
+                              const newFaqs = [...businessFaqs];
+                              newFaqs[index].question = e.target.value;
+                              setBusinessFaqs(newFaqs);
+                            }}
+                            placeholder="Ex: Vocês aceitam cartão?"
+                            className="bg-miun-dark border-miun-border text-white mt-1"
+                          />
+                        </div>
+                        <div>
+                          <Label className="text-white">Resposta</Label>
+                          <Textarea 
+                            value={faq.answer}
+                            onChange={(e) => {
+                              const newFaqs = [...businessFaqs];
+                              newFaqs[index].answer = e.target.value;
+                              setBusinessFaqs(newFaqs);
+                            }}
+                            placeholder="Ex: Sim, aceitamos cartão de crédito e débito..."
+                            className="bg-miun-dark border-miun-border text-white mt-1"
+                          />
+                        </div>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setBusinessFaqs(businessFaqs.filter((_, i) => i !== index))}
+                          className="border-red-500 text-red-500 hover:bg-red-500/10"
+                        >
+                          <Trash2 className="w-4 h-4 mr-2" />
+                          Remover
+                        </Button>
+                      </div>
+                    </div>
+                  ))}
+                  <Button
+                    variant="outline"
+                    onClick={() => setBusinessFaqs([...businessFaqs, { question: '', answer: '' }])}
+                    className="w-full border-miun-border bg-miun-dark hover:bg-miun-dark/50"
+                  >
+                    <Plus className="w-4 h-4 mr-2" />
+                    Adicionar Pergunta
+                  </Button>
+                  <Button 
+                    className="premium-gradient text-white w-full"
+                    onClick={() => updateExtendedDetailsMutation.mutate({ faqs: businessFaqs })}
+                    disabled={updateExtendedDetailsMutation.isPending}
+                  >
+                    {updateExtendedDetailsMutation.isPending ? (
+                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                    ) : (
+                      <Save className="w-4 h-4 mr-2" />
+                    )}
+                    Salvar FAQ
+                  </Button>
+                </CardContent>
+              </Card>
+
+              {/* Host Information */}
+              <Card className="bg-miun-card border-miun-border">
+                <CardHeader>
+                  <CardTitle className="text-white flex items-center">
+                    <User className="w-5 h-5 mr-2 text-miun-orange" />
+                    Informações do Proprietário
+                  </CardTitle>
+                  <CardDescription className="text-miun-text-secondary">
+                    Configure informações sobre o proprietário/anfitrião
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <Label className="text-white">Nome do Anfitrião</Label>
+                      <Input 
+                        value={hostInfo.name}
+                        onChange={(e) => setHostInfo({...hostInfo, name: e.target.value})}
+                        placeholder="Nome completo"
+                        className="bg-miun-dark border-miun-border text-white mt-1"
+                      />
+                    </div>
+                    <div>
+                      <Label className="text-white">Anos de Experiência</Label>
+                      <Input 
+                        type="number"
+                        value={hostInfo.experienceYears}
+                        onChange={(e) => setHostInfo({...hostInfo, experienceYears: parseInt(e.target.value) || 0})}
+                        placeholder="0"
+                        className="bg-miun-dark border-miun-border text-white mt-1"
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <Label className="text-white">Biografia</Label>
+                    <Textarea 
+                      value={hostInfo.bio}
+                      onChange={(e) => setHostInfo({...hostInfo, bio: e.target.value})}
+                      placeholder="Conte sobre sua experiência e paixão pelo negócio..."
+                      className="bg-miun-dark border-miun-border text-white mt-1 min-h-[100px]"
+                    />
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <Label className="text-white">Tempo de Resposta</Label>
+                      <Input 
+                        value={hostInfo.responseTime}
+                        onChange={(e) => setHostInfo({...hostInfo, responseTime: e.target.value})}
+                        placeholder="Ex: Dentro de 1 hora"
+                        className="bg-miun-dark border-miun-border text-white mt-1"
+                      />
+                    </div>
+                    <div>
+                      <Label className="text-white">Taxa de Resposta (%)</Label>
+                      <Input 
+                        type="number"
+                        min="0"
+                        max="100"
+                        value={hostInfo.responseRate}
+                        onChange={(e) => setHostInfo({...hostInfo, responseRate: parseInt(e.target.value) || 100})}
+                        className="bg-miun-dark border-miun-border text-white mt-1"
+                      />
+                    </div>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <Switch 
+                      checked={hostInfo.isSuperhostEligible}
+                      onCheckedChange={(checked) => setHostInfo({...hostInfo, isSuperhostEligible: checked})}
+                    />
+                    <Label className="text-white">Elegível para Superhost</Label>
+                  </div>
+                  <Button 
+                    className="premium-gradient text-white w-full"
+                    onClick={() => updateExtendedDetailsMutation.mutate({ hostInfo })}
+                    disabled={updateExtendedDetailsMutation.isPending}
+                  >
+                    {updateExtendedDetailsMutation.isPending ? (
+                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                    ) : (
+                      <Save className="w-4 h-4 mr-2" />
+                    )}
+                    Salvar Informações do Anfitrião
+                  </Button>
+                </CardContent>
+              </Card>
+            </div>
 
             {/* Business Photos */}
             <Card className="bg-miun-card border-miun-border">

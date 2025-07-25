@@ -71,6 +71,19 @@ export const businesses = pgTable("businesses", {
   priceRange: text("price_range"), // e.g., "R$ 15-50"
   imageUrl: text("image_url"),
   photos: text("photos").array(), // Array of photo URLs
+  
+  // New fields for extended business details
+  amenities: text("amenities").array(), // Array of amenity IDs or names
+  policies: jsonb("policies"), // Store policies as JSON
+  faqs: jsonb("faqs"), // Store FAQs as JSON
+  hostInfo: jsonb("host_info"), // Store host/owner information
+  locationDetails: text("location_details"), // Additional location description
+  experienceYears: integer("experience_years").default(0), // Years in business
+  isSuperhostEligible: boolean("is_superhost_eligible").default(false),
+  superhostSince: timestamp("superhost_since"),
+  responseTime: text("response_time"), // e.g., "dentro de 1 hora"
+  responseRate: integer("response_rate").default(100), // Percentage
+  
   isActive: boolean("is_active").default(true),
   ownerId: integer("owner_id").references(() => businessUsers.id),
   planType: text("plan_type").default("basic"), // basic, premium, enterprise
@@ -114,6 +127,17 @@ export const userCategories = pgTable("user_categories", {
   id: serial("id").primaryKey(),
   userId: integer("user_id").references(() => users.id),
   categoryId: integer("category_id").references(() => categories.id),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// New table for business amenities
+export const businessAmenities = pgTable("business_amenities", {
+  id: serial("id").primaryKey(),
+  businessId: integer("business_id").references(() => businesses.id),
+  name: text("name").notNull(),
+  category: text("category").notNull(), // e.g., "Conectividade", "Transporte"
+  icon: text("icon").notNull(), // Lucide icon name
+  isActive: boolean("is_active").default(true),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -264,9 +288,42 @@ export const businessPhotoUploadSchema = z.object({
   photos: z.array(z.string()).max(6, "Máximo de 6 fotos permitidas"),
 });
 
+// Extended schemas for business dashboard
+export const updateBusinessExtendedDetailsSchema = z.object({
+  amenities: z.array(z.string()).optional(),
+  policies: z.object({
+    agePolicy: z.string().optional(),
+    cancellationPolicy: z.string().optional(),
+    houseRules: z.string().optional(),
+    safetyPolicy: z.string().optional(),
+  }).optional(),
+  faqs: z.array(z.object({
+    question: z.string(),
+    answer: z.string(),
+  })).optional(),
+  hostInfo: z.object({
+    name: z.string().optional(),
+    bio: z.string().optional(),
+    experienceYears: z.number().optional(),
+    responseTime: z.string().optional(),
+    responseRate: z.number().optional(),
+    isSuperhostEligible: z.boolean().optional(),
+  }).optional(),
+  locationDetails: z.string().optional(),
+});
+
+export const insertBusinessAmenitySchema = createInsertSchema(businessAmenities).omit({
+  id: true,
+  isActive: true,
+  createdAt: true,
+});
+
 // Types
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
+
+export type BusinessAmenity = typeof businessAmenities.$inferSelect;
+export type InsertBusinessAmenity = z.infer<typeof insertBusinessAmenitySchema>;
 
 export type Category = typeof categories.$inferSelect;
 export type InsertCategory = z.infer<typeof insertCategorySchema>;

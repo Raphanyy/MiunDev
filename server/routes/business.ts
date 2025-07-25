@@ -7,7 +7,8 @@ import {
   updateBusinessCategoriesSchema,
   updateBusinessLocationSchema,
   updateBusinessDetailsSchema,
-  businessPhotoUploadSchema
+  businessPhotoUploadSchema,
+  updateBusinessExtendedDetailsSchema
 } from '@shared/schema';
 import { hashPassword, comparePassword, generateToken } from '../lib/auth';
 import { storage } from '../storage';
@@ -319,6 +320,74 @@ router.post('/admin/cleanup', async (req, res) => {
   } catch (error) {
     console.error('Database cleanup error:', error);
     res.status(500).json({ message: 'Erro ao executar limpeza do banco de dados' });
+  }
+});
+
+// Extended business details endpoints
+router.put('/dashboard/extended-details', async (req, res) => {
+  try {
+    const businessUserId = 1; // TODO: Extract from auth token
+    const data = updateBusinessExtendedDetailsSchema.parse(req.body);
+    
+    const updatedBusiness = await storage.updateBusinessExtendedDetails(businessUserId, data);
+    
+    if (!updatedBusiness) {
+      return res.status(404).json({ message: 'Negócio não encontrado' });
+    }
+    
+    res.json({ 
+      success: true, 
+      message: 'Detalhes estendidos atualizados com sucesso!',
+      business: updatedBusiness
+    });
+  } catch (error) {
+    console.error('Update extended details error:', error);
+    if (error instanceof z.ZodError) {
+      return res.status(400).json({ message: 'Dados inválidos', errors: error.errors });
+    }
+    res.status(500).json({ message: 'Erro interno do servidor' });
+  }
+});
+
+router.get('/dashboard/amenities', async (req, res) => {
+  try {
+    const businessUserId = 1; // TODO: Extract from auth token
+    const business = await storage.getBusinessByOwnerId(businessUserId);
+    
+    if (!business) {
+      return res.status(404).json({ message: 'Negócio não encontrado' });
+    }
+    
+    const amenities = await storage.getBusinessAmenities(business.id);
+    
+    res.json({
+      success: true,
+      amenities: amenities
+    });
+  } catch (error) {
+    console.error('Get amenities error:', error);
+    res.status(500).json({ message: 'Erro interno do servidor' });
+  }
+});
+
+router.put('/dashboard/amenities', async (req, res) => {
+  try {
+    const businessUserId = 1; // TODO: Extract from auth token
+    const { amenities } = req.body;
+    
+    if (!Array.isArray(amenities)) {
+      return res.status(400).json({ message: 'Amenidades devem ser um array' });
+    }
+    
+    await storage.updateBusinessAmenities(businessUserId, amenities);
+    
+    res.json({
+      success: true,
+      message: 'Amenidades atualizadas com sucesso!'
+    });
+  } catch (error) {
+    console.error('Update amenities error:', error);
+    res.status(500).json({ message: 'Erro interno do servidor' });
   }
 });
 

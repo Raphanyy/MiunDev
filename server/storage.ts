@@ -9,6 +9,7 @@ import {
   businessUsers,
   businessMetrics,
   businessCategories,
+  businessAmenities,
   type User,
   type Category,
   type Subcategory,
@@ -29,6 +30,8 @@ import {
   type InsertBusinessMetrics,
   type BusinessCategory,
   type InsertBusinessCategory,
+  type BusinessAmenity,
+  type InsertBusinessAmenity,
   type UpdateBusinessInfoData,
   type UpdateBusinessCategoriesData,
   type UpdateBusinessLocationData,
@@ -112,6 +115,11 @@ export interface IStorage {
   updateBusinessDetails(businessUserId: number, data: UpdateBusinessDetailsData): Promise<Business | undefined>;
   uploadBusinessPhotos(businessUserId: number, data: BusinessPhotoUploadData): Promise<Business | undefined>;
   getBusinessByOwnerId(ownerId: number): Promise<Business | undefined>;
+  
+  // Extended business details
+  updateBusinessExtendedDetails(businessUserId: number, data: any): Promise<Business | undefined>;
+  getBusinessAmenities(businessId: number): Promise<any[]>;
+  updateBusinessAmenities(businessUserId: number, amenities: string[]): Promise<void>;
 }
 
 export class MemStorage implements IStorage {
@@ -1430,6 +1438,74 @@ export class DatabaseStorage implements IStorage {
     } catch (error) {
       console.error('Error fetching nearby businesses:', error);
       return [];
+    }
+  }
+
+  // Extended business details methods
+  async updateBusinessExtendedDetails(businessUserId: number, data: any): Promise<Business | undefined> {
+    const business = await this.getBusinessByOwnerId(businessUserId);
+    if (!business) {
+      return undefined;
+    }
+
+    const updateData: any = {};
+    
+    if (data.amenities !== undefined) {
+      updateData.amenities = data.amenities;
+    }
+    
+    if (data.policies !== undefined) {
+      updateData.policies = data.policies;
+    }
+    
+    if (data.faqs !== undefined) {
+      updateData.faqs = data.faqs;
+    }
+    
+    if (data.hostInfo !== undefined) {
+      updateData.hostInfo = data.hostInfo;
+    }
+    
+    if (data.locationDetails !== undefined) {
+      updateData.locationDetails = data.locationDetails;
+    }
+
+    updateData.updatedAt = new Date();
+
+    const result = await db.update(businesses)
+      .set(updateData)
+      .where(eq(businesses.id, business.id))
+      .returning();
+
+    return result[0];
+  }
+
+  async getBusinessAmenities(businessId: number): Promise<any[]> {
+    const result = await db.select().from(businessAmenities)
+      .where(eq(businessAmenities.businessId, businessId));
+    return result;
+  }
+
+  async updateBusinessAmenities(businessUserId: number, amenities: string[]): Promise<void> {
+    const business = await this.getBusinessByOwnerId(businessUserId);
+    if (!business) {
+      throw new Error('Business not found');
+    }
+
+    // Delete existing amenities
+    await db.delete(businessAmenities)
+      .where(eq(businessAmenities.businessId, business.id));
+
+    // Insert new amenities
+    if (amenities.length > 0) {
+      const amenityData = amenities.map(amenity => ({
+        businessId: business.id,
+        name: amenity,
+        category: 'Custom',
+        icon: 'check'
+      }));
+      
+      await db.insert(businessAmenities).values(amenityData);
     }
   }
 }
