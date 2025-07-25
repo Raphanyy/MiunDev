@@ -735,10 +735,10 @@ export default function BusinessDashboard() {
               </Card>
             </div>
 
-            {/* Campaign History */}
+            {/* Campaign Creation */}
             <Card className="bg-miun-card border-miun-border">
               <CardHeader>
-                <CardTitle className="text-white">Histórico de Campanhas</CardTitle>
+                <CardTitle className="text-white">Crie uma campanha interna</CardTitle>
                 <CardDescription className="text-miun-text-secondary">
                   Acompanhe o desempenho das suas promoções
                 </CardDescription>
