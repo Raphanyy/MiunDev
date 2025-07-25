@@ -660,7 +660,7 @@ export default function BusinessDashboard() {
                   <div className="p-4 border border-miun-border rounded-lg bg-gradient-to-r from-yellow-500/10 to-orange-500/10">
                     <h3 className="text-lg font-semibold text-white mb-2">Destaque por 24h</h3>
                     <p className="text-miun-text-secondary mb-3">
-                      Seu negócio aparecerá na sessão de destaque
+                      Seu negócio aparecerá na seção de destaque
                     </p>
                     <div className="flex justify-between items-center">
                       <span className="text-2xl font-bold text-yellow-500">R$ 19,90</span>
