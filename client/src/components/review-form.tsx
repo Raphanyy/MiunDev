@@ -184,7 +184,7 @@ export function ReviewForm({ businessId, onSuccess, onCancel, existingReview }: 
             onChange={(e) => setComment(e.target.value)}
             placeholder="Compartilhe sua experiência..."
             rows={4}
-            className="bg-miun-background/50 border-miun-border/30 text-white placeholder:text-miun-text-secondary focus:border-orange-400/50 focus:ring-orange-400/20 resize-none"
+            className="bg-black border border-orange-500/30 text-white placeholder:text-miun-text-secondary focus:border-orange-400 focus:ring-2 focus:ring-orange-400/20 resize-none rounded-xl"
           />
           <div className="flex justify-between text-xs text-miun-text-secondary">
             <span>Opcional, mas muito útil para outros usuários</span>
