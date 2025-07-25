@@ -16,7 +16,7 @@ import Search from "./pages/search";
 import Favorites from "./pages/favorites";
 import Profile from "./pages/profile";
 import ProfileAdvanced from "./pages/profile-advanced";
-import BusinessDetails from "./pages/business-details";
+import BusinessDetailsMobile from "./pages/business-details-mobile";
 import Explorar from "./pages/explorar";
 import NotFound from "./pages/not-found";
 
@@ -61,7 +61,7 @@ function Router() {
       </Route>
       <Route path="/app/business/:id">
         <ProtectedRoute>
-          <BusinessDetails />
+          <BusinessDetailsMobile />
         </ProtectedRoute>
       </Route>
       
