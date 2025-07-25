@@ -1628,6 +1628,46 @@ export class DatabaseStorage implements IStorage {
       throw error;
     }
   }
+
+  // Auto-initialize business for new business users
+  async createInitialBusinessForUser(ownerId: number, businessUser: any): Promise<Business> {
+    try {
+      console.log(`Creating initial business for user ${ownerId}: ${businessUser.businessName}`);
+      
+      const [newBusiness] = await db.insert(businesses).values({
+        name: businessUser.businessName || 'Meu Negócio',
+        description: '',
+        categoryId: 1,
+        address: '',
+        phone: businessUser.phone || '',
+        email: businessUser.email,
+        rating: 0,
+        reviewCount: 0,
+        priceRange: '',
+        isActive: true,
+        ownerId: ownerId,
+        planType: businessUser.planType || 'basic',
+        verificationStatus: 'pending',
+        isVerified: false,
+        street: '',
+        neighborhood: '',
+        city: '',
+        state: '',
+        zipCode: '',
+        local: '',
+        instagram: '',
+        workingHours: '',
+        photos: [],
+        updatedAt: new Date()
+      }).returning();
+
+      console.log(`Initial business created with ID ${newBusiness.id} for user ${ownerId}`);
+      return newBusiness;
+    } catch (error) {
+      console.error('Error creating initial business:', error);
+      throw error;
+    }
+  }
 }
 
 export const storage = new DatabaseStorage();

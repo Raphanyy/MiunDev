@@ -319,14 +319,18 @@ router.put('/dashboard/photos', authenticateBusinessUser, async (req: Authentica
   }
 });
 
-// Get business by owner ID
+// Get business by owner ID (auto-creates if doesn't exist)
 router.get('/dashboard/business', authenticateBusinessUser, async (req: AuthenticatedBusinessRequest, res) => {
   try {
     const businessUserId = req.businessUser!.userId;
+    const businessUser = req.businessUser!;
     
-    const business = await storage.getBusinessByOwnerId(businessUserId);
+    let business = await storage.getBusinessByOwnerId(businessUserId);
+    
+    // Auto-create business if it doesn't exist
     if (!business) {
-      return res.status(404).json({ message: 'Negócio não encontrado' });
+      console.log(`Business not found for user ${businessUserId}, creating initial business...`);
+      business = await storage.createInitialBusinessForUser(businessUserId, businessUser);
     }
 
     res.json(business);
