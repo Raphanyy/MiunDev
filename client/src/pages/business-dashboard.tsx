@@ -923,12 +923,12 @@ export default function BusinessDashboard() {
                   Galeria de Fotos
                 </CardTitle>
                 <CardDescription className="text-miun-text-secondary">
-                  Adicione até 5 fotos atrativas do seu estabelecimento
+                  Adicione até 6 fotos atrativas do seu estabelecimento
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 mb-4">
-                  {[1, 2, 3, 4, 5].map((i) => (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 mb-4">
+                  {[1, 2, 3, 4, 5, 6].map((i) => (
                     <div key={i} className="aspect-[4/3] border-2 border-dashed border-miun-border rounded-lg flex items-center justify-center bg-miun-dark/50 hover:bg-miun-dark/70 transition-colors cursor-pointer">
                       <div className="text-center">
                         <Camera className="w-8 h-8 text-miun-text-secondary mx-auto mb-2" />
