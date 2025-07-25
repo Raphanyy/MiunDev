@@ -58,15 +58,28 @@ export const businesses = pgTable("businesses", {
   phone: text("phone"),
   website: text("website"),
   email: text("email"),
+  instagram: text("instagram"), // Instagram handle
+  workingHours: text("working_hours"), // e.g., "Seg-Sex: 8h-18h"
   rating: decimal("rating", { precision: 3, scale: 2 }).default("0"),
   reviewCount: integer("review_count").default(0),
   priceRange: text("price_range"), // e.g., "R$ 15-50"
   imageUrl: text("image_url"),
+  photos: text("photos").array(), // Array of photo URLs
   isActive: boolean("is_active").default(true),
   ownerId: integer("owner_id").references(() => businessUsers.id),
   planType: text("plan_type").default("basic"), // basic, premium, enterprise
   planExpiresAt: timestamp("plan_expires_at"),
   verificationStatus: text("verification_status").default("pending"), // pending, verified, rejected
+  isVerified: boolean("is_verified").default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Business Categories - Many to Many relationship
+export const businessCategories = pgTable("business_categories", {
+  id: serial("id").primaryKey(),
+  businessId: integer("business_id").references(() => businesses.id),
+  categoryId: integer("category_id").references(() => categories.id),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -198,6 +211,41 @@ export const insertBusinessMetricsSchema = createInsertSchema(businessMetrics).o
   date: true,
 });
 
+export const insertBusinessCategorySchema = createInsertSchema(businessCategories).omit({
+  id: true,
+  createdAt: true,
+});
+
+// Business profile update schemas
+export const updateBusinessInfoSchema = z.object({
+  businessName: z.string().min(2, "Nome do negócio deve ter pelo menos 2 caracteres"),
+  ownerName: z.string().min(2, "Nome do proprietário deve ter pelo menos 2 caracteres"),
+  email: z.string().email("E-mail inválido"),
+  phone: z.string().min(10, "Telefone deve ter pelo menos 10 dígitos"),
+  cnpj: z.string().optional(),
+});
+
+export const updateBusinessCategoriesSchema = z.object({
+  categoryIds: z.array(z.number()).min(1, "Selecione pelo menos uma categoria"),
+});
+
+export const updateBusinessLocationSchema = z.object({
+  address: z.string().min(5, "Endereço deve ter pelo menos 5 caracteres"),
+  latitude: z.string().optional(),
+  longitude: z.string().optional(),
+});
+
+export const updateBusinessDetailsSchema = z.object({
+  description: z.string().min(10, "Descrição deve ter pelo menos 10 caracteres"),
+  instagram: z.string().optional(),
+  priceRange: z.string().optional(),
+  workingHours: z.string().optional(),
+});
+
+export const businessPhotoUploadSchema = z.object({
+  photos: z.array(z.string()).max(6, "Máximo de 6 fotos permitidas"),
+});
+
 // Types
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
@@ -238,3 +286,13 @@ export type InsertBusinessUser = z.infer<typeof insertBusinessUserSchema>;
 
 export type BusinessMetrics = typeof businessMetrics.$inferSelect;
 export type InsertBusinessMetrics = z.infer<typeof insertBusinessMetricsSchema>;
+
+export type BusinessCategory = typeof businessCategories.$inferSelect;
+export type InsertBusinessCategory = z.infer<typeof insertBusinessCategorySchema>;
+
+// Business profile update types
+export type UpdateBusinessInfoData = z.infer<typeof updateBusinessInfoSchema>;
+export type UpdateBusinessCategoriesData = z.infer<typeof updateBusinessCategoriesSchema>;
+export type UpdateBusinessLocationData = z.infer<typeof updateBusinessLocationSchema>;
+export type UpdateBusinessDetailsData = z.infer<typeof updateBusinessDetailsSchema>;
+export type BusinessPhotoUploadData = z.infer<typeof businessPhotoUploadSchema>;

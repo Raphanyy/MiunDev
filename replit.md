@@ -123,3 +123,21 @@ RESTful endpoints organized by resource:
 - **Preview system**: Users see immediate preview before confirming changes
 - **Validation**: File type (images only) and size (5MB max) restrictions
 - **Error handling**: Graceful fallback if file deletion fails
+
+## Recent Changes: Latest modifications with dates
+
+### July 25, 2025 - Complete Database Integration for Business Dashboard
+- **Replaced MemStorage with DatabaseStorage**: Implemented full PostgreSQL database integration replacing in-memory storage
+- **New Database Schema**: Added business_categories table and extended businesses table with instagram, working_hours, photos, is_verified, updated_at columns
+- **Business Profile Management API**: Created complete RESTful endpoints for dashboard "Meu negócio" functionality:
+  - PUT /api/business/dashboard/info - Update basic business information
+  - PUT /api/business/dashboard/categories - Update business categories
+  - GET /api/business/dashboard/categories - Get business categories
+  - PUT /api/business/dashboard/location - Update business location
+  - PUT /api/business/dashboard/details - Update business details (description, Instagram, price range, working hours)
+  - PUT /api/business/dashboard/photos - Upload/manage business photos (up to 6 photos)
+  - GET /api/business/dashboard/business - Get business by owner ID
+- **Data Validation**: Implemented Zod validation schemas for all dashboard forms with proper error handling
+- **Real Database Persistence**: All dashboard configurations now persist to PostgreSQL with proper foreign key relationships
+- **Photo Management**: Array-based photo storage with validation for maximum 6 photos per business
+- **Business-Owner Relationship**: Established proper linking between business_users and businesses via owner_id field

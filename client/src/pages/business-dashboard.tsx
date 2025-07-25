@@ -64,6 +64,27 @@ import type { BusinessUser, BusinessMetrics, Business } from '@shared/schema';
 
 export default function BusinessDashboard() {
   const [activeTab, setActiveTab] = useState('overview');
+  const [businessInfo, setBusinessInfo] = useState({
+    businessName: '',
+    ownerName: '',
+    email: '',
+    phone: '',
+    cnpj: ''
+  });
+  const [businessLocation, setBusinessLocation] = useState({
+    address: '',
+    latitude: '',
+    longitude: ''
+  });
+  const [businessDetails, setBusinessDetails] = useState({
+    description: '',
+    instagram: '',
+    priceRange: '',
+    workingHours: ''
+  });
+  const [selectedCategories, setSelectedCategories] = useState<number[]>([]);
+  const [businessPhotos, setBusinessPhotos] = useState<string[]>([]);
+  
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -72,14 +93,24 @@ export default function BusinessDashboard() {
     queryKey: ['/api/business/profile'],
   });
 
-  // Fetch business data
+  // Fetch business data from dashboard
   const { data: business, isLoading: businessLoading } = useQuery<Business>({
-    queryKey: ['/api/business/details'],
+    queryKey: ['/api/business/dashboard/business'],
   });
 
   // Fetch metrics
   const { data: metrics, isLoading: metricsLoading } = useQuery<BusinessMetrics[]>({
     queryKey: ['/api/business/metrics'],
+  });
+
+  // Fetch categories
+  const { data: categories, isLoading: categoriesLoading } = useQuery({
+    queryKey: ['/api/categories'],
+  });
+
+  // Fetch business categories
+  const { data: businessCategories, isLoading: businessCategoriesLoading } = useQuery({
+    queryKey: ['/api/business/dashboard/categories'],
   });
 
   const logoutMutation = useMutation({
@@ -94,6 +125,148 @@ export default function BusinessDashboard() {
     },
   });
 
+  // Mutations for dashboard updates
+  const updateBusinessInfoMutation = useMutation({
+    mutationFn: async (data: typeof businessInfo) => {
+      const response = await apiRequest('PUT', '/api/business/dashboard/info', data);
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Sucesso!",
+        description: "Informações do negócio atualizadas com sucesso.",
+      });
+      queryClient.invalidateQueries({ queryKey: ['/api/business/profile'] });
+    },
+    onError: () => {
+      toast({
+        title: "Erro",
+        description: "Erro ao atualizar informações. Tente novamente.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const updateCategoriesMutation = useMutation({
+    mutationFn: async (categoryIds: number[]) => {
+      const response = await apiRequest('PUT', '/api/business/dashboard/categories', { categoryIds });
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Sucesso!",
+        description: "Categorias atualizadas com sucesso.",
+      });
+      queryClient.invalidateQueries({ queryKey: ['/api/business/dashboard/categories'] });
+    },
+    onError: () => {
+      toast({
+        title: "Erro",
+        description: "Erro ao atualizar categorias. Tente novamente.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const updateLocationMutation = useMutation({
+    mutationFn: async (data: typeof businessLocation) => {
+      const response = await apiRequest('PUT', '/api/business/dashboard/location', data);
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Sucesso!",
+        description: "Localização atualizada com sucesso.",
+      });
+      queryClient.invalidateQueries({ queryKey: ['/api/business/dashboard/business'] });
+    },
+    onError: () => {
+      toast({
+        title: "Erro",
+        description: "Erro ao atualizar localização. Tente novamente.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const updateDetailsMutation = useMutation({
+    mutationFn: async (data: typeof businessDetails) => {
+      const response = await apiRequest('PUT', '/api/business/dashboard/details', data);
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Sucesso!",
+        description: "Detalhes atualizados com sucesso.",
+      });
+      queryClient.invalidateQueries({ queryKey: ['/api/business/dashboard/business'] });
+    },
+    onError: () => {
+      toast({
+        title: "Erro",
+        description: "Erro ao atualizar detalhes. Tente novamente.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const updatePhotosMutation = useMutation({
+    mutationFn: async (photos: string[]) => {
+      const response = await apiRequest('PUT', '/api/business/dashboard/photos', { photos });
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Sucesso!",
+        description: "Fotos atualizadas com sucesso.",
+      });
+      queryClient.invalidateQueries({ queryKey: ['/api/business/dashboard/business'] });
+    },
+    onError: () => {
+      toast({
+        title: "Erro",
+        description: "Erro ao atualizar fotos. Tente novamente.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Initialize form states with loaded data
+  useEffect(() => {
+    if (businessUser) {
+      setBusinessInfo({
+        businessName: businessUser.businessName || '',
+        ownerName: businessUser.ownerName || '',
+        email: businessUser.email || '',
+        phone: businessUser.phone || '',
+        cnpj: businessUser.cnpj || ''
+      });
+    }
+  }, [businessUser]);
+
+  useEffect(() => {
+    if (business) {
+      setBusinessLocation({
+        address: business.address || '',
+        latitude: business.latitude || '',
+        longitude: business.longitude || ''
+      });
+      setBusinessDetails({
+        description: business.description || '',
+        instagram: business.instagram || '',
+        priceRange: business.priceRange || '',
+        workingHours: business.workingHours || ''
+      });
+      setBusinessPhotos(business.photos || []);
+    }
+  }, [business]);
+
+  useEffect(() => {
+    if (businessCategories) {
+      setSelectedCategories(businessCategories.map((cat: any) => cat.id));
+    }
+  }, [businessCategories]);
+
   // Auto-refresh data every 30 seconds
   useEffect(() => {
     const interval = setInterval(() => {
@@ -102,7 +275,7 @@ export default function BusinessDashboard() {
     return () => clearInterval(interval);
   }, [queryClient]);
 
-  if (userLoading || businessLoading || metricsLoading) {
+  if (userLoading || businessLoading || metricsLoading || categoriesLoading || businessCategoriesLoading) {
     return (
       <div className="min-h-screen bg-black flex items-center justify-center">
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-miun-orange"></div>
@@ -946,21 +1119,24 @@ export default function BusinessDashboard() {
                     <div>
                       <Label className="text-white">Nome do Negócio</Label>
                       <Input 
-                        defaultValue={businessUser?.businessName || ''} 
+                        value={businessInfo.businessName}
+                        onChange={(e) => setBusinessInfo({...businessInfo, businessName: e.target.value})}
                         className="bg-miun-dark border-miun-border text-white mt-1"
                       />
                     </div>
                     <div>
                       <Label className="text-white">Proprietário</Label>
                       <Input 
-                        defaultValue={businessUser?.ownerName || ''} 
+                        value={businessInfo.ownerName}
+                        onChange={(e) => setBusinessInfo({...businessInfo, ownerName: e.target.value})}
                         className="bg-miun-dark border-miun-border text-white mt-1"
                       />
                     </div>
                     <div>
                       <Label className="text-white">E-mail</Label>
                       <Input 
-                        defaultValue={businessUser?.email || ''} 
+                        value={businessInfo.email}
+                        onChange={(e) => setBusinessInfo({...businessInfo, email: e.target.value})}
                         className="bg-miun-dark border-miun-border text-white mt-1"
                         type="email"
                       />
@@ -968,7 +1144,8 @@ export default function BusinessDashboard() {
                     <div>
                       <Label className="text-white">Telefone</Label>
                       <Input 
-                        defaultValue={businessUser?.phone || ''} 
+                        value={businessInfo.phone}
+                        onChange={(e) => setBusinessInfo({...businessInfo, phone: e.target.value})}
                         className="bg-miun-dark border-miun-border text-white mt-1"
                       />
                     </div>
@@ -976,13 +1153,22 @@ export default function BusinessDashboard() {
                   <div>
                     <Label className="text-white">CNPJ (opcional)</Label>
                     <Input 
-                      defaultValue={businessUser?.cnpj || ''} 
+                      value={businessInfo.cnpj}
+                      onChange={(e) => setBusinessInfo({...businessInfo, cnpj: e.target.value})}
                       placeholder="00.000.000/0001-00"
                       className="bg-miun-dark border-miun-border text-white mt-1"
                     />
                   </div>
-                  <Button className="premium-gradient text-white">
-                    <Edit className="w-4 h-4 mr-2" />
+                  <Button 
+                    className="premium-gradient text-white"
+                    onClick={() => updateBusinessInfoMutation.mutate(businessInfo)}
+                    disabled={updateBusinessInfoMutation.isPending}
+                  >
+                    {updateBusinessInfoMutation.isPending ? (
+                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                    ) : (
+                      <Edit className="w-4 h-4 mr-2" />
+                    )}
                     Salvar Alterações
                   </Button>
                 </CardContent>
@@ -1000,59 +1186,87 @@ export default function BusinessDashboard() {
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    {/* Main Categories */}
-                    {[
-                      { id: 1, name: "Comida & Bebida", icon: "🍴", selected: true },
-                      { id: 2, name: "Saúde & Bem-estar", icon: "🏥", selected: false },
-                      { id: 3, name: "Hotéis & Hospedagem", icon: "🏨", selected: false },
-                      { id: 4, name: "Lazer & Entretenimento", icon: "🎭", selected: false },
-                      { id: 5, name: "Esportes & Fitness", icon: "⚽", selected: false },
-                      { id: 6, name: "Serviços", icon: "🔧", selected: false }
-                    ].map((category) => (
-                      <div 
-                        key={category.id}
-                        className={`p-3 rounded-lg border cursor-pointer transition-all ${
-                          category.selected 
-                            ? 'border-miun-orange bg-miun-orange/10' 
-                            : 'border-miun-border hover:border-miun-orange/50'
-                        }`}
-                      >
-                        <div className="flex items-center space-x-3">
-                          <span className="text-xl">{category.icon}</span>
-                          <div className="flex-1">
-                            <h4 className="text-white font-medium text-sm">
-                              {category.name}
-                            </h4>
-                          </div>
-                          <div className={`w-4 h-4 rounded border-2 ${
-                            category.selected 
-                              ? 'bg-miun-orange border-miun-orange' 
-                              : 'border-miun-border'
-                          }`}>
-                            {category.selected && (
-                              <Check className="w-3 h-3 text-white m-0.5" />
-                            )}
+                    {categories?.map((category: any) => {
+                      const isSelected = selectedCategories.includes(category.id);
+                      return (
+                        <div 
+                          key={category.id}
+                          onClick={() => {
+                            if (isSelected) {
+                              setSelectedCategories(selectedCategories.filter(id => id !== category.id));
+                            } else {
+                              setSelectedCategories([...selectedCategories, category.id]);
+                            }
+                          }}
+                          className={`p-3 rounded-lg border cursor-pointer transition-all ${
+                            isSelected 
+                              ? 'border-miun-orange bg-miun-orange/10' 
+                              : 'border-miun-border hover:border-miun-orange/50'
+                          }`}
+                        >
+                          <div className="flex items-center space-x-3">
+                            <span className="text-xl">
+                              {category.icon === 'utensils' ? '🍴' : 
+                               category.icon === 'gamepad' ? '🎮' : 
+                               category.icon === 'shopping-cart' ? '🛒' : 
+                               category.icon === 'bed' ? '🏨' : 
+                               category.icon === 'heart' ? '🏥' : '🔧'}
+                            </span>
+                            <div className="flex-1">
+                              <h4 className="text-white font-medium text-sm">
+                                {category.name}
+                              </h4>
+                              <p className="text-xs text-miun-text-secondary">
+                                {category.description}
+                              </p>
+                            </div>
+                            <div className={`w-4 h-4 rounded border-2 ${
+                              isSelected 
+                                ? 'bg-miun-orange border-miun-orange' 
+                                : 'border-miun-border'
+                            }`}>
+                              {isSelected && (
+                                <Check className="w-3 h-3 text-white m-0.5" />
+                              )}
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                   
                   <div className="pt-4 border-t border-miun-border">
                     <div className="flex items-center justify-between mb-3">
                       <p className="text-sm text-white">Categorias Selecionadas</p>
-                      <span className="text-xs text-miun-text-secondary">1 de 6</span>
+                      <span className="text-xs text-miun-text-secondary">
+                        {selectedCategories.length} de {categories?.length || 0}
+                      </span>
                     </div>
                     <div className="flex flex-wrap gap-2">
-                      <div className="inline-flex items-center px-3 py-1 rounded-full bg-miun-orange/20 border border-miun-orange text-miun-orange text-sm">
-                        🍴 Comida & Bebida
-                        <X className="w-3 h-3 ml-2 cursor-pointer hover:text-white" />
-                      </div>
+                      {businessCategories?.map((category: any) => (
+                        <div key={category.id} className="inline-flex items-center px-3 py-1 rounded-full bg-miun-orange/20 border border-miun-orange text-miun-orange text-sm">
+                          {category.name}
+                          <X 
+                            className="w-3 h-3 ml-2 cursor-pointer hover:text-white" 
+                            onClick={() => {
+                              setSelectedCategories(selectedCategories.filter(id => id !== category.id));
+                            }}
+                          />
+                        </div>
+                      ))}
                     </div>
                   </div>
                   
-                  <Button className="premium-gradient text-white w-full">
-                    <Save className="w-4 h-4 mr-2" />
+                  <Button 
+                    className="premium-gradient text-white w-full"
+                    onClick={() => updateCategoriesMutation.mutate(selectedCategories)}
+                    disabled={updateCategoriesMutation.isPending}
+                  >
+                    {updateCategoriesMutation.isPending ? (
+                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                    ) : (
+                      <Save className="w-4 h-4 mr-2" />
+                    )}
                     Salvar Categorias
                   </Button>
                 </CardContent>
@@ -1075,6 +1289,8 @@ export default function BusinessDashboard() {
                   <div>
                     <Label className="text-white">Endereço Completo</Label>
                     <Textarea 
+                      value={businessLocation.address}
+                      onChange={(e) => setBusinessLocation({...businessLocation, address: e.target.value})}
                       placeholder="Rua, número, bairro, cidade - CEP"
                       className="bg-miun-dark border-miun-border text-white mt-1 min-h-[80px]"
                     />
@@ -1083,6 +1299,8 @@ export default function BusinessDashboard() {
                     <div>
                       <Label className="text-white">Latitude</Label>
                       <Input 
+                        value={businessLocation.latitude}
+                        onChange={(e) => setBusinessLocation({...businessLocation, latitude: e.target.value})}
                         placeholder="-23.5505199"
                         className="bg-miun-dark border-miun-border text-white mt-1"
                       />
@@ -1090,6 +1308,8 @@ export default function BusinessDashboard() {
                     <div>
                       <Label className="text-white">Longitude</Label>
                       <Input 
+                        value={businessLocation.longitude}
+                        onChange={(e) => setBusinessLocation({...businessLocation, longitude: e.target.value})}
                         placeholder="-46.6333094"
                         className="bg-miun-dark border-miun-border text-white mt-1"
                       />
@@ -1100,7 +1320,16 @@ export default function BusinessDashboard() {
                       <Map className="w-4 h-4 mr-2" />
                       Usar Localização Atual
                     </Button>
-                    <Button className="premium-gradient text-white w-full">
+                    <Button 
+                      className="premium-gradient text-white w-full"
+                      onClick={() => updateLocationMutation.mutate(businessLocation)}
+                      disabled={updateLocationMutation.isPending}
+                    >
+                      {updateLocationMutation.isPending ? (
+                        <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                      ) : (
+                        <MapPin className="w-4 h-4 mr-2" />
+                      )}
                       Salvar Localização
                     </Button>
                   </div>
@@ -1123,6 +1352,8 @@ export default function BusinessDashboard() {
                 <div>
                   <Label className="text-white">Descrição do Negócio</Label>
                   <Textarea 
+                    value={businessDetails.description}
+                    onChange={(e) => setBusinessDetails({...businessDetails, description: e.target.value})}
                     placeholder="Descreva seu negócio, serviços oferecidos, diferenciais..."
                     className="bg-miun-dark border-miun-border text-white mt-1 min-h-[120px]"
                   />
@@ -1131,6 +1362,8 @@ export default function BusinessDashboard() {
                   <div>
                     <Label className="text-white">Instagram</Label>
                     <Input 
+                      value={businessDetails.instagram}
+                      onChange={(e) => setBusinessDetails({...businessDetails, instagram: e.target.value})}
                       placeholder="@seuinstagram"
                       className="bg-miun-dark border-miun-border text-white mt-1"
                     />
@@ -1138,6 +1371,8 @@ export default function BusinessDashboard() {
                   <div>
                     <Label className="text-white">Faixa de Preço</Label>
                     <Input 
+                      value={businessDetails.priceRange}
+                      onChange={(e) => setBusinessDetails({...businessDetails, priceRange: e.target.value})}
                       placeholder="R$ 20-50"
                       className="bg-miun-dark border-miun-border text-white mt-1"
                     />
@@ -1145,12 +1380,23 @@ export default function BusinessDashboard() {
                   <div>
                     <Label className="text-white">Horário de Funcionamento</Label>
                     <Input 
+                      value={businessDetails.workingHours}
+                      onChange={(e) => setBusinessDetails({...businessDetails, workingHours: e.target.value})}
                       placeholder="Seg-Sex: 8h-18h"
                       className="bg-miun-dark border-miun-border text-white mt-1"
                     />
                   </div>
                 </div>
-                <Button className="premium-gradient text-white">
+                <Button 
+                  className="premium-gradient text-white"
+                  onClick={() => updateDetailsMutation.mutate(businessDetails)}
+                  disabled={updateDetailsMutation.isPending}
+                >
+                  {updateDetailsMutation.isPending ? (
+                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                  ) : (
+                    <Save className="w-4 h-4 mr-2" />
+                  )}
                   Salvar Detalhes
                 </Button>
               </CardContent>
@@ -1169,28 +1415,98 @@ export default function BusinessDashboard() {
               </CardHeader>
               <CardContent>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 mb-4">
-                  {[1, 2, 3, 4, 5, 6].map((i) => (
-                    <div key={i} className="aspect-[4/3] border-2 border-dashed border-miun-border rounded-lg flex items-center justify-center bg-miun-dark/50 hover:bg-miun-dark/70 transition-colors cursor-pointer">
-                      <div className="text-center">
-                        <Camera className="w-8 h-8 text-miun-text-secondary mx-auto mb-2" />
-                        <p className="text-xs text-miun-text-secondary">Foto {i}</p>
+                  {Array.from({ length: 6 }, (_, i) => {
+                    const photoIndex = i;
+                    const hasPhoto = businessPhotos[photoIndex];
+                    return (
+                      <div key={i} className={`aspect-[4/3] border-2 rounded-lg relative ${
+                        hasPhoto 
+                          ? 'border-miun-orange bg-miun-orange/10' 
+                          : 'border-dashed border-miun-border bg-miun-dark/50 hover:bg-miun-dark/70'
+                      } transition-colors cursor-pointer`}>
+                        {hasPhoto ? (
+                          <div className="relative w-full h-full">
+                            <img 
+                              src={hasPhoto} 
+                              alt={`Foto ${i + 1}`}
+                              className="w-full h-full object-cover rounded-lg"
+                            />
+                            <button
+                              onClick={() => {
+                                const newPhotos = [...businessPhotos];
+                                newPhotos.splice(photoIndex, 1);
+                                setBusinessPhotos(newPhotos);
+                              }}
+                              className="absolute top-2 right-2 w-6 h-6 bg-red-500 hover:bg-red-600 text-white rounded-full flex items-center justify-center text-xs transition-colors"
+                            >
+                              <X className="w-3 h-3" />
+                            </button>
+                          </div>
+                        ) : (
+                          <div className="flex items-center justify-center h-full">
+                            <div className="text-center">
+                              <Camera className="w-8 h-8 text-miun-text-secondary mx-auto mb-2" />
+                              <p className="text-xs text-miun-text-secondary">Foto {i + 1}</p>
+                            </div>
+                          </div>
+                        )}
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
                 <div className="flex items-center justify-between">
                   <div className="space-y-1">
                     <p className="text-sm text-miun-text-secondary">
-                      {currentPlan.limits.photos === 'ilimitadas' ? 'Fotos ilimitadas' : `Até ${currentPlan.limits.photos} fotos`}
+                      {businessPhotos.length} de 6 fotos adicionadas
                     </p>
                     <p className="text-xs text-miun-text-secondary">
                       Formato recomendado: 1200x900px (4:3)
                     </p>
                   </div>
-                  <Button className="premium-gradient text-white">
-                    <Upload className="w-4 h-4 mr-2" />
-                    Adicionar Fotos
-                  </Button>
+                  <div className="space-x-2">
+                    <input
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      className="hidden"
+                      id="photo-upload"
+                      onChange={(e) => {
+                        const files = Array.from(e.target.files || []);
+                        files.forEach(file => {
+                          if (businessPhotos.length < 6) {
+                            const reader = new FileReader();
+                            reader.onload = (event) => {
+                              if (event.target?.result) {
+                                setBusinessPhotos(prev => [...prev, event.target.result as string]);
+                              }
+                            };
+                            reader.readAsDataURL(file);
+                          }
+                        });
+                      }}
+                    />
+                    <Button 
+                      variant="outline" 
+                      onClick={() => document.getElementById('photo-upload')?.click()}
+                      disabled={businessPhotos.length >= 6}
+                      className="border-miun-border bg-miun-dark hover:bg-miun-dark/50"
+                    >
+                      <Upload className="w-4 h-4 mr-2" />
+                      Adicionar
+                    </Button>
+                    <Button 
+                      className="premium-gradient text-white"
+                      onClick={() => updatePhotosMutation.mutate(businessPhotos)}
+                      disabled={updatePhotosMutation.isPending}
+                    >
+                      {updatePhotosMutation.isPending ? (
+                        <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                      ) : (
+                        <Save className="w-4 h-4 mr-2" />
+                      )}
+                      Salvar Fotos
+                    </Button>
+                  </div>
                 </div>
               </CardContent>
             </Card>

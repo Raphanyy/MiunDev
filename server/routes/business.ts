@@ -1,6 +1,14 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { businessRegisterSchema, businessLoginSchema } from '@shared/schema';
+import { 
+  businessRegisterSchema, 
+  businessLoginSchema,
+  updateBusinessInfoSchema,
+  updateBusinessCategoriesSchema,
+  updateBusinessLocationSchema,
+  updateBusinessDetailsSchema,
+  businessPhotoUploadSchema
+} from '@shared/schema';
 import { hashPassword, comparePassword, generateToken } from '../lib/auth';
 import { storage } from '../storage';
 
@@ -140,6 +148,160 @@ router.get('/metrics', async (req, res) => {
     }]);
   } catch (error) {
     console.error('Get business metrics error:', error);
+    res.status(500).json({ message: 'Erro interno do servidor' });
+  }
+});
+
+// Dashboard "Meu negócio" routes
+
+// Update business basic info
+router.put('/dashboard/info', async (req, res) => {
+  try {
+    const data = updateBusinessInfoSchema.parse(req.body);
+    const businessUserId = 1; // Mock for now - should come from auth
+    
+    const updatedUser = await storage.updateBusinessInfo(businessUserId, data);
+    if (!updatedUser) {
+      return res.status(404).json({ message: 'Negócio não encontrado' });
+    }
+
+    res.json({ 
+      success: true, 
+      message: 'Informações atualizadas com sucesso',
+      user: { ...updatedUser, password: undefined }
+    });
+  } catch (error) {
+    console.error('Update business info error:', error);
+    if (error instanceof z.ZodError) {
+      return res.status(400).json({ message: 'Dados inválidos', errors: error.errors });
+    }
+    res.status(500).json({ message: 'Erro interno do servidor' });
+  }
+});
+
+// Update business categories
+router.put('/dashboard/categories', async (req, res) => {
+  try {
+    const data = updateBusinessCategoriesSchema.parse(req.body);
+    const businessUserId = 1; // Mock for now - should come from auth
+    
+    await storage.updateBusinessCategories(businessUserId, data);
+
+    res.json({ 
+      success: true, 
+      message: 'Categorias atualizadas com sucesso'
+    });
+  } catch (error) {
+    console.error('Update business categories error:', error);
+    if (error instanceof z.ZodError) {
+      return res.status(400).json({ message: 'Dados inválidos', errors: error.errors });
+    }
+    res.status(500).json({ message: 'Erro interno do servidor' });
+  }
+});
+
+// Get business categories
+router.get('/dashboard/categories', async (req, res) => {
+  try {
+    const businessUserId = 1; // Mock for now - should come from auth
+    
+    const categories = await storage.getBusinessCategories(businessUserId);
+
+    res.json(categories);
+  } catch (error) {
+    console.error('Get business categories error:', error);
+    res.status(500).json({ message: 'Erro interno do servidor' });
+  }
+});
+
+// Update business location
+router.put('/dashboard/location', async (req, res) => {
+  try {
+    const data = updateBusinessLocationSchema.parse(req.body);
+    const businessUserId = 1; // Mock for now - should come from auth
+    
+    const updatedBusiness = await storage.updateBusinessLocation(businessUserId, data);
+    if (!updatedBusiness) {
+      return res.status(404).json({ message: 'Negócio não encontrado' });
+    }
+
+    res.json({ 
+      success: true, 
+      message: 'Localização atualizada com sucesso',
+      business: updatedBusiness
+    });
+  } catch (error) {
+    console.error('Update business location error:', error);
+    if (error instanceof z.ZodError) {
+      return res.status(400).json({ message: 'Dados inválidos', errors: error.errors });
+    }
+    res.status(500).json({ message: 'Erro interno do servidor' });
+  }
+});
+
+// Update business details
+router.put('/dashboard/details', async (req, res) => {
+  try {
+    const data = updateBusinessDetailsSchema.parse(req.body);
+    const businessUserId = 1; // Mock for now - should come from auth
+    
+    const updatedBusiness = await storage.updateBusinessDetails(businessUserId, data);
+    if (!updatedBusiness) {
+      return res.status(404).json({ message: 'Negócio não encontrado' });
+    }
+
+    res.json({ 
+      success: true, 
+      message: 'Detalhes atualizados com sucesso',
+      business: updatedBusiness
+    });
+  } catch (error) {
+    console.error('Update business details error:', error);
+    if (error instanceof z.ZodError) {
+      return res.status(400).json({ message: 'Dados inválidos', errors: error.errors });
+    }
+    res.status(500).json({ message: 'Erro interno do servidor' });
+  }
+});
+
+// Upload business photos
+router.put('/dashboard/photos', async (req, res) => {
+  try {
+    const data = businessPhotoUploadSchema.parse(req.body);
+    const businessUserId = 1; // Mock for now - should come from auth
+    
+    const updatedBusiness = await storage.uploadBusinessPhotos(businessUserId, data);
+    if (!updatedBusiness) {
+      return res.status(404).json({ message: 'Negócio não encontrado' });
+    }
+
+    res.json({ 
+      success: true, 
+      message: 'Fotos atualizadas com sucesso',
+      business: updatedBusiness
+    });
+  } catch (error) {
+    console.error('Upload business photos error:', error);
+    if (error instanceof z.ZodError) {
+      return res.status(400).json({ message: 'Dados inválidos', errors: error.errors });
+    }
+    res.status(500).json({ message: 'Erro interno do servidor' });
+  }
+});
+
+// Get business by owner ID
+router.get('/dashboard/business', async (req, res) => {
+  try {
+    const businessUserId = 1; // Mock for now - should come from auth
+    
+    const business = await storage.getBusinessByOwnerId(businessUserId);
+    if (!business) {
+      return res.status(404).json({ message: 'Negócio não encontrado' });
+    }
+
+    res.json(business);
+  } catch (error) {
+    console.error('Get business by owner error:', error);
     res.status(500).json({ message: 'Erro interno do servidor' });
   }
 });

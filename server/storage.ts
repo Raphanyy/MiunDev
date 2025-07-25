@@ -8,6 +8,7 @@ import {
   userCategories,
   businessUsers,
   businessMetrics,
+  businessCategories,
   type User,
   type Category,
   type Subcategory,
@@ -26,10 +27,18 @@ import {
   type InsertBusinessUser,
   type BusinessMetrics,
   type InsertBusinessMetrics,
+  type BusinessCategory,
+  type InsertBusinessCategory,
+  type UpdateBusinessInfoData,
+  type UpdateBusinessCategoriesData,
+  type UpdateBusinessLocationData,
+  type UpdateBusinessDetailsData,
+  type BusinessPhotoUploadData,
 } from "@shared/schema";
 import { drizzle } from "drizzle-orm/neon-http";
 import { neon } from "@neondatabase/serverless";
 import { eq, ilike, desc, sql } from "drizzle-orm";
+import { db } from "./db";
 
 export interface IStorage {
   // Users
@@ -93,6 +102,15 @@ export interface IStorage {
   getBusinessMetrics(businessUserId: number): Promise<BusinessMetrics | undefined>;
   createBusinessMetrics(metrics: InsertBusinessMetrics): Promise<BusinessMetrics>;
   updateBusinessMetrics(businessUserId: number, updates: Partial<BusinessMetrics>): Promise<BusinessMetrics | undefined>;
+
+  // Business Profile Management
+  updateBusinessInfo(businessUserId: number, data: UpdateBusinessInfoData): Promise<BusinessUser | undefined>;
+  updateBusinessCategories(businessUserId: number, data: UpdateBusinessCategoriesData): Promise<void>;
+  getBusinessCategories(businessUserId: number): Promise<Category[]>;
+  updateBusinessLocation(businessUserId: number, data: UpdateBusinessLocationData): Promise<Business | undefined>;
+  updateBusinessDetails(businessUserId: number, data: UpdateBusinessDetailsData): Promise<Business | undefined>;
+  uploadBusinessPhotos(businessUserId: number, data: BusinessPhotoUploadData): Promise<Business | undefined>;
+  getBusinessByOwnerId(ownerId: number): Promise<Business | undefined>;
 }
 
 export class MemStorage implements IStorage {
@@ -556,19 +574,15 @@ export class MemStorage implements IStorage {
 }
 
 // PostgreSQL Storage Implementation
-export class PostgreSQLStorage implements IStorage {
-  private db: ReturnType<typeof drizzle>;
-
+export class DatabaseStorage implements IStorage {
   constructor() {
-    const sql = neon(process.env.DATABASE_URL!);
-    this.db = drizzle(sql);
     this.seedData();
   }
 
   private async seedData() {
     try {
       // Check if categories exist
-      const existingCategories = await this.db.select().from(categories).limit(1);
+      const existingCategories = await db.select().from(categories).limit(1);
       
       if (existingCategories.length === 0) {
         // Seed categories
@@ -581,15 +595,15 @@ export class PostgreSQLStorage implements IStorage {
           { name: "Serviços", slug: "servicos", icon: "wrench", description: "Serviços diversos", businessCount: 67 },
         ];
 
-        await this.db.insert(categories).values(categoriesData);
+        await db.insert(categories).values(categoriesData);
       }
 
       // Check if businesses exist
-      const existingBusinesses = await this.db.select().from(businesses).limit(1);
+      const existingBusinesses = await db.select().from(businesses).limit(1);
       
       if (existingBusinesses.length === 0) {
         // Get category IDs for seeding businesses
-        const allCategories = await this.db.select().from(categories);
+        const allCategories = await db.select().from(categories);
         const comidaCategory = allCategories.find(cat => cat.slug === 'comida');
         const lazerCategory = allCategories.find(cat => cat.slug === 'lazer');
         
@@ -642,7 +656,7 @@ export class PostgreSQLStorage implements IStorage {
             }
           ];
 
-          await this.db.insert(businesses).values(businessesData);
+          await db.insert(businesses).values(businessesData);
         }
       }
     } catch (error) {
@@ -652,83 +666,83 @@ export class PostgreSQLStorage implements IStorage {
 
   // Users
   async getUser(id: number): Promise<User | undefined> {
-    const result = await this.db.select().from(users).where(eq(users.id, id)).limit(1);
+    const result = await db.select().from(users).where(eq(users.id, id)).limit(1);
     return result[0];
   }
 
   async getUserByUsername(username: string): Promise<User | undefined> {
-    const result = await this.db.select().from(users).where(eq(users.username, username)).limit(1);
+    const result = await db.select().from(users).where(eq(users.username, username)).limit(1);
     return result[0];
   }
 
   async getUserByEmail(email: string): Promise<User | undefined> {
-    const result = await this.db.select().from(users).where(eq(users.email, email)).limit(1);
+    const result = await db.select().from(users).where(eq(users.email, email)).limit(1);
     return result[0];
   }
 
   async createUser(user: InsertUser): Promise<User> {
-    const result = await this.db.insert(users).values(user).returning();
+    const result = await db.insert(users).values(user).returning();
     return result[0];
   }
 
   async updateUser(id: number, updates: Partial<User>): Promise<User | undefined> {
-    const result = await this.db.update(users).set(updates).where(eq(users.id, id)).returning();
+    const result = await db.update(users).set(updates).where(eq(users.id, id)).returning();
     return result[0];
   }
 
   // Categories
   async getCategories(): Promise<Category[]> {
-    return await this.db.select().from(categories);
+    return await db.select().from(categories);
   }
 
   async getCategoryBySlug(slug: string): Promise<Category | undefined> {
-    const result = await this.db.select().from(categories).where(eq(categories.slug, slug)).limit(1);
+    const result = await db.select().from(categories).where(eq(categories.slug, slug)).limit(1);
     return result[0];
   }
 
   async createCategory(category: InsertCategory): Promise<Category> {
-    const result = await this.db.insert(categories).values(category).returning();
+    const result = await db.insert(categories).values(category).returning();
     return result[0];
   }
 
   // Subcategories
   async getSubcategories(): Promise<Subcategory[]> {
-    return await this.db.select().from(subcategories);
+    return await db.select().from(subcategories);
   }
 
   async getSubcategoriesByCategory(categoryId: number): Promise<Subcategory[]> {
-    return await this.db.select().from(subcategories).where(eq(subcategories.categoryId, categoryId));
+    return await db.select().from(subcategories).where(eq(subcategories.categoryId, categoryId));
   }
 
   async getSubcategoryBySlug(slug: string): Promise<Subcategory | undefined> {
-    const result = await this.db.select().from(subcategories).where(eq(subcategories.slug, slug)).limit(1);
+    const result = await db.select().from(subcategories).where(eq(subcategories.slug, slug)).limit(1);
     return result[0];
   }
 
   async createSubcategory(subcategory: InsertSubcategory): Promise<Subcategory> {
-    const result = await this.db.insert(subcategories).values(subcategory).returning();
+    const result = await db.insert(subcategories).values(subcategory).returning();
     return result[0];
   }
 
   // Businesses
   async getBusinesses(): Promise<Business[]> {
-    return await this.db.select().from(businesses).where(eq(businesses.isActive, true));
+    return await db.select().from(businesses).where(eq(businesses.isActive, true));
   }
 
   async getBusiness(id: number): Promise<Business | undefined> {
-    const result = await this.db.select().from(businesses).where(eq(businesses.id, id)).limit(1);
+    const result = await db.select().from(businesses).where(eq(businesses.id, id)).limit(1);
     return result[0];
   }
 
   async getFeaturedBusinesses(): Promise<Business[]> {
-    return await this.db.select().from(businesses)
+    return await db.select().from(businesses)
       .where(eq(businesses.isActive, true))
       .orderBy(desc(businesses.rating))
       .limit(6);
   }
 
   async searchBusinesses(query: string, categoryId?: number): Promise<Business[]> {
-    let queryBuilder = this.db.select().from(businesses)
+    let queryBuilder = db.select().from(businesses)
       .where(eq(businesses.isActive, true));
 
     if (query) {
@@ -745,13 +759,13 @@ export class PostgreSQLStorage implements IStorage {
   }
 
   async createBusiness(business: InsertBusiness): Promise<Business> {
-    const result = await this.db.insert(businesses).values(business).returning();
+    const result = await db.insert(businesses).values(business).returning();
     return result[0];
   }
 
   // Favorites
   async getUserFavorites(userId: number): Promise<Business[]> {
-    const result = await this.db.select({
+    const result = await db.select({
       id: businesses.id,
       name: businesses.name,
       description: businesses.description,
@@ -777,19 +791,19 @@ export class PostgreSQLStorage implements IStorage {
   }
 
   async addFavorite(favorite: InsertFavorite): Promise<Favorite> {
-    const result = await this.db.insert(favorites).values(favorite).returning();
+    const result = await db.insert(favorites).values(favorite).returning();
     return result[0];
   }
 
   async removeFavorite(userId: number, businessId: number): Promise<void> {
-    await this.db.delete(favorites)
+    await db.delete(favorites)
       .where(
         sql`${favorites.userId} = ${userId} AND ${favorites.businessId} = ${businessId}`
       );
   }
 
   async isFavorited(userId: number, businessId: number): Promise<boolean> {
-    const result = await this.db.select().from(favorites)
+    const result = await db.select().from(favorites)
       .where(
         sql`${favorites.userId} = ${userId} AND ${favorites.businessId} = ${businessId}`
       )
@@ -799,17 +813,17 @@ export class PostgreSQLStorage implements IStorage {
 
   // Reviews
   async getBusinessReviews(businessId: number): Promise<Review[]> {
-    return await this.db.select().from(reviews).where(eq(reviews.businessId, businessId));
+    return await db.select().from(reviews).where(eq(reviews.businessId, businessId));
   }
 
   async createReview(review: InsertReview): Promise<Review> {
-    const result = await this.db.insert(reviews).values(review).returning();
+    const result = await db.insert(reviews).values(review).returning();
     return result[0];
   }
 
   // User Categories
   async getUserCategories(userId: number): Promise<Category[]> {
-    const result = await this.db.select({
+    const result = await db.select({
       id: categories.id,
       name: categories.name,
       slug: categories.slug,
@@ -826,7 +840,7 @@ export class PostgreSQLStorage implements IStorage {
 
   async updateUserCategories(userId: number, categoryIds: number[]): Promise<void> {
     // Remove existing preferences
-    await this.db.delete(userCategories).where(eq(userCategories.userId, userId));
+    await db.delete(userCategories).where(eq(userCategories.userId, userId));
     
     // Add new preferences
     if (categoryIds.length > 0) {
@@ -834,7 +848,7 @@ export class PostgreSQLStorage implements IStorage {
         userId,
         categoryId
       }));
-      await this.db.insert(userCategories).values(userCategoryData);
+      await db.insert(userCategories).values(userCategoryData);
     }
   }
 
@@ -847,7 +861,7 @@ export class PostgreSQLStorage implements IStorage {
       return await this.getBusinesses();
     }
 
-    return await this.db.select().from(businesses)
+    return await db.select().from(businesses)
       .where(
         sql`${businesses.isActive} = true AND ${businesses.categoryId} IN (${sql.join(userCategoryIds, sql`, `)})`
       );
@@ -861,7 +875,7 @@ export class PostgreSQLStorage implements IStorage {
       return await this.getFeaturedBusinesses();
     }
 
-    return await this.db.select().from(businesses)
+    return await db.select().from(businesses)
       .where(
         sql`${businesses.isActive} = true AND ${businesses.categoryId} IN (${sql.join(userCategoryIds, sql`, `)}) AND CAST(${businesses.rating} AS DECIMAL) >= 4.0`
       )
@@ -876,14 +890,14 @@ export class PostgreSQLStorage implements IStorage {
     averageRating: number;
     totalCities: number;
   }> {
-    const [businessCount] = await this.db.select({ count: sql<number>`count(*)` }).from(businesses);
-    const [userCount] = await this.db.select({ count: sql<number>`count(*)` }).from(users);
-    const [avgRating] = await this.db.select({ 
+    const [businessCount] = await db.select({ count: sql<number>`count(*)` }).from(businesses);
+    const [userCount] = await db.select({ count: sql<number>`count(*)` }).from(users);
+    const [avgRating] = await db.select({ 
       avg: sql<number>`AVG(CAST(${businesses.rating} AS DECIMAL))` 
     }).from(businesses);
     
     // Count distinct cities from business addresses (simplified)
-    const [cityCount] = await this.db.select({ 
+    const [cityCount] = await db.select({ 
       count: sql<number>`COUNT(DISTINCT ${businesses.address})` 
     }).from(businesses);
 
@@ -897,17 +911,17 @@ export class PostgreSQLStorage implements IStorage {
 
   // Business Users
   async getBusinessUser(id: number): Promise<BusinessUser | undefined> {
-    const result = await this.db.select().from(businessUsers).where(eq(businessUsers.id, id));
+    const result = await db.select().from(businessUsers).where(eq(businessUsers.id, id));
     return result[0];
   }
 
   async getBusinessUserByEmail(email: string): Promise<BusinessUser | undefined> {
-    const result = await this.db.select().from(businessUsers).where(eq(businessUsers.email, email));
+    const result = await db.select().from(businessUsers).where(eq(businessUsers.email, email));
     return result[0];
   }
 
   async createBusinessUser(businessUser: InsertBusinessUser): Promise<BusinessUser> {
-    const result = await this.db.insert(businessUsers).values(businessUser).returning();
+    const result = await db.insert(businessUsers).values(businessUser).returning();
     const newUser = result[0];
     
     // Create initial metrics for the business user
@@ -925,28 +939,139 @@ export class PostgreSQLStorage implements IStorage {
   }
 
   async updateBusinessUser(id: number, updates: Partial<BusinessUser>): Promise<BusinessUser | undefined> {
-    const result = await this.db.update(businessUsers).set(updates).where(eq(businessUsers.id, id)).returning();
+    const result = await db.update(businessUsers).set(updates).where(eq(businessUsers.id, id)).returning();
     return result[0];
   }
 
   // Business Metrics
   async getBusinessMetrics(businessUserId: number): Promise<BusinessMetrics | undefined> {
-    const result = await this.db.select().from(businessMetrics).where(eq(businessMetrics.businessId, businessUserId));
+    const result = await db.select().from(businessMetrics).where(eq(businessMetrics.businessId, businessUserId));
     return result[0];
   }
 
   async createBusinessMetrics(metrics: InsertBusinessMetrics): Promise<BusinessMetrics> {
-    const result = await this.db.insert(businessMetrics).values(metrics).returning();
+    const result = await db.insert(businessMetrics).values(metrics).returning();
     return result[0];
   }
 
   async updateBusinessMetrics(businessUserId: number, updates: Partial<BusinessMetrics>): Promise<BusinessMetrics | undefined> {
-    const result = await this.db.update(businessMetrics)
+    const result = await db.update(businessMetrics)
       .set(updates)
       .where(eq(businessMetrics.businessId, businessUserId))
       .returning();
     return result[0];
   }
+
+  // Business Profile Management Methods
+  async updateBusinessInfo(businessUserId: number, data: UpdateBusinessInfoData): Promise<BusinessUser | undefined> {
+    const result = await db.update(businessUsers)
+      .set({
+        businessName: data.businessName,
+        ownerName: data.ownerName,
+        email: data.email,
+        phone: data.phone,
+        cnpj: data.cnpj || null
+      })
+      .where(eq(businessUsers.id, businessUserId))
+      .returning();
+    return result[0];
+  }
+
+  async updateBusinessCategories(businessUserId: number, data: UpdateBusinessCategoriesData): Promise<void> {
+    // Get the business associated with this business user
+    const business = await this.getBusinessByOwnerId(businessUserId);
+    if (!business) return;
+
+    // Remove existing business categories
+    await db.delete(businessCategories).where(eq(businessCategories.businessId, business.id));
+    
+    // Add new business categories
+    if (data.categoryIds.length > 0) {
+      const businessCategoryData = data.categoryIds.map(categoryId => ({
+        businessId: business.id,
+        categoryId
+      }));
+      await db.insert(businessCategories).values(businessCategoryData);
+    }
+
+    // Update the primary category in the businesses table (first category)
+    if (data.categoryIds.length > 0) {
+      await db.update(businesses)
+        .set({ categoryId: data.categoryIds[0] })
+        .where(eq(businesses.id, business.id));
+    }
+  }
+
+  async getBusinessCategories(businessUserId: number): Promise<Category[]> {
+    const business = await this.getBusinessByOwnerId(businessUserId);
+    if (!business) return [];
+
+    const result = await db.select({
+      id: categories.id,
+      name: categories.name,
+      slug: categories.slug,
+      icon: categories.icon,
+      description: categories.description,
+      businessCount: categories.businessCount
+    })
+    .from(businessCategories)
+    .innerJoin(categories, eq(businessCategories.categoryId, categories.id))
+    .where(eq(businessCategories.businessId, business.id));
+    
+    return result;
+  }
+
+  async updateBusinessLocation(businessUserId: number, data: UpdateBusinessLocationData): Promise<Business | undefined> {
+    const business = await this.getBusinessByOwnerId(businessUserId);
+    if (!business) return undefined;
+
+    const result = await db.update(businesses)
+      .set({
+        address: data.address,
+        latitude: data.latitude || null,
+        longitude: data.longitude || null,
+        updatedAt: new Date()
+      })
+      .where(eq(businesses.id, business.id))
+      .returning();
+    return result[0];
+  }
+
+  async updateBusinessDetails(businessUserId: number, data: UpdateBusinessDetailsData): Promise<Business | undefined> {
+    const business = await this.getBusinessByOwnerId(businessUserId);
+    if (!business) return undefined;
+
+    const result = await db.update(businesses)
+      .set({
+        description: data.description,
+        instagram: data.instagram || null,
+        priceRange: data.priceRange || null,
+        workingHours: data.workingHours || null,
+        updatedAt: new Date()
+      })
+      .where(eq(businesses.id, business.id))
+      .returning();
+    return result[0];
+  }
+
+  async uploadBusinessPhotos(businessUserId: number, data: BusinessPhotoUploadData): Promise<Business | undefined> {
+    const business = await this.getBusinessByOwnerId(businessUserId);
+    if (!business) return undefined;
+
+    const result = await db.update(businesses)
+      .set({
+        photos: data.photos,
+        updatedAt: new Date()
+      })
+      .where(eq(businesses.id, business.id))
+      .returning();
+    return result[0];
+  }
+
+  async getBusinessByOwnerId(ownerId: number): Promise<Business | undefined> {
+    const result = await db.select().from(businesses).where(eq(businesses.ownerId, ownerId)).limit(1);
+    return result[0];
+  }
 }
 
-export const storage = new PostgreSQLStorage();
+export const storage = new DatabaseStorage();
