@@ -38,11 +38,11 @@ export function BusinessCard({
     if (!score || !showProximityBadge) return null;
     
     if (score >= 100) {
-      return <span className="px-3 py-1 rounded-full bg-gradient-to-r from-green-500/30 to-emerald-500/30 text-green-300 text-xs font-medium border border-green-400/40 backdrop-blur-sm">Mesmo bairro</span>;
+      return <span className="px-3 py-1 rounded-full bg-gradient-to-r from-[#FF5E3A] to-[#FD2062] text-white text-xs font-medium backdrop-blur-sm shadow-lg">Mesmo bairro</span>;
     } else if (score >= 50) {
-      return <span className="px-3 py-1 rounded-full bg-gradient-to-r from-yellow-500/30 to-amber-500/30 text-yellow-300 text-xs font-medium border border-yellow-400/40 backdrop-blur-sm">Mesma cidade</span>;
+      return <span className="px-3 py-1 rounded-full bg-gradient-to-r from-[#FF5E3A] to-[#FD2062] text-white text-xs font-medium backdrop-blur-sm shadow-lg">Mesma cidade</span>;
     } else if (score >= 10) {
-      return <span className="px-3 py-1 rounded-full bg-gradient-to-r from-orange-500/30 to-red-500/30 text-orange-300 text-xs font-medium border border-orange-400/40 backdrop-blur-sm">Mesmo estado</span>;
+      return <span className="px-3 py-1 rounded-full bg-gradient-to-r from-[#FF5E3A] to-[#FD2062] text-white text-xs font-medium backdrop-blur-sm shadow-lg">Mesmo estado</span>;
     }
     return null;
   };
