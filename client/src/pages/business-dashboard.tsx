@@ -195,6 +195,10 @@ export default function BusinessDashboard() {
               <TrendingUp className="w-4 h-4 mr-2" />
               Análises
             </TabsTrigger>
+            <TabsTrigger value="events" className="text-white data-[state=active]:bg-miun-orange">
+              <Calendar className="w-4 h-4 mr-2" />
+              Eventos
+            </TabsTrigger>
             <TabsTrigger value="business" className="text-white data-[state=active]:bg-miun-orange">
               <Building className="w-4 h-4 mr-2" />
               Meu Negócio
@@ -755,6 +759,166 @@ export default function BusinessDashboard() {
                   <Button className="premium-gradient text-white">
                     Criar Primeira Campanha
                   </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="events" className="space-y-6">
+            {/* Events Management */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <Card className="bg-miun-card border-miun-border">
+                <CardHeader>
+                  <CardTitle className="text-white flex items-center">
+                    <Calendar className="w-5 h-5 mr-2 text-miun-orange" />
+                    Criar Evento
+                  </CardTitle>
+                  <CardDescription className="text-miun-text-secondary">
+                    Divulgue eventos especiais do seu negócio
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div>
+                    <Label className="text-white">Nome do Evento</Label>
+                    <Input 
+                      placeholder="Ex: Promoção de Verão, Happy Hour..."
+                      className="bg-miun-dark border-miun-border text-white mt-1"
+                    />
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <Label className="text-white">Data de Início</Label>
+                      <Input 
+                        type="date"
+                        className="bg-miun-dark border-miun-border text-white mt-1"
+                      />
+                    </div>
+                    <div>
+                      <Label className="text-white">Data de Fim</Label>
+                      <Input 
+                        type="date"
+                        className="bg-miun-dark border-miun-border text-white mt-1"
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <Label className="text-white">Descrição</Label>
+                    <Textarea 
+                      placeholder="Descreva seu evento, promoções especiais, horários..."
+                      className="bg-miun-dark border-miun-border text-white mt-1 min-h-[100px]"
+                    />
+                  </div>
+                  <Button className="premium-gradient text-white w-full">
+                    <Plus className="w-4 h-4 mr-2" />
+                    Criar Evento
+                  </Button>
+                </CardContent>
+              </Card>
+
+              <Card className="bg-miun-card border-miun-border">
+                <CardHeader>
+                  <CardTitle className="text-white flex items-center">
+                    <Activity className="w-5 h-5 mr-2 text-miun-pink" />
+                    Eventos Ativos
+                  </CardTitle>
+                  <CardDescription className="text-miun-text-secondary">
+                    Gerencie seus eventos em andamento
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="text-center py-8">
+                    <Calendar className="w-12 h-12 text-miun-orange mx-auto mb-4" />
+                    <h3 className="text-lg font-semibold text-white mb-2">
+                      Nenhum evento ativo
+                    </h3>
+                    <p className="text-miun-text-secondary mb-4">
+                      Crie seu primeiro evento para atrair mais clientes
+                    </p>
+                    <Button variant="outline" className="border-miun-border bg-miun-dark hover:bg-miun-dark/50">
+                      Ver Histórico
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Event Analytics */}
+            <Card className="bg-miun-card border-miun-border">
+              <CardHeader>
+                <CardTitle className="text-white flex items-center">
+                  <BarChart3 className="w-5 h-5 mr-2 text-green-500" />
+                  Performance dos Eventos
+                </CardTitle>
+                <CardDescription className="text-miun-text-secondary">
+                  Acompanhe o engajamento dos seus eventos
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                  <div className="text-center p-4 border border-miun-border rounded-lg">
+                    <Eye className="w-8 h-8 text-miun-orange mx-auto mb-2" />
+                    <h3 className="text-lg font-semibold text-white mb-1">0</h3>
+                    <p className="text-sm text-miun-text-secondary">Visualizações</p>
+                  </div>
+                  <div className="text-center p-4 border border-miun-border rounded-lg">
+                    <Users className="w-8 h-8 text-miun-pink mx-auto mb-2" />
+                    <h3 className="text-lg font-semibold text-white mb-1">0</h3>
+                    <p className="text-sm text-miun-text-secondary">Interessados</p>
+                  </div>
+                  <div className="text-center p-4 border border-miun-border rounded-lg">
+                    <Share className="w-8 h-8 text-green-500 mx-auto mb-2" />
+                    <h3 className="text-lg font-semibold text-white mb-1">0</h3>
+                    <p className="text-sm text-miun-text-secondary">Compartilhamentos</p>
+                  </div>
+                  <div className="text-center p-4 border border-miun-border rounded-lg">
+                    <Phone className="w-8 h-8 text-yellow-500 mx-auto mb-2" />
+                    <h3 className="text-lg font-semibold text-white mb-1">0</h3>
+                    <p className="text-sm text-miun-text-secondary">Contatos</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Event Templates */}
+            <Card className="bg-miun-card border-miun-border">
+              <CardHeader>
+                <CardTitle className="text-white flex items-center">
+                  <Star className="w-5 h-5 mr-2 text-yellow-500" />
+                  Templates de Eventos
+                </CardTitle>
+                <CardDescription className="text-miun-text-secondary">
+                  Use modelos prontos para criar eventos rapidamente
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div className="p-4 border border-miun-border rounded-lg bg-gradient-to-r from-red-500/10 to-pink-500/10">
+                    <h3 className="text-white font-semibold mb-2">Happy Hour</h3>
+                    <p className="text-sm text-miun-text-secondary mb-3">
+                      Promoção de bebidas e petiscos no final do dia
+                    </p>
+                    <Button size="sm" variant="outline" className="border-miun-border bg-miun-dark hover:bg-miun-dark/50">
+                      Usar Template
+                    </Button>
+                  </div>
+                  <div className="p-4 border border-miun-border rounded-lg bg-gradient-to-r from-blue-500/10 to-cyan-500/10">
+                    <h3 className="text-white font-semibold mb-2">Promoção Sazonal</h3>
+                    <p className="text-sm text-miun-text-secondary mb-3">
+                      Ofertas especiais para datas comemorativas
+                    </p>
+                    <Button size="sm" variant="outline" className="border-miun-border bg-miun-dark hover:bg-miun-dark/50">
+                      Usar Template
+                    </Button>
+                  </div>
+                  <div className="p-4 border border-miun-border rounded-lg bg-gradient-to-r from-green-500/10 to-emerald-500/10">
+                    <h3 className="text-white font-semibold mb-2">Inauguração</h3>
+                    <p className="text-sm text-miun-text-secondary mb-3">
+                      Celebre a abertura de um novo local ou serviço
+                    </p>
+                    <Button size="sm" variant="outline" className="border-miun-border bg-miun-dark hover:bg-miun-dark/50">
+                      Usar Template
+                    </Button>
+                  </div>
                 </div>
               </CardContent>
             </Card>
