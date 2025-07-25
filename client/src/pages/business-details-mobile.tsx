@@ -789,63 +789,63 @@ export default function BusinessDetailsMobile() {
         </div>
       </div>
 
-      {/* Fixed Bottom Action Bar - Layout Melhorado */}
-      <div className="fixed bottom-0 left-0 right-0 bg-gradient-to-r from-black/95 to-miun-card/95 backdrop-blur-xl border-t border-miun-border/30 p-4 z-50">
-        <div className="max-w-md mx-auto">
+      {/* Fixed Bottom Action Bar - Design Premium */}
+      <div className="fixed bottom-0 left-0 right-0 bg-black/95 backdrop-blur-xl border-t border-gray-800 z-50">
+        <div className="px-6 py-4 max-w-md mx-auto">
           {/* Pricing and Rating Row */}
-          <div className="flex items-center justify-between mb-3">
-            <div className="flex items-center gap-4">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex flex-col">
               {business.priceRange && (
-                <div className="flex items-baseline gap-1">
-                  <span className="text-xl font-bold text-white">{business.priceRange}</span>
-                  <span className="text-miun-text-secondary text-sm">faixa de preço</span>
+                <div className="flex items-baseline gap-1 mb-1">
+                  <span className="text-2xl font-bold text-white">{business.priceRange}</span>
+                  <span className="text-gray-400 text-sm ml-1">faixa de preço</span>
                 </div>
               )}
               <div className="flex items-center gap-1">
                 <Star className="w-4 h-4 text-orange-500 fill-current" />
-                <span className="font-medium text-white text-sm">{averageRating.toFixed(1)}</span>
-                <span className="text-miun-text-secondary text-sm">· {reviews.length} avaliações</span>
+                <span className="font-semibold text-white text-sm">{averageRating.toFixed(1)}</span>
+                <span className="text-gray-400 text-sm ml-1">{reviews.length} avaliações</span>
               </div>
             </div>
           </div>
           
-          {/* Action Buttons */}
-          <div className="grid grid-cols-2 gap-3">
+          {/* Main Action Buttons */}
+          <div className="flex gap-3 mb-4">
             <Button 
               onClick={() => setIsFavorited(!isFavorited)}
               variant="outline" 
-              className="flex-1 border-miun-border text-white hover:bg-miun-card/50 py-3"
+              className="flex items-center justify-center bg-transparent border-gray-600 text-white hover:bg-gray-800 px-5 py-3 rounded-xl transition-all"
             >
-              <Heart className={`w-4 h-4 mr-2 ${isFavorited ? 'fill-red-500 text-red-500' : ''}`} />
-              {isFavorited ? 'Favoritado' : 'Adicionar aos favoritos'}
+              <Heart className={`w-5 h-5 ${isFavorited ? 'fill-red-500 text-red-500' : ''}`} />
+              <span className="ml-2 font-medium">Adicionar aos favoritos</span>
             </Button>
             
-            <Button className="flex-1 bg-gradient-to-r from-orange-500 to-pink-500 hover:from-orange-600 hover:to-pink-600 text-white font-semibold py-3 shadow-lg shadow-orange-500/30 border-0">
-              <Calendar className="w-4 h-4 mr-2" />
+            <Button className="flex-1 bg-gradient-to-r from-orange-500 to-pink-500 hover:from-orange-600 hover:to-pink-600 text-white font-semibold py-3 px-6 rounded-xl shadow-lg border-0 transition-all">
+              <Calendar className="w-5 h-5 mr-2" />
               Fazer reserva
             </Button>
           </div>
           
-          {/* Secondary Actions */}
-          <div className="grid grid-cols-4 gap-2 mt-3">
+          {/* Secondary Actions Row */}
+          <div className="flex justify-center gap-8">
             {business.phone && (
-              <Button variant="ghost" size="sm" className="text-white hover:bg-miun-card/50 p-2">
-                <Phone className="w-4 h-4" />
+              <Button variant="ghost" size="sm" className="text-gray-300 hover:text-white hover:bg-gray-800 p-3 rounded-xl transition-all">
+                <Phone className="w-6 h-6" />
               </Button>
             )}
-            <Button variant="ghost" size="sm" className="text-white hover:bg-miun-card/50 p-2">
-              <Share className="w-4 h-4" />
+            <Button variant="ghost" size="sm" className="text-gray-300 hover:text-white hover:bg-gray-800 p-3 rounded-xl transition-all">
+              <Share className="w-6 h-6" />
             </Button>
-            <Button variant="ghost" size="sm" className="text-white hover:bg-miun-card/50 p-2">
-              <Calendar className="w-4 h-4" />
+            <Button variant="ghost" size="sm" className="text-gray-300 hover:text-white hover:bg-gray-800 p-3 rounded-xl transition-all">
+              <Calendar className="w-6 h-6" />
             </Button>
             <Button 
               onClick={() => setShowReviewForm(true)}
               variant="ghost" 
               size="sm" 
-              className="text-white hover:bg-miun-card/50 p-2"
+              className="text-gray-300 hover:text-white hover:bg-gray-800 p-3 rounded-xl transition-all"
             >
-              <MessageCircle className="w-4 h-4" />
+              <MessageCircle className="w-6 h-6" />
             </Button>
           </div>
         </div>
