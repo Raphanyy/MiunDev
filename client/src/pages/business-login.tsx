@@ -30,7 +30,13 @@ export default function BusinessLogin() {
       const response = await apiRequest('POST', '/api/business/auth/login', data);
       return response.json();
     },
-    onSuccess: () => {
+    onSuccess: (result) => {
+      // Armazenar o token JWT no localStorage
+      if (result.token) {
+        localStorage.setItem('businessAuthToken', result.token);
+        console.log('Token armazenado:', result.token);
+      }
+      
       toast({
         title: 'Login realizado!',
         description: 'Bem-vindo ao painel de negócios Miun.',

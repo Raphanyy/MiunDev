@@ -63,9 +63,11 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { apiRequest } from '@/lib/queryClient';
 import { useToast } from '@/hooks/use-toast';
 import type { BusinessUser, BusinessMetrics, Business } from '@shared/schema';
+import { useLocation } from 'wouter';
 
 export default function BusinessDashboard() {
   const [activeTab, setActiveTab] = useState('overview');
+  const [, setLocation] = useLocation();
 
   // Function to refresh data when switching tabs
   const handleTabChange = (tabValue: string) => {
@@ -150,6 +152,40 @@ export default function BusinessDashboard() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
+  // Logout mutation
+  const logoutMutation = useMutation({
+    mutationFn: async () => {
+      await apiRequest('POST', '/api/business/auth/logout', {});
+    },
+    onSuccess: () => {
+      // Limpar token do localStorage
+      localStorage.removeItem('businessAuthToken');
+      toast({
+        title: "Logout realizado!",
+        description: "Você foi desconectado com sucesso.",
+      });
+      setLocation('/business-login');
+    },
+    onError: () => {
+      // Mesmo se der erro, limpa o token e redireciona
+      localStorage.removeItem('businessAuthToken');
+      setLocation('/business-login');
+    },
+  });
+
+  // Verificar se o token existe ao carregar a página
+  useEffect(() => {
+    const token = localStorage.getItem('businessAuthToken');
+    if (!token) {
+      toast({
+        title: "Acesso negado",
+        description: "Você precisa fazer login para acessar o dashboard.",
+        variant: "destructive",
+      });
+      setLocation('/business-login');
+    }
+  }, [setLocation, toast]);
+
   // Fetch business user data
   const { data: businessUser, isLoading: userLoading } = useQuery<BusinessUser>({
     queryKey: ['/api/business/profile'],
@@ -175,17 +211,7 @@ export default function BusinessDashboard() {
     queryKey: ['/api/business/dashboard/categories'],
   });
 
-  const logoutMutation = useMutation({
-    mutationFn: async () => {
-      const response = await apiRequest('POST', '/api/business/auth/logout');
-      return response.json();
-    },
-    onSuccess: () => {
-      localStorage.removeItem('businessToken');
-      queryClient.clear();
-      window.location.href = '/business-login';
-    },
-  });
+
 
   // Mutations for dashboard updates
   const updateBusinessInfoMutation = useMutation({
