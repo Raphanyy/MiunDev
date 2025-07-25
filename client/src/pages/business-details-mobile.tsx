@@ -339,7 +339,7 @@ export default function BusinessDetailsMobile() {
             <div className="w-1 h-5 bg-gradient-to-b from-orange-500 to-pink-500 rounded-full"></div>
             Sobre este lugar
           </h2>
-          <p className="text-miun-text-secondary leading-relaxed">{business.description}</p>
+          <p className="text-miun-text-secondary leading-relaxed">{String(business.description)}</p>
         </div>
 
         {/* Working Hours */}
@@ -676,58 +676,126 @@ export default function BusinessDetailsMobile() {
           </Button>
         </div>
 
-        {/* Contact Actions */}
-        <div className="grid grid-cols-2 gap-3 mb-6">
+        {/* Contact Information Cards */}
+        <div className="grid grid-cols-1 gap-3 mb-20">
           {business.phone && (
-            <Button variant="outline" className="flex items-center gap-2 border-miun-border text-white hover:bg-miun-card/50">
-              <Phone className="w-4 h-4" />
-              Contato
-            </Button>
+            <div className="bg-miun-card/30 rounded-xl p-4 border border-miun-border/20">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 bg-gradient-to-r from-orange-500/20 to-pink-500/20 rounded-full flex items-center justify-center border border-orange-500/30">
+                    <Phone className="w-5 h-5 text-orange-400" />
+                  </div>
+                  <div>
+                    <p className="text-white font-medium">Contato</p>
+                    <p className="text-miun-text-secondary text-sm">{business.phone}</p>
+                  </div>
+                </div>
+                <Button size="sm" className="bg-gradient-to-r from-orange-500 to-pink-500 hover:from-orange-600 hover:to-pink-600 text-white border-0">
+                  Ligar
+                </Button>
+              </div>
+            </div>
           )}
+          
           {business.website && (
-            <Button variant="outline" className="flex items-center gap-2 border-miun-border text-white hover:bg-miun-card/50">
-              <Globe className="w-4 h-4" />
-              Site
-            </Button>
+            <div className="bg-miun-card/30 rounded-xl p-4 border border-miun-border/20">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 bg-gradient-to-r from-orange-500/20 to-pink-500/20 rounded-full flex items-center justify-center border border-orange-500/30">
+                    <Globe className="w-5 h-5 text-orange-400" />
+                  </div>
+                  <div>
+                    <p className="text-white font-medium">Website</p>
+                    <p className="text-miun-text-secondary text-sm">Visitar site oficial</p>
+                  </div>
+                </div>
+                <Button size="sm" variant="outline" className="border-miun-border text-white hover:bg-miun-card/50">
+                  Acessar
+                </Button>
+              </div>
+            </div>
           )}
+          
           {business.instagram && (
-            <Button variant="outline" className="flex items-center gap-2 border-miun-border text-white hover:bg-miun-card/50">
-              <Instagram className="w-4 h-4" />
-              Instagram
-            </Button>
+            <div className="bg-miun-card/30 rounded-xl p-4 border border-miun-border/20">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 bg-gradient-to-r from-orange-500/20 to-pink-500/20 rounded-full flex items-center justify-center border border-orange-500/30">
+                    <Instagram className="w-5 h-5 text-orange-400" />
+                  </div>
+                  <div>
+                    <p className="text-white font-medium">Eventos</p>
+                    <p className="text-miun-text-secondary text-sm">Ver no Instagram</p>
+                  </div>
+                </div>
+                <Button size="sm" variant="outline" className="border-miun-border text-white hover:bg-miun-card/50">
+                  Ver
+                </Button>
+              </div>
+            </div>
           )}
-          <Button variant="outline" className="flex items-center gap-2 border-miun-border text-white hover:bg-miun-card/50">
-            <Calendar className="w-4 h-4" />
-            Eventos
-          </Button>
-          <Button variant="outline" className="flex items-center gap-2 border-miun-border text-white hover:bg-miun-card/50">
-            <Share className="w-4 h-4" />
-            Compartilhar
-          </Button>
         </div>
       </div>
 
-      {/* Fixed Bottom Bar - Estilo Airbnb com cores Miun */}
-      <div className="fixed bottom-0 left-0 right-0 bg-gradient-to-r from-miun-card/95 to-miun-card/90 backdrop-blur-xl border-t border-miun-border/30 p-4 safe-area-inset-bottom">
-        <div className="flex items-center justify-between">
-          <div>
-            {business.priceRange && (
-              <div className="flex items-baseline gap-1">
-                <span className="text-lg font-bold text-white">{business.priceRange}</span>
-                <span className="text-miun-text-secondary text-sm">faixa</span>
+      {/* Fixed Bottom Action Bar - Layout Melhorado */}
+      <div className="fixed bottom-0 left-0 right-0 bg-gradient-to-r from-black/95 to-miun-card/95 backdrop-blur-xl border-t border-miun-border/30 p-4 z-50">
+        <div className="max-w-md mx-auto">
+          {/* Pricing and Rating Row */}
+          <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center gap-4">
+              {business.priceRange && (
+                <div className="flex items-baseline gap-1">
+                  <span className="text-xl font-bold text-white">{business.priceRange}</span>
+                  <span className="text-miun-text-secondary text-sm">faixa de preço</span>
+                </div>
+              )}
+              <div className="flex items-center gap-1">
+                <Star className="w-4 h-4 text-orange-500 fill-current" />
+                <span className="font-medium text-white text-sm">{averageRating.toFixed(1)}</span>
+                <span className="text-miun-text-secondary text-sm">· {reviews.length} avaliações</span>
               </div>
-            )}
-            <div className="flex items-center gap-1">
-              <Star className="w-4 h-4 text-orange-500 fill-current" />
-              <span className="font-medium text-white text-sm">{averageRating.toFixed(1)}</span>
-              <span className="text-miun-text-secondary text-sm">({reviews.length})</span>
             </div>
           </div>
           
-          <Button className="bg-gradient-to-r from-orange-500 to-pink-500 hover:from-orange-600 hover:to-pink-600 text-white px-8 shadow-lg shadow-orange-500/30 border-0">
-            <Calendar className="w-4 h-4 mr-2" />
-            Reservar
-          </Button>
+          {/* Action Buttons */}
+          <div className="grid grid-cols-2 gap-3">
+            <Button 
+              onClick={() => setIsFavorited(!isFavorited)}
+              variant="outline" 
+              className="flex-1 border-miun-border text-white hover:bg-miun-card/50 py-3"
+            >
+              <Heart className={`w-4 h-4 mr-2 ${isFavorited ? 'fill-red-500 text-red-500' : ''}`} />
+              {isFavorited ? 'Favoritado' : 'Adicionar aos favoritos'}
+            </Button>
+            
+            <Button className="flex-1 bg-gradient-to-r from-orange-500 to-pink-500 hover:from-orange-600 hover:to-pink-600 text-white font-semibold py-3 shadow-lg shadow-orange-500/30 border-0">
+              <Calendar className="w-4 h-4 mr-2" />
+              Fazer reserva
+            </Button>
+          </div>
+          
+          {/* Secondary Actions */}
+          <div className="grid grid-cols-4 gap-2 mt-3">
+            {business.phone && (
+              <Button variant="ghost" size="sm" className="text-white hover:bg-miun-card/50 p-2">
+                <Phone className="w-4 h-4" />
+              </Button>
+            )}
+            <Button variant="ghost" size="sm" className="text-white hover:bg-miun-card/50 p-2">
+              <Share className="w-4 h-4" />
+            </Button>
+            <Button variant="ghost" size="sm" className="text-white hover:bg-miun-card/50 p-2">
+              <Calendar className="w-4 h-4" />
+            </Button>
+            <Button 
+              onClick={() => setShowReviewForm(true)}
+              variant="ghost" 
+              size="sm" 
+              className="text-white hover:bg-miun-card/50 p-2"
+            >
+              <MessageCircle className="w-4 h-4" />
+            </Button>
+          </div>
         </div>
       </div>
 

@@ -560,44 +560,88 @@ export default function BusinessDetails() {
             <div className="lg:col-span-1">
               <div className="sticky top-24 space-y-6">
                 {/* Booking Card */}
-                <Card className="bg-miun-card border-miun-border">
+                <Card className="bg-gradient-to-br from-miun-card/80 to-miun-card/40 backdrop-blur-xl border border-miun-border/40 shadow-xl">
                   <CardContent className="p-6">
-                    <div className="space-y-4">
-                      {business.priceRange && (
-                        <div className="flex items-center justify-between">
-                          <span className="text-2xl font-bold text-white">{business.priceRange}</span>
-                          <span className="text-miun-text-secondary">faixa de preço</span>
+                    <div className="space-y-5">
+                      {/* Price and Rating */}
+                      <div className="text-center space-y-2">
+                        {business.priceRange && (
+                          <div>
+                            <span className="text-3xl font-bold text-white bg-gradient-to-r from-orange-400 to-pink-400 bg-clip-text text-transparent">
+                              {business.priceRange}
+                            </span>
+                            <p className="text-miun-text-secondary text-sm">faixa de preço</p>
+                          </div>
+                        )}
+                        
+                        <div className="flex items-center justify-center gap-2">
+                          <div className="flex items-center gap-1">
+                            <Star className="w-5 h-5 text-orange-500 fill-current" />
+                            <span className="font-bold text-white text-lg">{averageRating.toFixed(1)}</span>
+                          </div>
+                          <span className="text-miun-text-secondary">·</span>
+                          <span className="text-miun-text-secondary">{reviews.length} avaliações</span>
                         </div>
-                      )}
+                      </div>
                       
-                      <Button className="w-full bg-gradient-to-r from-orange-500 to-pink-500 hover:from-orange-600 hover:to-pink-600 text-white font-semibold py-3">
-                        <Calendar className="w-4 h-4 mr-2" />
-                        Reservar
+                      {/* Primary CTA */}
+                      <Button className="w-full bg-gradient-to-r from-orange-500 to-pink-500 hover:from-orange-600 hover:to-pink-600 text-white font-bold py-4 text-lg shadow-lg shadow-orange-500/30 hover:shadow-xl hover:shadow-orange-500/40 transform hover:scale-[1.02] transition-all duration-200">
+                        <Calendar className="w-5 h-5 mr-2" />
+                        Fazer reserva
                       </Button>
                       
-                      <Separator className="bg-miun-border" />
+                      <Separator className="bg-miun-border/50" />
                       
+                      {/* Contact Actions */}
                       <div className="space-y-3">
                         {business.phone && (
-                          <Button variant="outline" className="w-full border-miun-border text-white hover:bg-miun-card">
+                          <Button variant="outline" className="w-full border-miun-border/60 text-white hover:bg-miun-card/50 hover:border-orange-400/50 py-3 transition-all duration-200">
                             <Phone className="w-4 h-4 mr-2" />
-                            Contato
+                            Entrar em contato
                           </Button>
                         )}
                         
                         {business.website && (
-                          <Button variant="outline" className="w-full border-miun-border text-white hover:bg-miun-card">
+                          <Button variant="outline" className="w-full border-miun-border/60 text-white hover:bg-miun-card/50 hover:border-orange-400/50 py-3 transition-all duration-200">
                             <Globe className="w-4 h-4 mr-2" />
-                            Site
+                            Visitar website
                           </Button>
                         )}
                         
                         {business.instagram && (
-                          <Button variant="outline" className="w-full border-miun-border text-white hover:bg-miun-card">
+                          <Button variant="outline" className="w-full border-miun-border/60 text-white hover:bg-miun-card/50 hover:border-orange-400/50 py-3 transition-all duration-200">
                             <Instagram className="w-4 h-4 mr-2" />
-                            Eventos
+                            Ver eventos
                           </Button>
                         )}
+                        
+                        <Button 
+                          onClick={() => setIsFavorited(!isFavorited)}
+                          variant="outline" 
+                          className="w-full border-miun-border/60 text-white hover:bg-miun-card/50 hover:border-pink-400/50 py-3 transition-all duration-200"
+                        >
+                          <Heart className={`w-4 h-4 mr-2 ${isFavorited ? 'fill-red-500 text-red-500' : ''}`} />
+                          {isFavorited ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
+                        </Button>
+                      </div>
+                      
+                      {/* Additional Actions */}
+                      <div className="pt-3 border-t border-miun-border/30">
+                        <div className="grid grid-cols-2 gap-2">
+                          <Button variant="ghost" size="sm" className="text-miun-text-secondary hover:text-white hover:bg-miun-card/50">
+                            <Share className="w-4 h-4 mr-2" />
+                            Compartilhar
+                          </Button>
+                          <Button 
+                            onClick={() => setShowReviewForm(true)}
+                            variant="ghost" 
+                            size="sm" 
+                            className="text-miun-text-secondary hover:text-white hover:bg-miun-card/50"
+                          >
+                            <Star className="w-4 h-4 mr-2" />
+                            Avaliar
+                          </Button>
+                        </div>
                       </div>
                     </div>
                   </CardContent>
