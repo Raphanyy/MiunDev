@@ -151,3 +151,13 @@ RESTful endpoints organized by resource:
 - **Background Processing**: Photo cleanup runs automatically after photo uploads without blocking user requests
 - **Administrative Endpoint**: POST /api/business/admin/cleanup for manual database cleanup execution
 - **Storage Efficiency**: Only maintains data for completed/saved profiles and active businesses, optimizing database space
+
+### July 25, 2025 - Real-Time "Ao Seu Redor" Location Discovery System
+- **Real-Time Business Discovery**: System connects dashboard-configured businesses to users through live location-based proximity filtering
+- **GET /api/businesses/nearby Endpoint**: Advanced location filtering with neighborhood, city, state, and ZIP code parameters
+- **Smart Proximity Algorithm**: Tiered scoring system - neighborhood/ZIP (100 points), city (50 points), state (10 points)
+- **Live Data Integration**: All business information pulled directly from PostgreSQL database in real-time, no mock data
+- **Interactive Location Interface**: Users can configure their location in real-time to discover nearby businesses instantly
+- **Visual Proximity Indicators**: Color-coded badges (green=same neighborhood, yellow=same city, orange=same state)
+- **Authentic Business Data**: System uses only real businesses configured through dashboard with complete location information
+- **Cross-Reference System**: Live matching between user location and business location data ensures accurate proximity results

@@ -155,13 +155,18 @@ export default function Home() {
 
   // Auto-detect location when component mounts
   useEffect(() => {
-    // For now, set a default location (Rio de Janeiro)
-    // In a real app, this would come from user profile or geolocation
+    // Test with real business location data to demonstrate proximity filtering
     setUserLocationData({
+      neighborhood: 'Ilha do Governador',
       city: 'Rio de Janeiro',
-      state: 'Rio de Janeiro'
+      state: 'Rio de Janeiro',
+      zipCode: '21921380'
     });
   }, []);
+
+  // Add real-time location input interface
+  const [showLocationInput, setShowLocationInput] = useState(false);
+  const [tempLocationData, setTempLocationData] = useState(userLocationData);
 
   return (
     <div className="min-h-screen bg-miun-black text-white pb-16 md:pb-0">
@@ -179,9 +184,79 @@ export default function Home() {
 
           <SearchBar
             onSearch={handleSearch}
-            location={userLocation ? 'Localização atual' : 'São Paulo, SP'}
+            location={userLocationData.city && userLocationData.state ? 
+              `${userLocationData.neighborhood || userLocationData.city}, ${userLocationData.state}` : 
+              'São Paulo, SP'}
             onLocationChange={getCurrentLocation}
           />
+          
+          {/* Botão para configurar localização em tempo real */}
+          <div className="mt-4">
+            <button
+              onClick={() => setShowLocationInput(!showLocationInput)}
+              className="px-4 py-2 bg-gradient-to-r from-orange-500 to-pink-500 text-white rounded-lg font-medium hover:from-orange-600 hover:to-pink-600 transition-all duration-200"
+            >
+              {showLocationInput ? 'Ocultar' : 'Configurar Localização'}
+            </button>
+          </div>
+
+          {/* Interface de entrada de localização */}
+          {showLocationInput && (
+            <div className="mt-6 bg-miun-card/50 backdrop-blur-xl rounded-2xl p-6 border border-miun-border/30">
+              <h4 className="text-lg font-semibold text-white mb-4">Configure sua localização para encontrar negócios próximos:</h4>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <input
+                  type="text"
+                  placeholder="Bairro"
+                  value={tempLocationData.neighborhood || ''}
+                  onChange={(e) => setTempLocationData(prev => ({ ...prev, neighborhood: e.target.value }))}
+                  className="px-4 py-2 bg-miun-card border border-miun-border rounded-lg text-white placeholder-miun-text-secondary focus:border-orange-500 focus:outline-none"
+                />
+                <input
+                  type="text"
+                  placeholder="Cidade"
+                  value={tempLocationData.city || ''}
+                  onChange={(e) => setTempLocationData(prev => ({ ...prev, city: e.target.value }))}
+                  className="px-4 py-2 bg-miun-card border border-miun-border rounded-lg text-white placeholder-miun-text-secondary focus:border-orange-500 focus:outline-none"
+                />
+                <input
+                  type="text"
+                  placeholder="Estado"
+                  value={tempLocationData.state || ''}
+                  onChange={(e) => setTempLocationData(prev => ({ ...prev, state: e.target.value }))}
+                  className="px-4 py-2 bg-miun-card border border-miun-border rounded-lg text-white placeholder-miun-text-secondary focus:border-orange-500 focus:outline-none"
+                />
+                <input
+                  type="text"
+                  placeholder="CEP"
+                  value={tempLocationData.zipCode || ''}
+                  onChange={(e) => setTempLocationData(prev => ({ ...prev, zipCode: e.target.value }))}
+                  className="px-4 py-2 bg-miun-card border border-miun-border rounded-lg text-white placeholder-miun-text-secondary focus:border-orange-500 focus:outline-none"
+                />
+              </div>
+              <div className="flex gap-3 mt-4">
+                <button
+                  onClick={() => {
+                    setUserLocationData(tempLocationData);
+                    setShowLocationInput(false);
+                  }}
+                  className="px-6 py-2 bg-gradient-to-r from-green-500 to-emerald-500 text-white rounded-lg font-medium hover:from-green-600 hover:to-emerald-600 transition-all duration-200"
+                >
+                  Buscar Negócios Próximos
+                </button>
+                <button
+                  onClick={() => {
+                    setUserLocationData({});
+                    setTempLocationData({});
+                    setShowLocationInput(false);
+                  }}
+                  className="px-6 py-2 bg-miun-card border border-miun-border text-miun-text-secondary rounded-lg font-medium hover:bg-miun-border/50 transition-all duration-200"
+                >
+                  Limpar
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       </section>
       {/* Categories Section */}

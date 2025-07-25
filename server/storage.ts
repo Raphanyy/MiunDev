@@ -1306,7 +1306,7 @@ export class DatabaseStorage implements IStorage {
                  business.state.toLowerCase().includes(filters.state.toLowerCase())) {
           proximityScore = 10;
         }
-
+        
         return {
           ...business,
           proximityScore,
@@ -1316,6 +1316,9 @@ export class DatabaseStorage implements IStorage {
 
       // Filter to show only businesses with location matches
       const filteredBusinesses = businessesWithProximity.filter(b => b.proximityScore > 0);
+
+      console.log(`Found ${filteredBusinesses.length} nearby businesses with scores:`, 
+        filteredBusinesses.map(b => ({ name: b.name, score: b.proximityScore })));
 
       // Sort by proximity score (highest first), then by rating
       const sortedBusinesses = filteredBusinesses.sort((a, b) => {
