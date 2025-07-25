@@ -8,15 +8,18 @@ interface BusinessCardProps {
     distance?: number;
     isFavorited?: boolean;
     categoryName?: string;
+    proximityScore?: number;
   };
   onToggleFavorite?: (businessId: number) => void;
   onClick?: () => void;
+  showProximityBadge?: boolean;
 }
 
 export function BusinessCard({
   business,
   onToggleFavorite,
   onClick,
+  showProximityBadge = false,
 }: BusinessCardProps) {
   const [imageError, setImageError] = useState(false);
   const [imageLoading, setImageLoading] = useState(true);
@@ -29,6 +32,19 @@ export function BusinessCard({
   const formatDistance = (distance?: number) => {
     if (!distance) return '';
     return distance < 1 ? `${Math.round(distance * 1000)}m` : `${distance.toFixed(1)}km`;
+  };
+
+  const getProximityBadge = (score?: number) => {
+    if (!score || !showProximityBadge) return null;
+    
+    if (score >= 100) {
+      return <span className="px-2 py-1 rounded-full bg-green-500/20 text-green-400 text-xs font-medium border border-green-500/30">Mesmo bairro</span>;
+    } else if (score >= 50) {
+      return <span className="px-2 py-1 rounded-full bg-yellow-500/20 text-yellow-400 text-xs font-medium border border-yellow-500/30">Mesma cidade</span>;
+    } else if (score >= 10) {
+      return <span className="px-2 py-1 rounded-full bg-orange-500/20 text-orange-400 text-xs font-medium border border-orange-500/30">Mesmo estado</span>;
+    }
+    return null;
   };
 
   return (
@@ -54,6 +70,13 @@ export function BusinessCard({
         ) : (
           <div className="w-full h-full bg-miun-border flex items-center justify-center">
             <span className="text-miun-text-secondary text-sm">Sem imagem</span>
+          </div>
+        )}
+        
+        {/* Proximity Badge */}
+        {getProximityBadge(business.proximityScore) && (
+          <div className="absolute top-3 left-3 z-20">
+            {getProximityBadge(business.proximityScore)}
           </div>
         )}
       </div>

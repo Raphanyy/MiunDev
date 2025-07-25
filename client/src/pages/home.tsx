@@ -67,6 +67,48 @@ export default function Home() {
     },
   });
 
+  // Fetch nearby businesses based on user location
+  const [userLocationData, setUserLocationData] = useState<{
+    neighborhood?: string;
+    city?: string;
+    state?: string;
+    zipCode?: string;
+  }>({});
+
+  const { data: nearbyBusinesses = [] } = useQuery<(Business & { categoryName?: string; isFavorited?: boolean; proximityScore?: number })[]>({
+    queryKey: ['/api/businesses/nearby', userLocationData],
+    queryFn: async () => {
+      const token = localStorage.getItem('auth_token');
+      let url = '/api/businesses/nearby';
+      
+      const params = new URLSearchParams();
+      if (userLocationData.neighborhood) params.append('neighborhood', userLocationData.neighborhood);
+      if (userLocationData.city) params.append('city', userLocationData.city);
+      if (userLocationData.state) params.append('state', userLocationData.state);
+      if (userLocationData.zipCode) params.append('zipCode', userLocationData.zipCode);
+      
+      if (token) {
+        try {
+          const tokenPayload = JSON.parse(atob(token.split('.')[1]));
+          params.append('userId', tokenPayload.userId.toString());
+        } catch (error) {
+          console.error('Error parsing token:', error);
+        }
+      }
+      
+      if (params.toString()) {
+        url += `?${params.toString()}`;
+      }
+      
+      const response = await fetch(url);
+      if (!response.ok) {
+        throw new Error('Failed to fetch nearby businesses');
+      }
+      return response.json();
+    },
+    enabled: Object.keys(userLocationData).length > 0, // Only run when location data is available
+  });
+
   // Stats
   const { data: stats } = useQuery<{
     totalBusinesses: number;
@@ -100,6 +142,26 @@ export default function Home() {
     // TODO: Implement favorite toggle API call
     console.log('Toggle favorite for business:', businessId);
   };
+
+  // Function to set user location for nearby businesses
+  const handleLocationInput = (locationData: {
+    neighborhood?: string;
+    city?: string;
+    state?: string;
+    zipCode?: string;
+  }) => {
+    setUserLocationData(locationData);
+  };
+
+  // Auto-detect location when component mounts
+  useEffect(() => {
+    // For now, set a default location (Rio de Janeiro)
+    // In a real app, this would come from user profile or geolocation
+    setUserLocationData({
+      city: 'Rio de Janeiro',
+      state: 'Rio de Janeiro'
+    });
+  }, []);
 
   return (
     <div className="min-h-screen bg-miun-black text-white pb-16 md:pb-0">
@@ -422,6 +484,43 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {/* Ao Seu Redor Section */}
+      {nearbyBusinesses.length > 0 && (
+        <section className="py-16 px-4 sm:px-6 lg:px-8">
+          <div className="max-w-7xl mx-auto">
+            <div className="flex items-center justify-between mb-12">
+              <div>
+                <h3 className="text-3xl font-bold gradient-text mb-2">Ao Seu Redor</h3>
+                <p className="text-miun-text-secondary">
+                  Negócios próximos à sua localização • {nearbyBusinesses.length} encontrados
+                </p>
+              </div>
+              <button 
+                onClick={() => setLocation('/app/search')}
+                className="text-orange-500 hover:text-orange-400 font-medium text-sm transition-all duration-200 hover:underline flex items-center gap-1"
+              >
+                Ver todos
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                </svg>
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {nearbyBusinesses.slice(0, 6).map((business) => (
+                <BusinessCard
+                  key={business.id}
+                  business={business}
+                  onClick={() => handleBusinessClick(business.id)}
+                  onToggleFavorite={() => handleToggleFavorite(business.id)}
+                  showProximityBadge={true}
+                />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Principais Destaques Section */}
       <section className="py-16 px-4 sm:px-6 lg:px-8">

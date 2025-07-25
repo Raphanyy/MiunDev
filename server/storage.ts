@@ -1255,6 +1255,97 @@ export class DatabaseStorage implements IStorage {
     console.log('=== LIMPEZA OTIMIZADA FINALIZADA ===');
     console.log('Sistema configurado para manter apenas dados atuais (sem histórico)');
   }
+
+  async getNearbyBusinesses(filters: {
+    neighborhood?: string;
+    city?: string;
+    state?: string;
+    zipCode?: string;
+    userId?: number;
+  }): Promise<(Business & { categoryName?: string; isFavorited?: boolean; proximityScore?: number })[]> {
+    try {
+      // Base query for active businesses with complete location data
+      const result = await db
+        .select({
+          ...businesses,
+          categoryName: categories.name,
+        })
+        .from(businesses)
+        .leftJoin(categories, eq(businesses.categoryId, categories.id))
+        .where(
+          and(
+            eq(businesses.isActive, true),
+            isNotNull(businesses.address),
+            or(
+              isNotNull(businesses.neighborhood),
+              isNotNull(businesses.city),
+              isNotNull(businesses.state)
+            )
+          )
+        );
+
+      // Calculate proximity scores based on location matching
+      const businessesWithProximity = result.map(business => {
+        let proximityScore = 0;
+        
+        // Highest priority: neighborhood/zipCode match (score: 100)
+        if (filters.neighborhood && business.neighborhood && 
+            business.neighborhood.toLowerCase().includes(filters.neighborhood.toLowerCase())) {
+          proximityScore = 100;
+        } else if (filters.zipCode && business.zipCode && 
+                   business.zipCode.replace(/\D/g, '') === filters.zipCode.replace(/\D/g, '')) {
+          proximityScore = 100;
+        }
+        // Medium priority: city match (score: 50)
+        else if (filters.city && business.city && 
+                 business.city.toLowerCase().includes(filters.city.toLowerCase())) {
+          proximityScore = 50;
+        }
+        // Lowest priority: state match (score: 10)
+        else if (filters.state && business.state && 
+                 business.state.toLowerCase().includes(filters.state.toLowerCase())) {
+          proximityScore = 10;
+        }
+
+        return {
+          ...business,
+          proximityScore,
+          isFavorited: false // Will be updated if userId provided
+        };
+      });
+
+      // Filter to show only businesses with location matches
+      const filteredBusinesses = businessesWithProximity.filter(b => b.proximityScore > 0);
+
+      // Sort by proximity score (highest first), then by rating
+      const sortedBusinesses = filteredBusinesses.sort((a, b) => {
+        if (b.proximityScore !== a.proximityScore) {
+          return b.proximityScore - a.proximityScore;
+        }
+        return parseFloat(b.rating || '0') - parseFloat(a.rating || '0');
+      });
+
+      // If userId provided, check for favorites
+      if (filters.userId) {
+        const favoriteBusinessIds = await db
+          .select({ businessId: favorites.businessId })
+          .from(favorites)
+          .where(eq(favorites.userId, filters.userId));
+        
+        const favoriteIds = new Set(favoriteBusinessIds.map(f => f.businessId));
+        
+        return sortedBusinesses.map(business => ({
+          ...business,
+          isFavorited: favoriteIds.has(business.id)
+        }));
+      }
+
+      return sortedBusinesses;
+    } catch (error) {
+      console.error('Error fetching nearby businesses:', error);
+      return [];
+    }
+  }
 }
 
 export const storage = new DatabaseStorage();

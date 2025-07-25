@@ -50,6 +50,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Nearby businesses with location filtering
+  app.get("/api/businesses/nearby", async (req, res) => {
+    try {
+      const { neighborhood, city, state, zipCode, userId } = req.query as {
+        neighborhood?: string;
+        city?: string;
+        state?: string;
+        zipCode?: string;
+        userId?: string;
+      };
+
+      // Get businesses sorted by location proximity
+      const businesses = await storage.getNearbyBusinesses({
+        neighborhood,
+        city,
+        state,
+        zipCode,
+        userId: userId ? parseInt(userId) : undefined
+      });
+
+      res.json(businesses);
+    } catch (error) {
+      console.error("Error fetching nearby businesses:", error);
+      res.status(500).json({ error: "Erro interno do servidor" });
+    }
+  });
+
   // Subcategories
   app.get("/api/subcategories", async (req, res) => {
     try {
