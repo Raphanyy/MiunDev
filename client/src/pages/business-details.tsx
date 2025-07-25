@@ -307,16 +307,16 @@ export default function BusinessDetails() {
             className="bg-gradient-to-r from-[#FF5E3A] to-[#FD2062] hover:from-[#FF5E3A]/90 hover:to-[#FD2062]/90 text-white font-semibold py-3.5 rounded-xl shadow-lg hover:shadow-xl transform hover:scale-[1.02] transition-all duration-200"
           >
             <Navigation className="w-4 h-4 mr-2" />
-            Direções
+            Como Chegar
           </Button>
           
           {business?.phone ? (
             <Button 
               onClick={() => window.open(`tel:${business?.phone}`, '_self')}
-              className="bg-gradient-to-br from-miun-card/80 to-miun-card/60 border border-miun-border/50 text-white font-semibold py-3.5 rounded-xl hover:border-green-400/60 hover:bg-gradient-to-br hover:from-green-500/20 hover:to-green-600/20 transform hover:scale-[1.02] transition-all duration-200 shadow-md hover:shadow-lg"
+              className="bg-black hover:bg-gray-900 text-white font-semibold py-3.5 rounded-xl border border-gray-700 hover:border-gray-600 transform hover:scale-[1.02] transition-all duration-200 shadow-md hover:shadow-lg"
             >
               <Phone className="w-4 h-4 mr-2" />
-              Ligar
+              Contato Direto
             </Button>
           ) : (
             <Button 
