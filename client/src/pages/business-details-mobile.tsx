@@ -103,7 +103,7 @@ export default function BusinessDetailsMobile() {
   });
 
   // Check if user has existing review
-  const { data: userReview } = useQuery<Review>({
+  const { data: userReview, refetch: refetchUserReview } = useQuery<Review>({
     queryKey: ['/api/reviews/user', businessId],
     enabled: !isNaN(businessId),
   });
@@ -759,6 +759,7 @@ export default function BusinessDetailsMobile() {
                 onSuccess={() => {
                   setShowReviewForm(false);
                   refetchReviews();
+                  refetchUserReview();
                 }}
                 onCancel={() => setShowReviewForm(false)}
               />
