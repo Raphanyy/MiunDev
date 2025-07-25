@@ -445,6 +445,34 @@ router.get('/dashboard/faq', authenticateBusinessUser, async (req: Authenticated
   }
 });
 
+router.get('/dashboard/proprietor', authenticateBusinessUser, async (req: AuthenticatedBusinessRequest, res) => {
+  try {
+    const businessUserId = req.businessUser!.userId;
+    const business = await storage.getBusinessByOwnerId(businessUserId);
+    
+    if (!business) {
+      return res.status(404).json({ message: 'Negócio não encontrado' });
+    }
+    
+    const proprietorInfo = await storage.getBusinessProprietorInfo(business.id);
+    
+    res.json({
+      success: true,
+      proprietor: proprietorInfo || {
+        name: '',
+        bio: '',
+        experienceYears: 0,
+        responseTime: '',
+        responseRate: 100,
+        isSuperhostEligible: false
+      }
+    });
+  } catch (error) {
+    console.error('Get proprietor info error:', error);
+    res.status(500).json({ message: 'Erro interno do servidor' });
+  }
+});
+
 router.put('/dashboard/amenities', authenticateBusinessUser, async (req: AuthenticatedBusinessRequest, res) => {
   try {
     const businessUserId = req.businessUser!.userId;

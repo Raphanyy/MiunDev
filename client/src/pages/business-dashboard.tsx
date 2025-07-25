@@ -234,6 +234,11 @@ export default function BusinessDashboard() {
     queryKey: ['/api/business/dashboard/faq'],
   });
 
+  // Fetch business proprietor information
+  const { data: savedProprietorInfo } = useQuery({
+    queryKey: ['/api/business/dashboard/proprietor'],
+  });
+
 
 
   // Mutations for dashboard updates
@@ -421,6 +426,7 @@ export default function BusinessDashboard() {
         description: "Informações do proprietário atualizadas com sucesso.",
       });
       queryClient.invalidateQueries({ queryKey: ['/api/business/dashboard/business'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/business/dashboard/proprietor'] });
     },
     onError: () => {
       toast({
@@ -524,6 +530,19 @@ export default function BusinessDashboard() {
       setBusinessFaqs(savedBusinessFaq.faqs);
     }
   }, [savedBusinessFaq]);
+
+  useEffect(() => {
+    if (savedProprietorInfo && savedProprietorInfo.proprietor && typeof savedProprietorInfo.proprietor === 'object') {
+      setHostInfo({
+        name: savedProprietorInfo.proprietor.name || '',
+        bio: savedProprietorInfo.proprietor.bio || '',
+        experienceYears: savedProprietorInfo.proprietor.experienceYears || 0,
+        responseTime: savedProprietorInfo.proprietor.responseTime || '',
+        responseRate: savedProprietorInfo.proprietor.responseRate || 100,
+        isSuperhostEligible: savedProprietorInfo.proprietor.isSuperhostEligible || false
+      });
+    }
+  }, [savedProprietorInfo]);
 
   // Auto-refresh data based on active tab
   useEffect(() => {
