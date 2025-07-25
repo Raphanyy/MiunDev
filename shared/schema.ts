@@ -53,6 +53,7 @@ export const businesses = pgTable("businesses", {
   description: text("description"),
   categoryId: integer("category_id").references(() => categories.id),
   address: text("address").notNull(),
+  local: text("local"), // Local específico (shopping, edifício, etc.)
   street: text("street"), // Rua e número
   neighborhood: text("neighborhood"), // Bairro
   city: text("city"), // Cidade
