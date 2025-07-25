@@ -176,6 +176,7 @@ export default function BusinessDashboard() {
         description: "Informações do negócio atualizadas com sucesso.",
       });
       queryClient.invalidateQueries({ queryKey: ['/api/business/profile'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/business/dashboard/business'] });
     },
     onError: () => {
       toast({
@@ -392,7 +393,7 @@ export default function BusinessDashboard() {
             </div>
             <div>
               <h1 className="text-xl font-bold text-white">
-                {businessUser?.businessName || 'Seu Negócio'}
+                {business?.name || businessUser?.businessName || 'Seu Negócio'}
               </h1>
               <p className="text-sm text-miun-text-secondary">
                 Painel de Controle
