@@ -413,7 +413,7 @@ export default function BusinessDashboard() {
                   </Button>
                   <Button variant="outline" className="h-auto p-4 border-miun-border bg-miun-dark hover:bg-miun-dark/50">
                     <div className="text-center">
-                      <Share className="w-6 h-6 text-yellow-500 mx-auto mb-2" />
+                      <Target className="w-6 h-6 text-yellow-500 mx-auto mb-2" />
                       <p className="text-sm font-medium text-white">Promover</p>
                     </div>
                   </Button>
