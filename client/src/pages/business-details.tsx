@@ -183,71 +183,89 @@ export default function BusinessDetails() {
       {/* Compact Profile Content */}
       <div className="p-4 max-w-lg mx-auto">
         
-        {/* Photo Section - Rectangular Thumbnail */}
+        {/* Photo Section - Large Display */}
         <div className="relative mb-6">
-          <div className="flex gap-3">
-            {/* Main Photo Thumbnail */}
-            <div className="relative w-28 h-20 rounded-xl overflow-hidden bg-miun-card/30 flex-shrink-0">
-              <img
-                src={businessDetails.photos[currentPhotoIndex]}
-                alt={business?.name}
-                className="w-full h-full object-cover"
-                onError={(e) => {
-                  (e.target as HTMLImageElement).src = "/api/placeholder/112/80?text=Foto";
-                }}
-              />
-              
-              {/* Photo count indicator */}
-              {businessDetails.photos.length > 1 && (
-                <div className="absolute bottom-1 right-1 bg-black/70 backdrop-blur-sm rounded-md px-1.5 py-0.5">
-                  <span className="text-white text-xs font-medium">
-                    {currentPhotoIndex + 1}/{businessDetails.photos.length}
-                  </span>
-                </div>
+          {/* Large Photo Display */}
+          <div className="relative w-full h-48 rounded-2xl overflow-hidden bg-miun-card/30 mb-4">
+            <img
+              src={businessDetails.photos[currentPhotoIndex]}
+              alt={business?.name}
+              className="w-full h-full object-cover"
+              onError={(e) => {
+                (e.target as HTMLImageElement).src = "/api/placeholder/400/192?text=Foto+do+Estabelecimento";
+              }}
+            />
+            
+            {/* Photo count indicator */}
+            {businessDetails.photos.length > 1 && (
+              <div className="absolute bottom-3 right-3 bg-black/70 backdrop-blur-sm rounded-lg px-2 py-1">
+                <span className="text-white text-sm font-medium">
+                  {currentPhotoIndex + 1}/{businessDetails.photos.length}
+                </span>
+              </div>
+            )}
+
+            {/* Photo Navigation Arrows */}
+            {businessDetails.photos.length > 1 && (
+              <>
+                <button
+                  onClick={prevPhoto}
+                  className="absolute left-3 top-1/2 transform -translate-y-1/2 bg-black/50 backdrop-blur-sm text-white hover:bg-black/70 rounded-full w-8 h-8 flex items-center justify-center transition-all"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+                <button
+                  onClick={nextPhoto}
+                  className="absolute right-3 top-1/2 transform -translate-y-1/2 bg-black/50 backdrop-blur-sm text-white hover:bg-black/70 rounded-full w-8 h-8 flex items-center justify-center transition-all"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </>
+            )}
+          </div>
+
+          {/* Business Info Below Photo */}
+          <div className="space-y-3">
+            {/* Business Name and Badges */}
+            <div className="flex items-center justify-between">
+              <h1 className="text-2xl font-bold text-white">{business?.name}</h1>
+            </div>
+            
+            <div className="flex items-center gap-2 flex-wrap">
+              {business?.categoryName && (
+                <span className="px-3 py-1 rounded-lg bg-gradient-to-r from-[#FF5E3A]/20 to-[#FD2062]/20 text-orange-300 text-sm font-medium border border-orange-500/30">
+                  {business.categoryName}
+                </span>
+              )}
+              {businessDetails.verified && (
+                <span className="px-3 py-1 rounded-lg bg-blue-500/20 text-blue-300 text-sm font-medium border border-blue-400/30">
+                  ✓ Verificado
+                </span>
               )}
             </div>
             
-            {/* Business Info */}
-            <div className="flex-1 min-w-0">
-              <div className="flex items-start justify-between mb-2">
-                <div className="flex-1 min-w-0">
-                  <h1 className="text-xl font-bold text-white truncate">{business?.name}</h1>
-                  <div className="flex items-center gap-2 mt-1">
-                    {business?.categoryName && (
-                      <span className="px-2 py-0.5 rounded-lg bg-gradient-to-r from-[#FF5E3A]/20 to-[#FD2062]/20 text-orange-300 text-xs font-medium border border-orange-500/30">
-                        {business.categoryName}
-                      </span>
-                    )}
-                    {businessDetails.verified && (
-                      <span className="px-2 py-0.5 rounded-lg bg-blue-500/20 text-blue-300 text-xs font-medium border border-blue-400/30">
-                        ✓ Verificado
-                      </span>
-                    )}
-                  </div>
-                </div>
-              </div>
-              
-              {/* Rating */}
-              <div className="flex items-center gap-1 mb-2">
-                <Star className="w-4 h-4 text-yellow-400 fill-current" />
-                <span className="text-white text-sm font-medium">
+            {/* Rating */}
+            <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1">
+                <Star className="w-5 h-5 text-yellow-400 fill-current" />
+                <span className="text-white text-lg font-semibold">
                   {business?.rating ? Number(business.rating).toFixed(1) : '0.0'}
                 </span>
-                <span className="text-miun-text-secondary text-xs">
-                  ({reviews.length} avaliações)
-                </span>
               </div>
-              
-              {/* Location */}
-              <div className="flex items-center gap-1">
-                <MapPin className="w-3 h-3 text-miun-text-secondary flex-shrink-0" />
-                <span className="text-miun-text-secondary text-xs truncate">
-                  {business?.neighborhood && business?.state 
-                    ? `${business.neighborhood}, ${business.state}`
-                    : business?.address || 'Localização não informada'
-                  }
-                </span>
-              </div>
+              <span className="text-miun-text-secondary text-sm">
+                ({reviews.length} avaliações)
+              </span>
+            </div>
+            
+            {/* Location */}
+            <div className="flex items-center gap-2">
+              <MapPin className="w-4 h-4 text-miun-text-secondary flex-shrink-0" />
+              <span className="text-miun-text-secondary text-sm">
+                {business?.neighborhood && business?.state 
+                  ? `${business.neighborhood}, ${business.state}`
+                  : business?.address || 'Localização não informada'
+                }
+              </span>
             </div>
           </div>
           
