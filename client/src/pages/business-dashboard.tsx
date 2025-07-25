@@ -431,25 +431,7 @@ export default function BusinessDashboard() {
     },
   });
 
-  const updateAmenitiesMutation = useMutation({
-    mutationFn: async (amenities: string[]) => {
-      const response = await apiRequest('PUT', '/api/business/dashboard/amenities', { amenities });
-      return response.json();
-    },
-    onSuccess: () => {
-      toast({
-        title: "Sucesso!",
-        description: "Amenidades atualizadas com sucesso.",
-      });
-    },
-    onError: () => {
-      toast({
-        title: "Erro",
-        description: "Erro ao atualizar amenidades. Tente novamente.",
-        variant: "destructive",
-      });
-    },
-  });
+
 
   // Initialize form states with loaded data
   useEffect(() => {
@@ -486,14 +468,26 @@ export default function BusinessDashboard() {
       if (business.amenities) {
         setBusinessAmenities(business.amenities);
       }
-      if (business.policies) {
-        setBusinessPolicies(business.policies);
+      if (business.policies && typeof business.policies === 'object') {
+        setBusinessPolicies({
+          agePolicy: business.policies.agePolicy || '',
+          cancellationPolicy: business.policies.cancellationPolicy || '',
+          houseRules: business.policies.houseRules || '',
+          safetyPolicy: business.policies.safetyPolicy || ''
+        });
       }
-      if (business.faqs) {
+      if (business.faqs && Array.isArray(business.faqs)) {
         setBusinessFaqs(business.faqs);
       }
-      if (business.hostInfo) {
-        setHostInfo(business.hostInfo);
+      if (business.hostInfo && typeof business.hostInfo === 'object') {
+        setHostInfo({
+          name: business.hostInfo.name || '',
+          bio: business.hostInfo.bio || '',
+          experienceYears: business.hostInfo.experienceYears || 0,
+          responseTime: business.hostInfo.responseTime || '',
+          responseRate: business.hostInfo.responseRate || 100,
+          isSuperhostEligible: business.hostInfo.isSuperhostEligible || false
+        });
       }
       if (business.locationDetails) {
         setLocationDetails(business.locationDetails);
@@ -509,13 +503,13 @@ export default function BusinessDashboard() {
 
   // Sync saved data with local states
   useEffect(() => {
-    if (savedBusinessAmenities?.amenities) {
+    if (savedBusinessAmenities && savedBusinessAmenities.amenities && Array.isArray(savedBusinessAmenities.amenities)) {
       setBusinessAmenities(savedBusinessAmenities.amenities);
     }
   }, [savedBusinessAmenities]);
 
   useEffect(() => {
-    if (savedBusinessPolicies?.policies) {
+    if (savedBusinessPolicies && savedBusinessPolicies.policies && typeof savedBusinessPolicies.policies === 'object') {
       setBusinessPolicies({
         agePolicy: savedBusinessPolicies.policies.agePolicy || '',
         cancellationPolicy: savedBusinessPolicies.policies.cancellationPolicy || '',
@@ -526,7 +520,7 @@ export default function BusinessDashboard() {
   }, [savedBusinessPolicies]);
 
   useEffect(() => {
-    if (savedBusinessFaq?.faqs) {
+    if (savedBusinessFaq && savedBusinessFaq.faqs && Array.isArray(savedBusinessFaq.faqs)) {
       setBusinessFaqs(savedBusinessFaq.faqs);
     }
   }, [savedBusinessFaq]);
@@ -815,14 +809,14 @@ export default function BusinessDashboard() {
                 <CardContent>
                   <div className="text-center">
                     <div className="text-3xl font-bold text-white mb-2">
-                      {businessReviews && businessReviews.length > 0 
+                      {businessReviews && Array.isArray(businessReviews) && businessReviews.length > 0 
                         ? (businessReviews.reduce((acc: number, review: any) => acc + review.rating, 0) / businessReviews.length).toFixed(1)
                         : '5.00'
                       }
                     </div>
                     <div className="flex justify-center mb-2">
                       {[...Array(5)].map((_, i) => {
-                        const averageRating = businessReviews && businessReviews.length > 0 
+                        const averageRating = businessReviews && Array.isArray(businessReviews) && businessReviews.length > 0 
                           ? businessReviews.reduce((acc: number, review: any) => acc + review.rating, 0) / businessReviews.length
                           : 5;
                         return (
@@ -838,20 +832,20 @@ export default function BusinessDashboard() {
                       })}
                     </div>
                     <p className="text-sm text-miun-text-secondary">
-                      {businessReviews?.length || 0} avaliações
+                      {(businessReviews && Array.isArray(businessReviews)) ? businessReviews.length : 0} avaliações
                     </p>
-                    {businessReviews && businessReviews.length > 0 && (
+                    {businessReviews && Array.isArray(businessReviews) && businessReviews.length > 0 && (
                       <div className="mt-3 space-y-2">
                         <div className="flex justify-between text-xs text-miun-text-secondary">
                           <span>Distribuição</span>
                           <span>
-                            {businessReviews.filter((r: any) => r.rating >= 4).length} positivas
+                            {Array.isArray(businessReviews) ? businessReviews.filter((r: any) => r.rating >= 4).length : 0} positivas
                           </span>
                         </div>
                         <div className="flex space-x-1">
                           {[5, 4, 3, 2, 1].map((rating) => {
-                            const count = businessReviews.filter((r: any) => r.rating === rating).length;
-                            const percentage = (count / businessReviews.length) * 100;
+                            const count = Array.isArray(businessReviews) ? businessReviews.filter((r: any) => r.rating === rating).length : 0;
+                            const percentage = Array.isArray(businessReviews) && businessReviews.length > 0 ? (count / businessReviews.length) * 100 : 0;
                             return (
                               <div 
                                 key={rating}
@@ -1584,7 +1578,7 @@ export default function BusinessDashboard() {
                     <div className="flex items-center justify-between mb-3">
                       <p className="text-sm text-white">Categorias Selecionadas</p>
                       <span className="text-xs text-miun-text-secondary">
-                        {selectedCategories.length} de {categories?.length || 0}
+                        {selectedCategories.length} de {(categories && Array.isArray(categories)) ? categories.length : 0}
                       </span>
                     </div>
                     <div className="flex flex-wrap gap-2">
@@ -2246,13 +2240,13 @@ export default function BusinessDashboard() {
                 <div className="text-center">
                   <div className="flex items-center text-2xl font-bold text-white">
                     <Star className="w-6 h-6 text-orange-500 fill-current mr-2" />
-                    {businessReviews && businessReviews.length > 0 
+                    {businessReviews && Array.isArray(businessReviews) && businessReviews.length > 0 
                       ? (businessReviews.reduce((acc: number, review: any) => acc + review.rating, 0) / businessReviews.length).toFixed(1)
                       : '5.00'
                     }
                   </div>
                   <p className="text-sm text-miun-text-secondary">
-                    {businessReviews?.length || 0} avaliações
+                    {(businessReviews && Array.isArray(businessReviews)) ? businessReviews.length : 0} avaliações
                   </p>
                 </div>
               </div>
@@ -2269,8 +2263,8 @@ export default function BusinessDashboard() {
               <CardContent>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                   {[5, 4, 3, 2, 1].map((rating) => {
-                    const count = businessReviews?.filter((review: any) => review.rating === rating).length || 0;
-                    const percentage = businessReviews?.length ? (count / businessReviews.length) * 100 : 0;
+                    const count = (businessReviews && Array.isArray(businessReviews)) ? businessReviews.filter((review: any) => review.rating === rating).length : 0;
+                    const percentage = (businessReviews && Array.isArray(businessReviews) && businessReviews.length > 0) ? (count / businessReviews.length) * 100 : 0;
                     
                     return (
                       <div key={rating} className="text-center">
@@ -2300,7 +2294,7 @@ export default function BusinessDashboard() {
                   <span className="text-white">Carregando avaliações...</span>
                 </CardContent>
               </Card>
-            ) : businessReviews && businessReviews.length > 0 ? (
+            ) : businessReviews && Array.isArray(businessReviews) && businessReviews.length > 0 ? (
               <div className="space-y-4">
                 {businessReviews.map((review: any) => (
                   <Card key={review.id} className="bg-miun-card border-miun-border">
