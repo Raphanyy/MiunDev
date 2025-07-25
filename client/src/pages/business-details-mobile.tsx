@@ -86,6 +86,8 @@ export default function BusinessDetailsMobile() {
   const [currentPhotoIndex, setCurrentPhotoIndex] = useState(0);
   const [touchStart, setTouchStart] = useState<number | null>(null);
   const [touchEnd, setTouchEnd] = useState<number | null>(null);
+  const [isTransitioning, setIsTransitioning] = useState(false);
+  const [dragOffset, setDragOffset] = useState(0);
   const [showReviewForm, setShowReviewForm] = useState(false);
   const [showAllPhotos, setShowAllPhotos] = useState(false);
   const [showAllAmenities, setShowAllAmenities] = useState(false);
@@ -180,31 +182,60 @@ export default function BusinessDetailsMobile() {
     setExpandedSection(expandedSection === section ? null : section);
   };
 
-  // Swipe handlers for photo navigation
+  // Swipe handlers with fluid animations
   const minSwipeDistance = 50;
+  const maxDragDistance = 150;
 
   const onTouchStart = (e: React.TouchEvent) => {
+    if (isTransitioning) return;
     setTouchEnd(null);
     setTouchStart(e.targetTouches[0].clientX);
+    setDragOffset(0);
   };
 
   const onTouchMove = (e: React.TouchEvent) => {
-    setTouchEnd(e.targetTouches[0].clientX);
+    if (!touchStart || isTransitioning) return;
+    
+    const currentTouch = e.targetTouches[0].clientX;
+    const diff = currentTouch - touchStart;
+    
+    // Limit drag distance for smooth feel
+    const clampedDiff = Math.max(-maxDragDistance, Math.min(maxDragDistance, diff));
+    setDragOffset(clampedDiff);
+    setTouchEnd(currentTouch);
   };
 
   const onTouchEnd = () => {
-    if (!touchStart || !touchEnd) return;
+    if (!touchStart || !touchEnd || isTransitioning) return;
     
     const distance = touchStart - touchEnd;
     const isLeftSwipe = distance > minSwipeDistance;
     const isRightSwipe = distance < -minSwipeDistance;
 
+    setIsTransitioning(true);
+    setDragOffset(0);
+
     if (isLeftSwipe && currentPhotoIndex < photos.length - 1) {
       setCurrentPhotoIndex(currentPhotoIndex + 1);
-    }
-    if (isRightSwipe && currentPhotoIndex > 0) {
+    } else if (isRightSwipe && currentPhotoIndex > 0) {
       setCurrentPhotoIndex(currentPhotoIndex - 1);
     }
+
+    // Reset transition state after animation
+    setTimeout(() => {
+      setIsTransitioning(false);
+    }, 300);
+  };
+
+  const changePhoto = (index: number) => {
+    if (isTransitioning || index === currentPhotoIndex) return;
+    
+    setIsTransitioning(true);
+    setCurrentPhotoIndex(index);
+    
+    setTimeout(() => {
+      setIsTransitioning(false);
+    }, 300);
   };
 
   return (
@@ -241,25 +272,39 @@ export default function BusinessDetailsMobile() {
       <div className="relative w-full h-80 mt-16 overflow-hidden bg-black">
         {photos.length > 0 ? (
           <>
-            {/* Container de swipe - UMA FOTO VISÍVEL */}
+            {/* Container de swipe fluido - UMA FOTO VISÍVEL */}
             <div 
-              className="relative w-full h-full touch-pan-y"
+              className="relative w-full h-full touch-pan-y overflow-hidden"
               onTouchStart={onTouchStart}
               onTouchMove={onTouchMove}
               onTouchEnd={onTouchEnd}
             >
-              {/* Foto atual - APENAS UMA VISÍVEL */}
-              <div className="w-full h-full">
-                <img
-                  src={photos[currentPhotoIndex]}
-                  alt={`${business.name} - ${currentPhotoIndex + 1} de ${photos.length}`}
-                  className="w-full h-full object-cover select-none"
-                  draggable={false}
-                />
+              {/* Container das fotos com animação fluida */}
+              <div 
+                className={`flex w-full h-full ${isTransitioning ? 'transition-transform duration-300 ease-out' : ''}`}
+                style={{ 
+                  transform: `translateX(calc(-${currentPhotoIndex * 100}% + ${dragOffset}px))`,
+                  width: `${photos.length * 100}%`
+                }}
+              >
+                {photos.map((photo, index) => (
+                  <div 
+                    key={index} 
+                    className="w-full h-full flex-shrink-0"
+                    style={{ width: `${100 / photos.length}%` }}
+                  >
+                    <img
+                      src={photo}
+                      alt={`${business.name} - ${index + 1} de ${photos.length}`}
+                      className="w-full h-full object-cover select-none"
+                      draggable={false}
+                    />
+                  </div>
+                ))}
               </div>
               
               {/* Overlay escuro para melhor contraste */}
-              <div className="absolute inset-0 bg-black/10"></div>
+              <div className="absolute inset-0 bg-black/10 pointer-events-none"></div>
             </div>
             
             {/* Contador de fotos - Estilo Airbnb */}
@@ -276,12 +321,13 @@ export default function BusinessDetailsMobile() {
                   {photos.map((_, index) => (
                     <button
                       key={index}
-                      onClick={() => setCurrentPhotoIndex(index)}
-                      className={`w-2 h-2 rounded-full transition-all duration-200 ${
+                      onClick={() => changePhoto(index)}
+                      disabled={isTransitioning}
+                      className={`w-2 h-2 rounded-full transition-all duration-300 ${
                         index === currentPhotoIndex 
-                          ? 'bg-white scale-110' 
-                          : 'bg-white/60 hover:bg-white/80'
-                      }`}
+                          ? 'bg-white scale-125 shadow-lg' 
+                          : 'bg-white/60 hover:bg-white/80 hover:scale-110'
+                      } ${isTransitioning ? 'pointer-events-none' : ''}`}
                     />
                   ))}
                 </div>
