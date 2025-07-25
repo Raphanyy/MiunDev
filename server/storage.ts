@@ -863,7 +863,7 @@ export class DatabaseStorage implements IStorage {
       
       await db.update(businesses)
         .set({
-          rating: avgRating ? avgRating.toFixed(2) : "0",
+          rating: avgRating ? Number(avgRating).toFixed(2) : "0",
           reviewCount: count || 0,
           updatedAt: new Date()
         })
