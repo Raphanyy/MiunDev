@@ -923,24 +923,29 @@ export default function BusinessDashboard() {
                   Galeria de Fotos
                 </CardTitle>
                 <CardDescription className="text-miun-text-secondary">
-                  Adicione fotos atrativas do seu estabelecimento
+                  Adicione até 5 fotos atrativas do seu estabelecimento
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
-                  {[1, 2, 3, 4].map((i) => (
-                    <div key={i} className="aspect-square border-2 border-dashed border-miun-border rounded-lg flex items-center justify-center bg-miun-dark/50">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 mb-4">
+                  {[1, 2, 3, 4, 5].map((i) => (
+                    <div key={i} className="aspect-[4/3] border-2 border-dashed border-miun-border rounded-lg flex items-center justify-center bg-miun-dark/50 hover:bg-miun-dark/70 transition-colors cursor-pointer">
                       <div className="text-center">
                         <Camera className="w-8 h-8 text-miun-text-secondary mx-auto mb-2" />
-                        <p className="text-xs text-miun-text-secondary">Adicionar Foto</p>
+                        <p className="text-xs text-miun-text-secondary">Foto {i}</p>
                       </div>
                     </div>
                   ))}
                 </div>
                 <div className="flex items-center justify-between">
-                  <p className="text-sm text-miun-text-secondary">
-                    {currentPlan.limits.photos === 'ilimitadas' ? 'Fotos ilimitadas' : `Até ${currentPlan.limits.photos} fotos`}
-                  </p>
+                  <div className="space-y-1">
+                    <p className="text-sm text-miun-text-secondary">
+                      {currentPlan.limits.photos === 'ilimitadas' ? 'Fotos ilimitadas' : `Até ${currentPlan.limits.photos} fotos`}
+                    </p>
+                    <p className="text-xs text-miun-text-secondary">
+                      Formato recomendado: 1200x900px (4:3)
+                    </p>
+                  </div>
                   <Button className="premium-gradient text-white">
                     <Upload className="w-4 h-4 mr-2" />
                     Adicionar Fotos
