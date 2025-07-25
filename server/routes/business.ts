@@ -395,10 +395,52 @@ router.get('/dashboard/amenities', authenticateBusinessUser, async (req: Authent
     
     res.json({
       success: true,
-      amenities: amenities
+      amenities: amenities.map(a => a.name)
     });
   } catch (error) {
     console.error('Get amenities error:', error);
+    res.status(500).json({ message: 'Erro interno do servidor' });
+  }
+});
+
+router.get('/dashboard/policies', authenticateBusinessUser, async (req: AuthenticatedBusinessRequest, res) => {
+  try {
+    const businessUserId = req.businessUser!.userId;
+    const business = await storage.getBusinessByOwnerId(businessUserId);
+    
+    if (!business) {
+      return res.status(404).json({ message: 'Negócio não encontrado' });
+    }
+    
+    const policies = await storage.getBusinessPolicies(business.id);
+    
+    res.json({
+      success: true,
+      policies: policies
+    });
+  } catch (error) {
+    console.error('Get policies error:', error);
+    res.status(500).json({ message: 'Erro interno do servidor' });
+  }
+});
+
+router.get('/dashboard/faq', authenticateBusinessUser, async (req: AuthenticatedBusinessRequest, res) => {
+  try {
+    const businessUserId = req.businessUser!.userId;
+    const business = await storage.getBusinessByOwnerId(businessUserId);
+    
+    if (!business) {
+      return res.status(404).json({ message: 'Negócio não encontrado' });
+    }
+    
+    const faqs = await storage.getBusinessFaqs(business.id);
+    
+    res.json({
+      success: true,
+      faqs: faqs
+    });
+  } catch (error) {
+    console.error('Get FAQ error:', error);
     res.status(500).json({ message: 'Erro interno do servidor' });
   }
 });

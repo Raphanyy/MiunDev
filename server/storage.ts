@@ -1430,6 +1430,20 @@ export class DatabaseStorage implements IStorage {
     }
   }
 
+  async getBusinessPolicies(businessId: number): Promise<any> {
+    const result = await db.select().from(businessPolicies)
+      .where(eq(businessPolicies.businessId, businessId))
+      .limit(1);
+    return result[0] || {};
+  }
+
+  async getBusinessFaqs(businessId: number): Promise<any[]> {
+    const result = await db.select().from(businessFaq)
+      .where(eq(businessFaq.businessId, businessId))
+      .orderBy(businessFaq.order);
+    return result;
+  }
+
   async updateBusinessProprietorInfo(businessId: number, hostInfo: any): Promise<void> {
     try {
       // Delete existing proprietor info

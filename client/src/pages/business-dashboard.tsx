@@ -219,6 +219,21 @@ export default function BusinessDashboard() {
     queryKey: ['/api/business/dashboard/reviews'],
   });
 
+  // Fetch business amenities
+  const { data: savedBusinessAmenities } = useQuery({
+    queryKey: ['/api/business/dashboard/amenities'],
+  });
+
+  // Fetch business policies
+  const { data: savedBusinessPolicies } = useQuery({
+    queryKey: ['/api/business/dashboard/policies'],
+  });
+
+  // Fetch business FAQ
+  const { data: savedBusinessFaq } = useQuery({
+    queryKey: ['/api/business/dashboard/faq'],
+  });
+
 
 
   // Mutations for dashboard updates
@@ -329,6 +344,28 @@ export default function BusinessDashboard() {
   });
 
   // Extended details mutations
+  const updateAmenitiesMutation = useMutation({
+    mutationFn: async (amenities: string[]) => {
+      const response = await apiRequest('PUT', '/api/business/dashboard/amenities', { amenities });
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Sucesso!",
+        description: "Amenidades atualizadas com sucesso.",
+      });
+      queryClient.invalidateQueries({ queryKey: ['/api/business/dashboard/business'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/business/dashboard/amenities'] });
+    },
+    onError: () => {
+      toast({
+        title: "Erro",
+        description: "Erro ao atualizar amenidades. Tente novamente.",
+        variant: "destructive",
+      });
+    },
+  });
+
   const updatePoliciesMutation = useMutation({
     mutationFn: async (policies: any) => {
       const response = await apiRequest('PUT', '/api/business/dashboard/policies', policies);
@@ -340,6 +377,7 @@ export default function BusinessDashboard() {
         description: "Políticas atualizadas com sucesso.",
       });
       queryClient.invalidateQueries({ queryKey: ['/api/business/dashboard/business'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/business/dashboard/policies'] });
     },
     onError: () => {
       toast({
@@ -361,6 +399,7 @@ export default function BusinessDashboard() {
         description: "FAQ atualizado com sucesso.",
       });
       queryClient.invalidateQueries({ queryKey: ['/api/business/dashboard/business'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/business/dashboard/faq'] });
     },
     onError: () => {
       toast({
@@ -467,6 +506,30 @@ export default function BusinessDashboard() {
       setSelectedCategories(businessCategories.map((cat: any) => cat.id));
     }
   }, [businessCategories]);
+
+  // Sync saved data with local states
+  useEffect(() => {
+    if (savedBusinessAmenities?.amenities) {
+      setBusinessAmenities(savedBusinessAmenities.amenities);
+    }
+  }, [savedBusinessAmenities]);
+
+  useEffect(() => {
+    if (savedBusinessPolicies?.policies) {
+      setBusinessPolicies({
+        agePolicy: savedBusinessPolicies.policies.agePolicy || '',
+        cancellationPolicy: savedBusinessPolicies.policies.cancellationPolicy || '',
+        houseRules: savedBusinessPolicies.policies.houseRules || '',
+        safetyPolicy: savedBusinessPolicies.policies.safetyPolicy || ''
+      });
+    }
+  }, [savedBusinessPolicies]);
+
+  useEffect(() => {
+    if (savedBusinessFaq?.faqs) {
+      setBusinessFaqs(savedBusinessFaq.faqs);
+    }
+  }, [savedBusinessFaq]);
 
   // Auto-refresh data based on active tab
   useEffect(() => {
