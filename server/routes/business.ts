@@ -12,6 +12,7 @@ import {
 } from '@shared/schema';
 import { hashPassword, comparePassword, generateToken } from '../lib/auth';
 import { storage } from '../storage';
+import { authenticateBusinessUser, AuthenticatedBusinessRequest } from '../middleware/businessAuth';
 
 const router = Router();
 
@@ -98,17 +99,26 @@ router.post('/auth/logout', (req, res) => {
 });
 
 // Business profile routes  
-router.get('/profile', async (req, res) => {
+router.get('/profile', authenticateBusinessUser, async (req: AuthenticatedBusinessRequest, res) => {
   try {
-    // For now, return mock data until proper auth middleware is implemented
+    const userId = req.businessUser!.userId;
+    console.log(`Found user for ID ${userId} : ${req.businessUser!.email}`);
+    
+    const businessUser = await storage.getBusinessUser(userId);
+    
+    if (!businessUser) {
+      return res.status(404).json({ message: 'Usuário não encontrado' });
+    }
+
+    // Return the actual user data without password
     res.json({
-      id: 1,
-      email: 'empresa@miun.com',
-      businessName: 'Minha Empresa',
-      ownerName: 'João Silva',
-      phone: '(11) 99999-9999',
-      cnpj: '12.345.678/0001-90',
-      isActive: true
+      id: businessUser.id,
+      email: businessUser.email,
+      businessName: businessUser.businessName,
+      ownerName: businessUser.ownerName,
+      phone: businessUser.phone,
+      cnpj: businessUser.cnpj,
+      isActive: businessUser.isActive
     });
   } catch (error) {
     console.error('Get business profile error:', error);
@@ -117,17 +127,27 @@ router.get('/profile', async (req, res) => {
 });
 
 // Business details routes
-router.get('/details', async (req, res) => {
+router.get('/details', authenticateBusinessUser, async (req: AuthenticatedBusinessRequest, res) => {
   try {
-    // Return mock business data for now
+    const userId = req.businessUser!.userId;
+    const business = await storage.getBusinessByOwnerId(userId);
+    
+    if (!business) {
+      return res.status(404).json({ message: 'Negócio não encontrado' });
+    }
+
+    // Calculate review count and average rating from the business data
+    const reviewCount = business.reviewCount || 0;
+    const rating = business.rating || '0.0';
+    
     res.json({
-      id: 1,
-      name: 'Minha Empresa',
-      rating: '4.5',
-      reviewCount: 23,
-      planType: 'premium',
-      verificationStatus: 'verified',
-      isActive: true
+      id: business.id,
+      name: business.name || 'Sem nome',
+      rating: rating,
+      reviewCount: reviewCount,
+      planType: 'premium', // This can be dynamic based on business subscription
+      verificationStatus: business.isVerified ? 'verified' : 'pending',
+      isActive: business.isActive !== false // Default to true if not specified
     });
   } catch (error) {
     console.error('Get business details error:', error);
@@ -136,17 +156,26 @@ router.get('/details', async (req, res) => {
 });
 
 // Business metrics routes
-router.get('/metrics', async (req, res) => {
+router.get('/metrics', authenticateBusinessUser, async (req: AuthenticatedBusinessRequest, res) => {
   try {
-    // Return mock metrics data for demo
-    res.json([{
-      views: 1250,
-      clicks: 342,
-      calls: 89,
-      websiteVisits: 156,
-      favoritesCount: 45,
-      reviewsReceived: 12
-    }]);
+    const userId = req.businessUser!.userId;
+    const metrics = await storage.getBusinessMetrics(userId);
+    
+    if (!metrics) {
+      // Create default metrics if none exist
+      const defaultMetrics = await storage.createBusinessMetrics({
+        businessId: userId,
+        views: 0,
+        clicks: 0,
+        calls: 0,
+        websiteVisits: 0,
+        favoritesCount: 0,
+        reviewsReceived: 0
+      });
+      return res.json([defaultMetrics]);
+    }
+    
+    res.json([metrics]);
   } catch (error) {
     console.error('Get business metrics error:', error);
     res.status(500).json({ message: 'Erro interno do servidor' });
@@ -156,10 +185,10 @@ router.get('/metrics', async (req, res) => {
 // Dashboard "Meu negócio" routes
 
 // Update business basic info
-router.put('/dashboard/info', async (req, res) => {
+router.put('/dashboard/info', authenticateBusinessUser, async (req: AuthenticatedBusinessRequest, res) => {
   try {
     const data = updateBusinessInfoSchema.parse(req.body);
-    const businessUserId = 1; // Mock for now - should come from auth
+    const businessUserId = req.businessUser!.userId;
     
     const updatedUser = await storage.updateBusinessInfo(businessUserId, data);
     if (!updatedUser) {
@@ -181,10 +210,10 @@ router.put('/dashboard/info', async (req, res) => {
 });
 
 // Update business categories
-router.put('/dashboard/categories', async (req, res) => {
+router.put('/dashboard/categories', authenticateBusinessUser, async (req: AuthenticatedBusinessRequest, res) => {
   try {
     const data = updateBusinessCategoriesSchema.parse(req.body);
-    const businessUserId = 1; // Mock for now - should come from auth
+    const businessUserId = req.businessUser!.userId;
     
     await storage.updateBusinessCategories(businessUserId, data);
 
@@ -202,9 +231,9 @@ router.put('/dashboard/categories', async (req, res) => {
 });
 
 // Get business categories
-router.get('/dashboard/categories', async (req, res) => {
+router.get('/dashboard/categories', authenticateBusinessUser, async (req: AuthenticatedBusinessRequest, res) => {
   try {
-    const businessUserId = 1; // Mock for now - should come from auth
+    const businessUserId = req.businessUser!.userId;
     
     const categories = await storage.getBusinessCategories(businessUserId);
 
@@ -216,10 +245,10 @@ router.get('/dashboard/categories', async (req, res) => {
 });
 
 // Update business location
-router.put('/dashboard/location', async (req, res) => {
+router.put('/dashboard/location', authenticateBusinessUser, async (req: AuthenticatedBusinessRequest, res) => {
   try {
     const data = updateBusinessLocationSchema.parse(req.body);
-    const businessUserId = 1; // Mock for now - should come from auth
+    const businessUserId = req.businessUser!.userId;
     
     const updatedBusiness = await storage.updateBusinessLocation(businessUserId, data);
     if (!updatedBusiness) {
@@ -241,10 +270,10 @@ router.put('/dashboard/location', async (req, res) => {
 });
 
 // Update business details
-router.put('/dashboard/details', async (req, res) => {
+router.put('/dashboard/details', authenticateBusinessUser, async (req: AuthenticatedBusinessRequest, res) => {
   try {
     const data = updateBusinessDetailsSchema.parse(req.body);
-    const businessUserId = 1; // Mock for now - should come from auth
+    const businessUserId = req.businessUser!.userId;
     
     const updatedBusiness = await storage.updateBusinessDetails(businessUserId, data);
     if (!updatedBusiness) {
@@ -266,10 +295,10 @@ router.put('/dashboard/details', async (req, res) => {
 });
 
 // Upload business photos
-router.put('/dashboard/photos', async (req, res) => {
+router.put('/dashboard/photos', authenticateBusinessUser, async (req: AuthenticatedBusinessRequest, res) => {
   try {
     const data = businessPhotoUploadSchema.parse(req.body);
-    const businessUserId = 1; // Mock for now - should come from auth
+    const businessUserId = req.businessUser!.userId;
     
     const updatedBusiness = await storage.uploadBusinessPhotosWithCleanup(businessUserId, data);
     if (!updatedBusiness) {
@@ -291,9 +320,9 @@ router.put('/dashboard/photos', async (req, res) => {
 });
 
 // Get business by owner ID
-router.get('/dashboard/business', async (req, res) => {
+router.get('/dashboard/business', authenticateBusinessUser, async (req: AuthenticatedBusinessRequest, res) => {
   try {
-    const businessUserId = 1; // Mock for now - should come from auth
+    const businessUserId = req.businessUser!.userId;
     
     const business = await storage.getBusinessByOwnerId(businessUserId);
     if (!business) {
@@ -324,9 +353,9 @@ router.post('/admin/cleanup', async (req, res) => {
 });
 
 // Extended business details endpoints
-router.put('/dashboard/extended-details', async (req, res) => {
+router.put('/dashboard/extended-details', authenticateBusinessUser, async (req: AuthenticatedBusinessRequest, res) => {
   try {
-    const businessUserId = 1; // TODO: Extract from auth token
+    const businessUserId = req.businessUser!.userId;
     const data = updateBusinessExtendedDetailsSchema.parse(req.body);
     
     const updatedBusiness = await storage.updateBusinessExtendedDetails(businessUserId, data);
@@ -349,9 +378,9 @@ router.put('/dashboard/extended-details', async (req, res) => {
   }
 });
 
-router.get('/dashboard/amenities', async (req, res) => {
+router.get('/dashboard/amenities', authenticateBusinessUser, async (req: AuthenticatedBusinessRequest, res) => {
   try {
-    const businessUserId = 1; // TODO: Extract from auth token
+    const businessUserId = req.businessUser!.userId;
     const business = await storage.getBusinessByOwnerId(businessUserId);
     
     if (!business) {
@@ -370,9 +399,9 @@ router.get('/dashboard/amenities', async (req, res) => {
   }
 });
 
-router.put('/dashboard/amenities', async (req, res) => {
+router.put('/dashboard/amenities', authenticateBusinessUser, async (req: AuthenticatedBusinessRequest, res) => {
   try {
-    const businessUserId = 1; // TODO: Extract from auth token
+    const businessUserId = req.businessUser!.userId;
     const { amenities } = req.body;
     
     if (!Array.isArray(amenities)) {
@@ -392,9 +421,9 @@ router.put('/dashboard/amenities', async (req, res) => {
 });
 
 // Extended business details endpoints for dashboard integration
-router.put('/dashboard/policies', async (req, res) => {
+router.put('/dashboard/policies', authenticateBusinessUser, async (req: AuthenticatedBusinessRequest, res) => {
   try {
-    const businessUserId = 1; // TODO: Extract from auth token
+    const businessUserId = req.businessUser!.userId;
     const policies = req.body;
     
     const business = await storage.getBusinessByOwnerId(businessUserId);
@@ -414,9 +443,9 @@ router.put('/dashboard/policies', async (req, res) => {
   }
 });
 
-router.put('/dashboard/faq', async (req, res) => {
+router.put('/dashboard/faq', authenticateBusinessUser, async (req: AuthenticatedBusinessRequest, res) => {
   try {
-    const businessUserId = 1; // TODO: Extract from auth token
+    const businessUserId = req.businessUser!.userId;
     const { faqs } = req.body;
     
     const business = await storage.getBusinessByOwnerId(businessUserId);
@@ -436,9 +465,9 @@ router.put('/dashboard/faq', async (req, res) => {
   }
 });
 
-router.put('/dashboard/proprietor', async (req, res) => {
+router.put('/dashboard/proprietor', authenticateBusinessUser, async (req: AuthenticatedBusinessRequest, res) => {
   try {
-    const businessUserId = 1; // TODO: Extract from auth token
+    const businessUserId = req.businessUser!.userId;
     const hostInfo = req.body;
     
     const business = await storage.getBusinessByOwnerId(businessUserId);
