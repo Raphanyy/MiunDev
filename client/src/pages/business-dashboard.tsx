@@ -395,25 +395,25 @@ export default function BusinessDashboard() {
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                   <Button variant="outline" className="h-auto p-4 border-miun-border bg-miun-dark hover:bg-miun-dark/50">
                     <div className="text-center">
-                      <Camera className="w-6 h-6 text-miun-orange mx-auto mb-2" />
-                      <p className="text-sm font-medium text-white">Adicionar Fotos</p>
+                      <BarChart3 className="w-6 h-6 text-miun-orange mx-auto mb-2" />
+                      <p className="text-sm font-medium text-white">Métricas</p>
                     </div>
                   </Button>
                   <Button variant="outline" className="h-auto p-4 border-miun-border bg-miun-dark hover:bg-miun-dark/50">
                     <div className="text-center">
-                      <Edit className="w-6 h-6 text-miun-pink mx-auto mb-2" />
-                      <p className="text-sm font-medium text-white">Editar Perfil</p>
+                      <Zap className="w-6 h-6 text-miun-pink mx-auto mb-2" />
+                      <p className="text-sm font-medium text-white">Destaque-se</p>
                     </div>
                   </Button>
                   <Button variant="outline" className="h-auto p-4 border-miun-border bg-miun-dark hover:bg-miun-dark/50">
                     <div className="text-center">
-                      <Share className="w-6 h-6 text-green-500 mx-auto mb-2" />
-                      <p className="text-sm font-medium text-white">Compartilhar</p>
+                      <Star className="w-6 h-6 text-green-500 mx-auto mb-2" />
+                      <p className="text-sm font-medium text-white">Avaliações</p>
                     </div>
                   </Button>
                   <Button variant="outline" className="h-auto p-4 border-miun-border bg-miun-dark hover:bg-miun-dark/50">
                     <div className="text-center">
-                      <Zap className="w-6 h-6 text-yellow-500 mx-auto mb-2" />
+                      <Share className="w-6 h-6 text-yellow-500 mx-auto mb-2" />
                       <p className="text-sm font-medium text-white">Promover</p>
                     </div>
                   </Button>
