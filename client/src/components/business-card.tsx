@@ -38,11 +38,11 @@ export function BusinessCard({
     if (!score || !showProximityBadge) return null;
     
     if (score >= 100) {
-      return <span className="px-2 py-1 rounded-full bg-green-500/20 text-green-400 text-xs font-medium border border-green-500/30">Mesmo bairro</span>;
+      return <span className="px-3 py-1 rounded-full bg-gradient-to-r from-green-500/30 to-emerald-500/30 text-green-300 text-xs font-medium border border-green-400/40 backdrop-blur-sm">Mesmo bairro</span>;
     } else if (score >= 50) {
-      return <span className="px-2 py-1 rounded-full bg-yellow-500/20 text-yellow-400 text-xs font-medium border border-yellow-500/30">Mesma cidade</span>;
+      return <span className="px-3 py-1 rounded-full bg-gradient-to-r from-yellow-500/30 to-amber-500/30 text-yellow-300 text-xs font-medium border border-yellow-400/40 backdrop-blur-sm">Mesma cidade</span>;
     } else if (score >= 10) {
-      return <span className="px-2 py-1 rounded-full bg-orange-500/20 text-orange-400 text-xs font-medium border border-orange-500/30">Mesmo estado</span>;
+      return <span className="px-3 py-1 rounded-full bg-gradient-to-r from-orange-500/30 to-red-500/30 text-orange-300 text-xs font-medium border border-orange-400/40 backdrop-blur-sm">Mesmo estado</span>;
     }
     return null;
   };
@@ -103,15 +103,24 @@ export function BusinessCard({
         
         {/* Proximity Badge */}
         {getProximityBadge(business.proximityScore) && (
-          <div className="absolute top-3 left-3 z-20">
+          <div className="absolute top-3 right-3 z-20">
             {getProximityBadge(business.proximityScore)}
           </div>
         )}
 
         {/* Verified Badge */}
-        {business.isVerified && (
+        {business.isVerified && !getProximityBadge(business.proximityScore) && (
           <div className="absolute top-3 right-3 z-20">
-            <span className="px-2 py-1 rounded-full bg-blue-500/20 text-blue-400 text-xs font-medium border border-blue-500/30">
+            <span className="px-3 py-1 rounded-full bg-gradient-to-r from-blue-500/30 to-cyan-500/30 text-blue-300 text-xs font-medium border border-blue-400/40 backdrop-blur-sm">
+              ✓ Verificado
+            </span>
+          </div>
+        )}
+        
+        {/* Verified Badge - quando há badge de proximidade */}
+        {business.isVerified && getProximityBadge(business.proximityScore) && (
+          <div className="absolute top-12 right-3 z-20">
+            <span className="px-3 py-1 rounded-full bg-gradient-to-r from-blue-500/30 to-cyan-500/30 text-blue-300 text-xs font-medium border border-blue-400/40 backdrop-blur-sm">
               ✓ Verificado
             </span>
           </div>
