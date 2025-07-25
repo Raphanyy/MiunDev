@@ -237,70 +237,74 @@ export default function BusinessDetailsMobile() {
         </div>
       </div>
 
-      {/* Photo Gallery - Swipe Style como Airbnb */}
-      <div className="pt-16">
+      {/* Photo Gallery Mobile - Swipe apenas (UMA FOTO POR VEZ) */}
+      <div className="relative w-full h-80 mt-16 overflow-hidden bg-black">
         {photos.length > 0 ? (
-          <div 
-            className="relative h-80 overflow-hidden"
-            onTouchStart={onTouchStart}
-            onTouchMove={onTouchMove}
-            onTouchEnd={onTouchEnd}
-          >
-            {/* Container das fotos com transição suave */}
+          <>
+            {/* Container de swipe - UMA FOTO VISÍVEL */}
             <div 
-              className="flex transition-transform duration-300 ease-out h-full"
-              style={{ transform: `translateX(-${currentPhotoIndex * 100}%)` }}
+              className="relative w-full h-full touch-pan-y"
+              onTouchStart={onTouchStart}
+              onTouchMove={onTouchMove}
+              onTouchEnd={onTouchEnd}
             >
-              {photos.map((photo, index) => (
-                <div key={index} className="w-full h-full flex-shrink-0">
-                  <img
-                    src={photo}
-                    alt={`${business.name} - Foto ${index + 1}`}
-                    className="w-full h-full object-cover"
-                    draggable={false}
-                  />
-                </div>
-              ))}
+              {/* Foto atual - APENAS UMA VISÍVEL */}
+              <div className="w-full h-full">
+                <img
+                  src={photos[currentPhotoIndex]}
+                  alt={`${business.name} - ${currentPhotoIndex + 1} de ${photos.length}`}
+                  className="w-full h-full object-cover select-none"
+                  draggable={false}
+                />
+              </div>
+              
+              {/* Overlay escuro para melhor contraste */}
+              <div className="absolute inset-0 bg-black/10"></div>
             </div>
             
-            {/* Photo Counter - Estilo Airbnb */}
-            <div className="absolute top-4 right-4 bg-black/70 backdrop-blur-sm text-white px-3 py-1 rounded-full text-sm border border-miun-border/20">
-              {currentPhotoIndex + 1} / {photos.length}
+            {/* Contador de fotos - Estilo Airbnb */}
+            <div className="absolute top-4 right-4 z-20">
+              <div className="bg-black/70 backdrop-blur-sm text-white px-3 py-1.5 rounded-full text-sm font-medium">
+                {currentPhotoIndex + 1} / {photos.length}
+              </div>
             </div>
             
-            {/* Navigation Dots - Estilo Airbnb */}
+            {/* Dots de navegação - Apenas se múltiplas fotos */}
             {photos.length > 1 && (
-              <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 flex gap-2">
-                {photos.map((_, index) => (
-                  <button
-                    key={index}
-                    onClick={() => setCurrentPhotoIndex(index)}
-                    className={`w-2 h-2 rounded-full transition-all ${
-                      index === currentPhotoIndex 
-                        ? 'bg-white shadow-lg' 
-                        : 'bg-white/50 hover:bg-white/70'
-                    }`}
-                  />
-                ))}
+              <div className="absolute bottom-6 left-1/2 transform -translate-x-1/2 z-20">
+                <div className="flex gap-2">
+                  {photos.map((_, index) => (
+                    <button
+                      key={index}
+                      onClick={() => setCurrentPhotoIndex(index)}
+                      className={`w-2 h-2 rounded-full transition-all duration-200 ${
+                        index === currentPhotoIndex 
+                          ? 'bg-white scale-110' 
+                          : 'bg-white/60 hover:bg-white/80'
+                      }`}
+                    />
+                  ))}
+                </div>
               </div>
             )}
             
-            {/* Ver todas as fotos - Fixo no canto */}
-            <Button
-              onClick={() => setShowAllPhotos(true)}
-              className="absolute bottom-4 right-4 bg-black/70 backdrop-blur-sm text-white hover:bg-black/80 text-sm border border-white/20 transition-all"
-            >
-              <Grid3X3 className="w-4 h-4 mr-1" />
-              {photos.length}
-            </Button>
-          </div>
+            {/* Botão "Ver todas" - Estilo Airbnb */}
+            <div className="absolute bottom-6 right-4 z-20">
+              <Button
+                onClick={() => setShowAllPhotos(true)}
+                size="sm"
+                className="bg-black/70 backdrop-blur-sm text-white hover:bg-black/80 border border-white/20 text-xs px-3 py-1.5"
+              >
+                <Grid3X3 className="w-3 h-3 mr-1" />
+                {photos.length}
+              </Button>
+            </div>
+          </>
         ) : (
-          <div className="h-80 bg-miun-card/30 flex items-center justify-center border-b border-miun-border/20">
-            <div className="text-center text-miun-text-secondary">
-              <div className="w-16 h-16 bg-gradient-to-r from-orange-500/20 to-pink-500/20 rounded-full flex items-center justify-center mx-auto mb-3 border border-orange-500/30">
-                <Camera className="w-8 h-8 text-orange-400" />
-              </div>
-              <p className="text-sm">Nenhuma foto disponível</p>
+          <div className="w-full h-full flex items-center justify-center bg-gray-900/50">
+            <div className="text-center text-gray-400">
+              <Camera className="w-12 h-12 mx-auto mb-3 opacity-50" />
+              <p className="text-sm">Sem fotos</p>
             </div>
           </div>
         )}
