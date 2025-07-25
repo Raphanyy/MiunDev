@@ -67,12 +67,11 @@ export default function Home() {
     },
   });
 
-  // Fetch nearby businesses based on user location
+  // Fetch nearby businesses based on user location (simplified: bairro, cidade, estado)
   const [userLocationData, setUserLocationData] = useState<{
     neighborhood?: string;
     city?: string;
     state?: string;
-    zipCode?: string;
   }>({});
 
   const { data: nearbyBusinesses = [] } = useQuery<(Business & { categoryName?: string; isFavorited?: boolean; proximityScore?: number })[]>({
@@ -85,7 +84,6 @@ export default function Home() {
       if (userLocationData.neighborhood) params.append('neighborhood', userLocationData.neighborhood);
       if (userLocationData.city) params.append('city', userLocationData.city);
       if (userLocationData.state) params.append('state', userLocationData.state);
-      if (userLocationData.zipCode) params.append('zipCode', userLocationData.zipCode);
       
       if (token) {
         try {
@@ -160,12 +158,11 @@ export default function Home() {
 
   // Auto-detect location when component mounts
   useEffect(() => {
-    // Test with real business location data to demonstrate proximity filtering
+    // Test with simplified location format: bairro, cidade, estado
     setUserLocationData({
       neighborhood: 'Ilha do Governador',
-      city: 'Rio de Janeiro',
-      state: 'Rio de Janeiro',
-      zipCode: '21921380'
+      city: 'Rio de Janeiro', 
+      state: 'Rio de Janeiro'
     });
   }, []);
 
@@ -205,39 +202,35 @@ export default function Home() {
             </button>
           </div>
 
-          {/* Interface de entrada de localização */}
+          {/* Interface de entrada de localização simplificada */}
           {showLocationInput && (
             <div className="mt-6 bg-miun-card/50 backdrop-blur-xl rounded-2xl p-6 border border-miun-border/30">
-              <h4 className="text-lg font-semibold text-white mb-4">Configure sua localização para encontrar negócios próximos:</h4>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <h4 className="text-lg font-semibold text-white mb-4">Configure sua localização (Bairro, Cidade, Estado):</h4>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <input
                   type="text"
-                  placeholder="Bairro"
+                  placeholder="Bairro (ex: Ilha do Governador)"
                   value={tempLocationData.neighborhood || ''}
                   onChange={(e) => setTempLocationData(prev => ({ ...prev, neighborhood: e.target.value }))}
                   className="px-4 py-2 bg-miun-card border border-miun-border rounded-lg text-white placeholder-miun-text-secondary focus:border-orange-500 focus:outline-none"
                 />
                 <input
                   type="text"
-                  placeholder="Cidade"
+                  placeholder="Cidade (ex: Rio de Janeiro)"
                   value={tempLocationData.city || ''}
                   onChange={(e) => setTempLocationData(prev => ({ ...prev, city: e.target.value }))}
                   className="px-4 py-2 bg-miun-card border border-miun-border rounded-lg text-white placeholder-miun-text-secondary focus:border-orange-500 focus:outline-none"
                 />
                 <input
                   type="text"
-                  placeholder="Estado"
+                  placeholder="Estado (ex: Rio de Janeiro)"
                   value={tempLocationData.state || ''}
                   onChange={(e) => setTempLocationData(prev => ({ ...prev, state: e.target.value }))}
                   className="px-4 py-2 bg-miun-card border border-miun-border rounded-lg text-white placeholder-miun-text-secondary focus:border-orange-500 focus:outline-none"
                 />
-                <input
-                  type="text"
-                  placeholder="CEP"
-                  value={tempLocationData.zipCode || ''}
-                  onChange={(e) => setTempLocationData(prev => ({ ...prev, zipCode: e.target.value }))}
-                  className="px-4 py-2 bg-miun-card border border-miun-border rounded-lg text-white placeholder-miun-text-secondary focus:border-orange-500 focus:outline-none"
-                />
+              </div>
+              <div className="mt-3 text-sm text-miun-text-secondary">
+                Formato correto: "Ilha do Governador, Rio de Janeiro, Rio de Janeiro"
               </div>
               <div className="flex gap-3 mt-4">
                 <button

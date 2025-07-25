@@ -50,23 +50,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Nearby businesses with location filtering
+  // Nearby businesses with simplified location filtering (bairro, cidade, estado)
   app.get("/api/businesses/nearby", async (req, res) => {
     try {
-      const { neighborhood, city, state, zipCode, userId } = req.query as {
+      const { neighborhood, city, state, userId } = req.query as {
         neighborhood?: string;
         city?: string;
         state?: string;
-        zipCode?: string;
         userId?: string;
       };
 
-      // Get businesses sorted by location proximity
+      // Get businesses sorted by location proximity (simplified format)
       const businesses = await storage.getNearbyBusinesses({
         neighborhood,
         city,
         state,
-        zipCode,
         userId: userId ? parseInt(userId) : undefined
       });
 

@@ -1260,7 +1260,6 @@ export class DatabaseStorage implements IStorage {
     neighborhood?: string;
     city?: string;
     state?: string;
-    zipCode?: string;
     userId?: number;
   }): Promise<(Business & { categoryName?: string; isFavorited?: boolean; proximityScore?: number })[]> {
     try {
@@ -1288,29 +1287,18 @@ export class DatabaseStorage implements IStorage {
       const businessesWithProximity = result.map(business => {
         let proximityScore = 0;
         
-        // Debug individual filter checks
+        // Simplified location matching: bairro, cidade, estado
         console.log(`\nChecking business: ${business.name}`);
-        console.log(`Business data: neighborhood="${business.neighborhood}", city="${business.city}", state="${business.state}", zipCode="${business.zipCode}"`);
-        console.log(`Filter data: neighborhood="${filters.neighborhood}", city="${filters.city}", state="${filters.state}", zipCode="${filters.zipCode}"`);
+        console.log(`Business data: neighborhood="${business.neighborhood}", city="${business.city}", state="${business.state}"`);
+        console.log(`Filter data: neighborhood="${filters.neighborhood}", city="${filters.city}", state="${filters.state}"`);
 
-        // Highest priority: neighborhood/zipCode match (score: 100)
+        // Highest priority: neighborhood match (score: 100)
         if (filters.neighborhood && business.neighborhood) {
           const match = business.neighborhood.toLowerCase().includes(filters.neighborhood.toLowerCase());
           console.log(`Neighborhood check: "${business.neighborhood}".includes("${filters.neighborhood}") = ${match}`);
           if (match) {
             proximityScore = 100;
             console.log(`✓ Neighborhood match found! Score: ${proximityScore}`);
-          }
-        }
-        
-        if (proximityScore === 0 && filters.zipCode && business.zipCode) {
-          const businessZip = business.zipCode.replace(/\D/g, '');
-          const filterZip = filters.zipCode.replace(/\D/g, '');
-          const match = businessZip === filterZip;
-          console.log(`ZIP check: "${businessZip}" === "${filterZip}" = ${match}`);
-          if (match) {
-            proximityScore = 100;
-            console.log(`✓ ZIP match found! Score: ${proximityScore}`);
           }
         }
 
