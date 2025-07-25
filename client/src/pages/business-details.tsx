@@ -142,65 +142,60 @@ export default function BusinessDetails() {
     refetchReviews();
   };
 
-  const amenities = [
-    { icon: Wifi, label: "Wi-Fi gratuito", category: "Conectividade" },
-    { icon: Car, label: "Estacionamento", category: "Transporte" },
-    { icon: Coffee, label: "Café disponível", category: "Alimentação" },
-    { icon: Utensils, label: "Área gourmet", category: "Alimentação" },
-    { icon: CreditCard, label: "Aceita cartão", category: "Pagamento" },
-    { icon: Users, label: "Grupos aceitos", category: "Capacidade" },
-    { icon: Shield, label: "Seguro", category: "Segurança" },
-    { icon: Activity, label: "Ar condicionado", category: "Conforto" },
-    { icon: Camera, label: "Fotos permitidas", category: "Entretenimento" },
-    { icon: Clock, label: "Atendimento 24h", category: "Disponibilidade" },
-    { icon: Ban, label: "Não fumante", category: "Regras" },
-    { icon: UserCheck, label: "Staff qualificado", category: "Serviço" }
-  ];
+  // Dynamic amenities from business dashboard configuration
+  const amenities = business?.amenities?.map(amenity => {
+    // Map amenity names to icons
+    const iconMap: { [key: string]: any } = {
+      'Wi-Fi gratuito': Wifi,
+      'Estacionamento': Car,
+      'Ar condicionado': Activity,
+      'Cartão de crédito': CreditCard,
+      'Pet friendly': Users,
+      'Acessibilidade': Users,
+      'Música ao vivo': Coffee,
+      'Área externa': Coffee,
+      'TV': Coffee,
+      'Banheiro': Coffee,
+      'Delivery': Coffee,
+      'Ambiente climatizado': Activity,
+      'Área fumante': Coffee,
+      'Playground': Users,
+      'Área VIP': Coffee,
+      'Serviço de mesa': Utensils
+    };
+    
+    return {
+      icon: iconMap[amenity] || Coffee,
+      label: amenity,
+      category: "Serviços"
+    };
+  }) || [];
 
-  const faqs = [
-    {
-      question: "Qual é a política de cancelamento?",
-      answer: "Cancelamentos podem ser feitos até 24 horas antes da data agendada sem custos. Cancelamentos feitos com menos de 24 horas terão uma taxa de 50%."
-    },
-    {
-      question: "Posso levar crianças?",
-      answer: "Sim, crianças são bem-vindas! Temos facilidades especiais para famílias e menu infantil disponível."
-    },
-    {
-      question: "Vocês aceitam cartão?",
-      answer: "Aceitamos cartões de crédito e débito das principais bandeiras, PIX e dinheiro."
-    },
-    {
-      question: "É necessário fazer reserva?",
-      answer: "Recomendamos fazer reserva, especialmente para fins de semana e feriados. Também atendemos por ordem de chegada, sujeito à disponibilidade."
-    },
-    {
-      question: "Tem estacionamento?",
-      answer: "Sim, temos estacionamento gratuito para clientes com capacidade para 50 veículos."
-    }
-  ];
+  // Dynamic FAQs from business dashboard configuration
+  const faqs = business?.faqs || [];
 
+  // Dynamic policies from business dashboard configuration
   const policies = [
-    {
-      title: "Política de Idade",
-      description: "Menores de 18 anos devem estar acompanhados por responsável.",
+    ...(business?.policies?.agePolicy ? [{
+      title: 'Política de Idade',
+      description: business.policies.agePolicy,
       icon: UserCheck
-    },
-    {
-      title: "Política de Cancelamento",
-      description: "Cancelamentos gratuitos até 24h antes. Taxa de 50% para cancelamentos tardios.",
+    }] : []),
+    ...(business?.policies?.cancellationPolicy ? [{
+      title: 'Cancelamento',
+      description: business.policies.cancellationPolicy,
       icon: RefreshCw
-    },
-    {
-      title: "Regras da Casa",
-      description: "Proibido fumar nas áreas internas. Respeite outros clientes e funcionários.",
+    }] : []),
+    ...(business?.policies?.houseRules ? [{
+      title: 'Regras da Casa',
+      description: business.policies.houseRules,
       icon: FileText
-    },
-    {
-      title: "Segurança",
-      description: "Todos os protocolos de segurança são seguidos rigorosamente.",
+    }] : []),
+    ...(business?.policies?.safetyPolicy ? [{
+      title: 'Política de Segurança',
+      description: business.policies.safetyPolicy,
       icon: Shield
-    }
+    }] : [])
   ];
 
   return (
@@ -458,94 +453,118 @@ export default function BusinessDetails() {
             </div>
 
             {/* Host/Owner Info */}
-            <div className="bg-gradient-to-br from-miun-card/60 to-miun-card/30 backdrop-blur-xl rounded-xl p-6 border border-miun-border/30">
-              <h2 className="text-xl font-semibold mb-4 text-white">Conheça o proprietário</h2>
-              <div className="flex items-start gap-4">
-                <div className="w-16 h-16 bg-gradient-to-r from-orange-500 to-pink-500 rounded-full flex items-center justify-center text-white text-xl font-bold flex-shrink-0">
-                  {business.name[0]}
-                </div>
-                <div className="flex-1">
-                  <div className="flex items-center gap-2 mb-2">
-                    <h3 className="text-lg font-semibold text-white">Administrador</h3>
-                    <Badge className="bg-green-500/20 text-green-300 border border-green-500/30 flex items-center gap-1">
-                      <Crown className="w-3 h-3" />
-                      Superhost
-                    </Badge>
+            {business?.hostInfo && (
+              <div className="bg-gradient-to-br from-miun-card/60 to-miun-card/30 backdrop-blur-xl rounded-xl p-6 border border-miun-border/30">
+                <h2 className="text-xl font-semibold mb-4 text-white">Conheça o proprietário</h2>
+                <div className="flex items-start gap-4">
+                  <div className="w-16 h-16 bg-gradient-to-r from-orange-500 to-pink-500 rounded-full flex items-center justify-center text-white text-xl font-bold flex-shrink-0">
+                    {business.hostInfo.name ? business.hostInfo.name[0] : business.name[0]}
                   </div>
-                  <p className="text-miun-text-secondary mb-3">
-                    Gerencia este estabelecimento há mais de 2 anos. Especialista em proporcionar experiências únicas para os visitantes.
-                  </p>
-                  <div className="grid grid-cols-3 gap-4 text-center">
-                    <div>
-                      <div className="text-lg font-bold text-white">4.9</div>
-                      <div className="text-xs text-miun-text-secondary">Avaliação</div>
-                    </div>
-                    <div>
-                      <div className="text-lg font-bold text-white">{reviews.length}</div>
-                      <div className="text-xs text-miun-text-secondary">Avaliações</div>
-                    </div>
-                    <div>
-                      <div className="text-lg font-bold text-white">2</div>
-                      <div className="text-xs text-miun-text-secondary">Anos</div>
-                    </div>
-                  </div>
-                  <Button variant="outline" className="w-full mt-4 border-miun-border text-white hover:bg-miun-card/50">
-                    <MessageCircle className="w-4 h-4 mr-2" />
-                    Entrar em contato
-                  </Button>
-                </div>
-              </div>
-            </div>
-
-            {/* Policies */}
-            <div className="bg-gradient-to-br from-miun-card/60 to-miun-card/30 backdrop-blur-xl rounded-xl p-6 border border-miun-border/30">
-              <h2 className="text-xl font-semibold mb-4 text-white">Políticas e regras</h2>
-              <div className="space-y-4">
-                {policies.map((policy, index) => (
-                  <div key={index} className="flex items-start gap-3 p-3 bg-miun-card/40 border border-miun-border/20 rounded-lg">
-                    <policy.icon className="w-5 h-5 text-orange-400 mt-0.5 flex-shrink-0" />
-                    <div>
-                      <h4 className="font-medium text-white mb-1">{policy.title}</h4>
-                      <p className="text-sm text-miun-text-secondary">{policy.description}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-              <Button 
-                variant="outline" 
-                onClick={() => setShowPolicy(true)}
-                className="w-full mt-4 border-miun-border text-white hover:bg-miun-card/50"
-              >
-                Ver política completa
-              </Button>
-            </div>
-
-            {/* FAQ */}
-            <div className="bg-gradient-to-br from-miun-card/60 to-miun-card/30 backdrop-blur-xl rounded-xl p-6 border border-miun-border/30">
-              <h2 className="text-xl font-semibold mb-4 text-white">Perguntas frequentes</h2>
-              <div className="space-y-3">
-                {faqs.map((faq, index) => (
-                  <div key={index} className="border border-miun-border/20 rounded-lg overflow-hidden">
-                    <button
-                      onClick={() => setExpandedFaq(expandedFaq === index ? null : index)}
-                      className="w-full text-left p-4 bg-miun-card/40 hover:bg-miun-card/60 transition-all flex items-center justify-between"
-                    >
-                      <span className="font-medium text-white">{faq.question}</span>
-                      {expandedFaq === index ? (
-                        <ChevronUp className="w-4 h-4 text-orange-400" />
-                      ) : (
-                        <ChevronDown className="w-4 h-4 text-orange-400" />
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2 mb-2">
+                      <h3 className="text-lg font-semibold text-white">
+                        {business.hostInfo.name || 'Administrador'}
+                      </h3>
+                      {business.hostInfo.isSuperhostEligible && (
+                        <Badge className="bg-green-500/20 text-green-300 border border-green-500/30 flex items-center gap-1">
+                          <Crown className="w-3 h-3" />
+                          Superhost
+                        </Badge>
                       )}
-                    </button>
-                    {expandedFaq === index && (
-                      <div className="p-4 bg-miun-card/20 border-t border-miun-border/20">
-                        <p className="text-miun-text-secondary">{faq.answer}</p>
+                    </div>
+                    {business.hostInfo.bio && (
+                      <p className="text-miun-text-secondary mb-3">
+                        {business.hostInfo.bio}
+                      </p>
+                    )}
+                    <div className="grid grid-cols-3 gap-4 text-center">
+                      <div>
+                        <div className="text-lg font-bold text-white">{averageRating.toFixed(1)}</div>
+                        <div className="text-xs text-miun-text-secondary">Avaliação</div>
+                      </div>
+                      <div>
+                        <div className="text-lg font-bold text-white">{reviews.length}</div>
+                        <div className="text-xs text-miun-text-secondary">Avaliações</div>
+                      </div>
+                      <div>
+                        <div className="text-lg font-bold text-white">
+                          {business.hostInfo.experienceYears || '1+'}
+                        </div>
+                        <div className="text-xs text-miun-text-secondary">Anos</div>
+                      </div>
+                    </div>
+                    {business.hostInfo.responseTime && (
+                      <div className="mt-3 text-sm text-miun-text-secondary">
+                        <span className="font-medium">Tempo de resposta:</span> {business.hostInfo.responseTime}
                       </div>
                     )}
+                    {business.hostInfo.responseRate && (
+                      <div className="text-sm text-miun-text-secondary">
+                        <span className="font-medium">Taxa de resposta:</span> {business.hostInfo.responseRate}%
+                      </div>
+                    )}
+                    <Button variant="outline" className="w-full mt-4 border-miun-border text-white hover:bg-miun-card/50">
+                      <MessageCircle className="w-4 h-4 mr-2" />
+                      Entrar em contato
+                    </Button>
                   </div>
-                ))}
+                </div>
               </div>
-            </div>
+            )}
+
+            {/* Policies */}
+            {policies.length > 0 && (
+              <div className="bg-gradient-to-br from-miun-card/60 to-miun-card/30 backdrop-blur-xl rounded-xl p-6 border border-miun-border/30">
+                <h2 className="text-xl font-semibold mb-4 text-white">Políticas e regras</h2>
+                <div className="space-y-4">
+                  {policies.map((policy, index) => (
+                    <div key={index} className="flex items-start gap-3 p-3 bg-miun-card/40 border border-miun-border/20 rounded-lg">
+                      <policy.icon className="w-5 h-5 text-orange-400 mt-0.5 flex-shrink-0" />
+                      <div>
+                        <h4 className="font-medium text-white mb-1">{policy.title}</h4>
+                        <p className="text-sm text-miun-text-secondary">{policy.description}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <Button 
+                  variant="outline" 
+                  onClick={() => setShowPolicy(true)}
+                  className="w-full mt-4 border-miun-border text-white hover:bg-miun-card/50"
+                >
+                  Ver política completa
+                </Button>
+              </div>
+            )}
+
+            {/* FAQ */}
+            {faqs.length > 0 && (
+              <div className="bg-gradient-to-br from-miun-card/60 to-miun-card/30 backdrop-blur-xl rounded-xl p-6 border border-miun-border/30">
+                <h2 className="text-xl font-semibold mb-4 text-white">Perguntas frequentes</h2>
+                <div className="space-y-3">
+                  {faqs.map((faq, index) => (
+                    <div key={index} className="border border-miun-border/20 rounded-lg overflow-hidden">
+                      <button
+                        onClick={() => setExpandedFaq(expandedFaq === index ? null : index)}
+                        className="w-full text-left p-4 bg-miun-card/40 hover:bg-miun-card/60 transition-all flex items-center justify-between"
+                      >
+                        <span className="font-medium text-white">{faq.question}</span>
+                        {expandedFaq === index ? (
+                          <ChevronUp className="w-4 h-4 text-orange-400" />
+                        ) : (
+                          <ChevronDown className="w-4 h-4 text-orange-400" />
+                        )}
+                      </button>
+                      {expandedFaq === index && (
+                        <div className="p-4 bg-miun-card/20 border-t border-miun-border/20">
+                          <p className="text-miun-text-secondary">{faq.answer}</p>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
 
             {/* Location */}
             <div className="bg-gradient-to-br from-miun-card/60 to-miun-card/30 backdrop-blur-xl rounded-xl p-6 border border-miun-border/30">
@@ -677,32 +696,49 @@ export default function BusinessDetails() {
               </div>
               
               <div className="space-y-6">
-                <div>
-                  <h3 className="text-lg font-semibold text-white mb-3">Política de Cancelamento</h3>
-                  <p className="text-miun-text-secondary leading-relaxed">
-                    Cancelamentos gratuitos até 24 horas antes da data agendada. Para cancelamentos feitos com menos de 24 horas de antecedência, 
-                    será cobrada uma taxa de 50% do valor total. Em caso de não comparecimento (no-show), o valor total será cobrado.
-                  </p>
-                </div>
+                {business?.policies?.cancellationPolicy && (
+                  <div>
+                    <h3 className="text-lg font-semibold text-white mb-3">Política de Cancelamento</h3>
+                    <p className="text-miun-text-secondary leading-relaxed">
+                      {business.policies.cancellationPolicy}
+                    </p>
+                  </div>
+                )}
                 
-                <div>
-                  <h3 className="text-lg font-semibold text-white mb-3">Regras da Casa</h3>
-                  <ul className="space-y-2 text-miun-text-secondary">
-                    <li>• Proibido fumar nas áreas internas</li>
-                    <li>• Respeite outros clientes e funcionários</li>
-                    <li>• Mantenha o ambiente limpo</li>
-                    <li>• Siga as orientações da equipe</li>
-                    <li>• Não é permitido consumo de bebidas alcóolicas próprias</li>
-                  </ul>
-                </div>
+                {business?.policies?.houseRules && (
+                  <div>
+                    <h3 className="text-lg font-semibold text-white mb-3">Regras da Casa</h3>
+                    <p className="text-miun-text-secondary leading-relaxed whitespace-pre-wrap">
+                      {business.policies.houseRules}
+                    </p>
+                  </div>
+                )}
                 
-                <div>
-                  <h3 className="text-lg font-semibold text-white mb-3">Segurança e Saúde</h3>
-                  <p className="text-miun-text-secondary leading-relaxed">
-                    Seguimos todos os protocolos de segurança e higiene. Nossos funcionários são treinados em primeiros socorros. 
-                    Câmeras de segurança estão instaladas nas áreas comuns para garantir a segurança de todos.
-                  </p>
-                </div>
+                {business?.policies?.safetyPolicy && (
+                  <div>
+                    <h3 className="text-lg font-semibold text-white mb-3">Política de Segurança</h3>
+                    <p className="text-miun-text-secondary leading-relaxed">
+                      {business.policies.safetyPolicy}
+                    </p>
+                  </div>
+                )}
+
+                {business?.policies?.agePolicy && (
+                  <div>
+                    <h3 className="text-lg font-semibold text-white mb-3">Política de Idade</h3>
+                    <p className="text-miun-text-secondary leading-relaxed">
+                      {business.policies.agePolicy}
+                    </p>
+                  </div>
+                )}
+
+                {(!business?.policies?.cancellationPolicy && !business?.policies?.houseRules && !business?.policies?.safetyPolicy && !business?.policies?.agePolicy) && (
+                  <div className="text-center py-8">
+                    <FileText className="w-12 h-12 text-orange-400 mx-auto mb-4" />
+                    <h3 className="text-lg font-medium text-white mb-2">Políticas não configuradas</h3>
+                    <p className="text-miun-text-secondary">O proprietário ainda não configurou as políticas para este estabelecimento.</p>
+                  </div>
+                )}
               </div>
             </div>
           </div>
