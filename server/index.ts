@@ -1,6 +1,7 @@
 import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
+import { storage } from "./storage";
 
 const app = express();
 app.use(express.json({ limit: '50mb' }));
@@ -70,5 +71,35 @@ app.use((req, res, next) => {
     reusePort: true,
   }, () => {
     log(`serving on port ${port}`);
+    
+    // Sistema de Limpeza Automática do Banco de Dados
+    // Executa limpeza automática a cada 6 horas para manter o banco otimizado
+    const CLEANUP_INTERVAL = 6 * 60 * 60 * 1000; // 6 horas em millisegundos
+    
+    log('Configurando sistema de limpeza automática do banco de dados...');
+    
+    // Executa a primeira limpeza após 5 minutos do início do servidor
+    setTimeout(async () => {
+      try {
+        log('Executando primeira limpeza automática do banco de dados...');
+        await storage.runFullDatabaseCleanupWithProfiles();
+        log('Primeira limpeza automática concluída com sucesso');
+      } catch (error) {
+        console.error('Erro na primeira limpeza automática:', error);
+      }
+    }, 5 * 60 * 1000); // 5 minutos
+    
+    // Agenda limpezas automáticas regulares
+    setInterval(async () => {
+      try {
+        log('Executando limpeza automática periódica do banco de dados...');
+        await storage.runFullDatabaseCleanupWithProfiles();
+        log('Limpeza automática periódica concluída com sucesso');
+      } catch (error) {
+        console.error('Erro na limpeza automática periódica:', error);
+      }
+    }, CLEANUP_INTERVAL);
+    
+    log('Sistema de limpeza automática configurado: executa a cada 6 horas');
   });
 })();

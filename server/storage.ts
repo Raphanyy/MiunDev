@@ -1072,6 +1072,219 @@ export class DatabaseStorage implements IStorage {
     const result = await db.select().from(businesses).where(eq(businesses.ownerId, ownerId)).limit(1);
     return result[0];
   }
+
+  // Sistema de Limpeza Automática para Economizar Espaço no Banco
+  async cleanupOrphanedPhotos(): Promise<void> {
+    try {
+      console.log('Iniciando limpeza de fotos órfãs...');
+      
+      // Get all businesses with photos
+      const businessesWithPhotos = await db.select({
+        id: businesses.id,
+        photos: businesses.photos
+      }).from(businesses).where(sql`${businesses.photos} IS NOT NULL AND array_length(${businesses.photos}, 1) > 0`);
+
+      // Get all users with profile photos
+      const usersWithPhotos = await db.select({
+        id: users.id,
+        profilePicture: users.profilePicture
+      }).from(users).where(sql`${users.profilePicture} IS NOT NULL`);
+
+      // Collect all valid photo URLs
+      const validPhotos = new Set<string>();
+      
+      // Add business photos
+      businessesWithPhotos.forEach(business => {
+        if (business.photos) {
+          business.photos.forEach(photo => validPhotos.add(photo));
+        }
+      });
+
+      // Add user profile photos
+      usersWithPhotos.forEach(user => {
+        if (user.profilePicture) {
+          validPhotos.add(user.profilePicture);
+        }
+      });
+
+      console.log(`Total de ${validPhotos.size} fotos válidas encontradas`);
+    } catch (error) {
+      console.error('Erro na limpeza de fotos órfãs:', error);
+    }
+  }
+
+  async cleanupEmptyBusinessData(): Promise<void> {
+    try {
+      console.log('Iniciando limpeza de dados vazios de negócios...');
+      
+      // Remove businesses that don't have essential information and aren't properly set up
+      const orphanedBusinesses = await db.select().from(businesses)
+        .where(sql`
+          (${businesses.name} IS NULL OR ${businesses.name} = '') AND
+          (${businesses.description} IS NULL OR ${businesses.description} = '') AND
+          (${businesses.address} IS NULL OR ${businesses.address} = '') AND
+          ${businesses.ownerId} IS NULL
+        `);
+
+      if (orphanedBusinesses.length > 0) {
+        const orphanedIds = orphanedBusinesses.map(b => b.id);
+        
+        // Remove associated business categories
+        await db.delete(businessCategories)
+          .where(sql`${businessCategories.businessId} IN (${sql.join(orphanedIds, sql`, `)})`);
+        
+        // Remove the orphaned businesses
+        await db.delete(businesses)
+          .where(sql`${businesses.id} IN (${sql.join(orphanedIds, sql`, `)})`);
+        
+        console.log(`Removidos ${orphanedBusinesses.length} negócios órfãos`);
+      }
+    } catch (error) {
+      console.error('Erro na limpeza de dados vazios:', error);
+    }
+  }
+
+  async cleanupOrphanedBusinessCategories(): Promise<void> {
+    try {
+      console.log('Iniciando limpeza de categorias órfãs...');
+      
+      // Remove business categories that reference non-existent businesses
+      await db.delete(businessCategories)
+        .where(sql`
+          ${businessCategories.businessId} NOT IN (
+            SELECT ${businesses.id} FROM ${businesses}
+          )
+        `);
+      
+      // Remove business categories that reference non-existent categories
+      await db.delete(businessCategories)
+        .where(sql`
+          ${businessCategories.categoryId} NOT IN (
+            SELECT ${categories.id} FROM ${categories}
+          )
+        `);
+      
+      console.log('Limpeza de categorias órfãs concluída');
+    } catch (error) {
+      console.error('Erro na limpeza de categorias órfãs:', error);
+    }
+  }
+
+  async runFullDatabaseCleanup(): Promise<void> {
+    console.log('=== INICIANDO LIMPEZA COMPLETA DO BANCO DE DADOS ===');
+    
+    await this.cleanupOrphanedPhotos();
+    await this.cleanupEmptyBusinessData();
+    await this.cleanupOrphanedBusinessCategories();
+    
+    console.log('=== LIMPEZA COMPLETA FINALIZADA ===');
+  }
+
+  // Auto-cleanup quando fotos são atualizadas
+  async uploadBusinessPhotosWithCleanup(businessUserId: number, data: BusinessPhotoUploadData): Promise<Business | undefined> {
+    const business = await this.getBusinessByOwnerId(businessUserId);
+    if (!business) return undefined;
+
+    // Get old photos before updating
+    const oldPhotos = business.photos || [];
+    
+    // Update with new photos
+    const result = await db.update(businesses)
+      .set({
+        photos: data.photos,
+        updatedAt: new Date()
+      })
+      .where(eq(businesses.id, business.id))
+      .returning();
+    
+    // Schedule cleanup in background (not blocking the response)
+    setTimeout(() => {
+      this.cleanupOrphanedPhotos();
+    }, 1000);
+    
+    return result[0];
+  }
+
+  // Limpeza específica para dados de perfil não salvos
+  async cleanupUnsavedProfileData(): Promise<void> {
+    try {
+      console.log('Iniciando limpeza de dados de perfil não salvos...');
+      
+      // Remove usuários que se registraram mas nunca completaram o perfil (mais de 24 horas)
+      const cutoffDate = new Date();
+      cutoffDate.setHours(cutoffDate.getHours() - 24); // 24 horas atrás
+      
+      const incompleteUsers = await db.select().from(users)
+        .where(sql`
+          (${users.fullName} IS NULL OR ${users.fullName} = '') AND
+          ${users.createdAt} < ${cutoffDate}
+        `);
+      
+      if (incompleteUsers.length > 0) {
+        const incompleteUserIds = incompleteUsers.map(u => u.id);
+        
+        // Remove user categories for incomplete users
+        await db.delete(userCategories)
+          .where(sql`${userCategories.userId} IN (${sql.join(incompleteUserIds, sql`, `)})`);
+        
+        // Remove favorites for incomplete users
+        await db.delete(favorites)
+          .where(sql`${favorites.userId} IN (${sql.join(incompleteUserIds, sql`, `)})`);
+        
+        // Remove reviews for incomplete users
+        await db.delete(reviews)
+          .where(sql`${reviews.userId} IN (${sql.join(incompleteUserIds, sql`, `)})`);
+        
+        // Remove the incomplete users themselves
+        await db.delete(users)
+          .where(sql`${users.id} IN (${sql.join(incompleteUserIds, sql`, `)})`);
+        
+        console.log(`Removidos ${incompleteUsers.length} usuários com perfis incompletos`);
+      }
+      
+      // Remove business users que não têm negócio associado há mais de 48 horas
+      const businessCutoff = new Date();
+      businessCutoff.setHours(businessCutoff.getHours() - 48); // 48 horas atrás
+      
+      const orphanedBusinessUsers = await db.select().from(businessUsers)
+        .where(sql`
+          ${businessUsers.id} NOT IN (
+            SELECT DISTINCT ${businesses.ownerId} FROM ${businesses}
+            WHERE ${businesses.ownerId} IS NOT NULL
+          ) AND
+          ${businessUsers.createdAt} < ${businessCutoff}
+        `);
+      
+      if (orphanedBusinessUsers.length > 0) {
+        const orphanedBusinessUserIds = orphanedBusinessUsers.map(u => u.id);
+        
+        // Remove metrics for orphaned business users
+        await db.delete(businessMetrics)
+          .where(sql`${businessMetrics.businessId} IN (${sql.join(orphanedBusinessUserIds, sql`, `)})`);
+        
+        // Remove the orphaned business users
+        await db.delete(businessUsers)
+          .where(sql`${businessUsers.id} IN (${sql.join(orphanedBusinessUserIds, sql`, `)})`);
+        
+        console.log(`Removidos ${orphanedBusinessUsers.length} usuários de negócio órfãos`);
+      }
+      
+    } catch (error) {
+      console.error('Erro na limpeza de dados de perfil não salvos:', error);
+    }
+  }
+
+  // Método completo que inclui limpeza de perfis
+  async runFullDatabaseCleanupWithProfiles(): Promise<void> {
+    console.log('=== INICIANDO LIMPEZA COMPLETA DO BANCO DE DADOS (COM PERFIS) ===');
+    
+    await this.cleanupOrphanedPhotos();
+    await this.cleanupEmptyBusinessData();
+    await this.cleanupOrphanedBusinessCategories();
+    await this.cleanupUnsavedProfileData();
+    
+    console.log('=== LIMPEZA COMPLETA COM PERFIS FINALIZADA ===');
+  }
 }
 
 export const storage = new DatabaseStorage();

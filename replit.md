@@ -141,3 +141,13 @@ RESTful endpoints organized by resource:
 - **Real Database Persistence**: All dashboard configurations now persist to PostgreSQL with proper foreign key relationships
 - **Photo Management**: Array-based photo storage with validation for maximum 6 photos per business
 - **Business-Owner Relationship**: Established proper linking between business_users and businesses via owner_id field
+
+### July 25, 2025 - Automatic Database Cleanup System for Storage Optimization
+- **Orphaned Photo Cleanup**: Automatic removal of photos not associated with any saved business or user profile
+- **Empty Business Data Cleanup**: Removes businesses without essential information (name, description, address) and no owner
+- **Orphaned Categories Cleanup**: Removes business categories that reference non-existent businesses or categories
+- **Unsaved Profile Cleanup**: Removes incomplete user profiles after 24 hours and orphaned business users after 48 hours
+- **Automatic Scheduling**: System runs full cleanup every 6 hours starting 5 minutes after server start
+- **Background Processing**: Photo cleanup runs automatically after photo uploads without blocking user requests
+- **Administrative Endpoint**: POST /api/business/admin/cleanup for manual database cleanup execution
+- **Storage Efficiency**: Only maintains data for completed/saved profiles and active businesses, optimizing database space

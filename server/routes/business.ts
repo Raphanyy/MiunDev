@@ -270,7 +270,7 @@ router.put('/dashboard/photos', async (req, res) => {
     const data = businessPhotoUploadSchema.parse(req.body);
     const businessUserId = 1; // Mock for now - should come from auth
     
-    const updatedBusiness = await storage.uploadBusinessPhotos(businessUserId, data);
+    const updatedBusiness = await storage.uploadBusinessPhotosWithCleanup(businessUserId, data);
     if (!updatedBusiness) {
       return res.status(404).json({ message: 'Negócio não encontrado' });
     }
@@ -303,6 +303,22 @@ router.get('/dashboard/business', async (req, res) => {
   } catch (error) {
     console.error('Get business by owner error:', error);
     res.status(500).json({ message: 'Erro interno do servidor' });
+  }
+});
+
+// Database cleanup endpoint (administrative)
+router.post('/admin/cleanup', async (req, res) => {
+  try {
+    console.log('Executando limpeza administrativa do banco de dados...');
+    await storage.runFullDatabaseCleanup();
+    
+    res.json({ 
+      success: true, 
+      message: 'Limpeza do banco de dados executada com sucesso'
+    });
+  } catch (error) {
+    console.error('Database cleanup error:', error);
+    res.status(500).json({ message: 'Erro ao executar limpeza do banco de dados' });
   }
 });
 
