@@ -391,4 +391,71 @@ router.put('/dashboard/amenities', async (req, res) => {
   }
 });
 
+// Extended business details endpoints for dashboard integration
+router.put('/dashboard/policies', async (req, res) => {
+  try {
+    const businessUserId = 1; // TODO: Extract from auth token
+    const policies = req.body;
+    
+    const business = await storage.getBusinessByOwnerId(businessUserId);
+    if (!business) {
+      return res.status(404).json({ message: 'Negócio não encontrado' });
+    }
+    
+    await storage.updateBusinessPolicies(business.id, policies);
+    
+    res.json({ 
+      success: true, 
+      message: 'Políticas atualizadas com sucesso!'
+    });
+  } catch (error) {
+    console.error('Update policies error:', error);
+    res.status(500).json({ message: 'Erro interno do servidor' });
+  }
+});
+
+router.put('/dashboard/faq', async (req, res) => {
+  try {
+    const businessUserId = 1; // TODO: Extract from auth token
+    const { faqs } = req.body;
+    
+    const business = await storage.getBusinessByOwnerId(businessUserId);
+    if (!business) {
+      return res.status(404).json({ message: 'Negócio não encontrado' });
+    }
+    
+    await storage.updateBusinessFaq(business.id, faqs);
+    
+    res.json({ 
+      success: true, 
+      message: 'FAQ atualizado com sucesso!'
+    });
+  } catch (error) {
+    console.error('Update FAQ error:', error);
+    res.status(500).json({ message: 'Erro interno do servidor' });
+  }
+});
+
+router.put('/dashboard/proprietor', async (req, res) => {
+  try {
+    const businessUserId = 1; // TODO: Extract from auth token
+    const hostInfo = req.body;
+    
+    const business = await storage.getBusinessByOwnerId(businessUserId);
+    if (!business) {
+      return res.status(404).json({ message: 'Negócio não encontrado' });
+    }
+    
+    await storage.updateBusinessProprietorInfo(business.id, hostInfo);
+    
+    res.json({ 
+      success: true, 
+      message: 'Informações do proprietário atualizadas com sucesso!'
+    });
+  } catch (error) {
+    console.error('Update proprietor info error:', error);
+    res.status(500).json({ message: 'Erro interno do servidor' });
+  }
+});
+
 export default router;

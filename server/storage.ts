@@ -10,6 +10,9 @@ import {
   businessMetrics,
   businessCategories,
   businessAmenities,
+  businessPolicies,
+  businessFaq,
+  businessProprietorInfo,
   type User,
   type Category,
   type Subcategory,
@@ -742,8 +745,47 @@ export class DatabaseStorage implements IStorage {
     try {
       console.log(`Storage: Searching for business with ID ${id}`);
       const result = await db.select().from(businesses).where(eq(businesses.id, id)).limit(1);
-      console.log(`Storage: Query result:`, result);
-      return result[0];
+      
+      if (!result[0]) return undefined;
+
+      // Get extended details
+      const [amenities, policies, faqs, hostInfo] = await Promise.all([
+        // Get amenities
+        db.select().from(businessAmenities).where(eq(businessAmenities.businessId, id)).catch(() => []),
+        // Get policies  
+        db.select().from(businessPolicies).where(eq(businessPolicies.businessId, id)).limit(1).catch(() => []),
+        // Get FAQs
+        db.select().from(businessFaq).where(eq(businessFaq.businessId, id)).catch(() => []),
+        // Get host info
+        db.select().from(businessProprietorInfo).where(eq(businessProprietorInfo.businessId, id)).limit(1).catch(() => [])
+      ]);
+
+      // Merge extended details into business object
+      const extendedBusiness = {
+        ...result[0],
+        amenities: amenities.map(a => a.name || ''),
+        policies: policies[0] ? {
+          agePolicy: policies[0].agePolicy,
+          cancellationPolicy: policies[0].cancellationPolicy,
+          houseRules: policies[0].houseRules,
+          safetyPolicy: policies[0].safetyPolicy
+        } : undefined,
+        faqs: faqs.map(f => ({
+          question: f.question || '',
+          answer: f.answer || ''
+        })),
+        hostInfo: hostInfo[0] ? {
+          name: hostInfo[0].name,
+          bio: hostInfo[0].bio,
+          experienceYears: hostInfo[0].experienceYears,
+          responseTime: hostInfo[0].responseTime,
+          responseRate: hostInfo[0].responseRate,
+          isSuperhostEligible: hostInfo[0].isSuperhostEligible
+        } : undefined
+      };
+
+      console.log(`Storage: Extended business data loaded for ${extendedBusiness.name}`);
+      return extendedBusiness;
     } catch (error) {
       console.error(`Storage: Error fetching business ${id}:`, error);
       throw error;
@@ -1513,6 +1555,77 @@ export class DatabaseStorage implements IStorage {
       }));
       
       await db.insert(businessAmenities).values(amenityData);
+    }
+  }
+
+  // Extended Business Data Methods
+  async updateBusinessPolicies(businessId: number, policies: any): Promise<void> {
+    try {
+      // Delete existing policies
+      await db.delete(businessPolicies).where(eq(businessPolicies.businessId, businessId));
+      
+      // Insert new policies if provided
+      if (policies && Object.keys(policies).length > 0) {
+        await db.insert(businessPolicies).values({
+          businessId,
+          agePolicy: policies.agePolicy || null,
+          cancellationPolicy: policies.cancellationPolicy || null,
+          houseRules: policies.houseRules || null,
+          safetyPolicy: policies.safetyPolicy || null,
+        });
+      }
+      console.log(`Business policies updated for business ${businessId}`);
+    } catch (error) {
+      console.error('Error updating business policies:', error);
+      throw error;
+    }
+  }
+
+  async updateBusinessFaq(businessId: number, faqs: Array<{question: string, answer: string}>): Promise<void> {
+    try {
+      // Delete existing FAQs
+      await db.delete(businessFaq).where(eq(businessFaq.businessId, businessId));
+      
+      // Insert new FAQs if provided
+      if (faqs && faqs.length > 0) {
+        const faqData = faqs.map((faq, index) => ({
+          businessId,
+          question: faq.question,
+          answer: faq.answer,
+          order: index,
+          isActive: true,
+        }));
+        await db.insert(businessFaq).values(faqData);
+      }
+      console.log(`Business FAQ updated for business ${businessId}, ${faqs?.length || 0} items`);
+    } catch (error) {
+      console.error('Error updating business FAQ:', error);
+      throw error;
+    }
+  }
+
+  async updateBusinessProprietorInfo(businessId: number, hostInfo: any): Promise<void> {
+    try {
+      // Delete existing proprietor info
+      await db.delete(businessProprietorInfo).where(eq(businessProprietorInfo.businessId, businessId));
+      
+      // Insert new proprietor info if provided
+      if (hostInfo && Object.keys(hostInfo).length > 0) {
+        await db.insert(businessProprietorInfo).values({
+          businessId,
+          name: hostInfo.name || null,
+          bio: hostInfo.bio || null,
+          experienceYears: hostInfo.experienceYears || 0,
+          responseTime: hostInfo.responseTime || null,
+          responseRate: hostInfo.responseRate || 100,
+          isSuperhostEligible: hostInfo.isSuperhostEligible || false,
+          profilePicture: hostInfo.profilePicture || null,
+        });
+      }
+      console.log(`Business proprietor info updated for business ${businessId}`);
+    } catch (error) {
+      console.error('Error updating business proprietor info:', error);
+      throw error;
     }
   }
 }

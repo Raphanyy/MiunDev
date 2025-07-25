@@ -141,6 +141,44 @@ export const businessAmenities = pgTable("business_amenities", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+// Business Policies table
+export const businessPolicies = pgTable("business_policies", {
+  id: serial("id").primaryKey(),
+  businessId: integer("business_id").references(() => businesses.id),
+  agePolicy: text("age_policy"),
+  cancellationPolicy: text("cancellation_policy"),
+  houseRules: text("house_rules"),
+  safetyPolicy: text("safety_policy"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Business FAQ table
+export const businessFaq = pgTable("business_faq", {
+  id: serial("id").primaryKey(),
+  businessId: integer("business_id").references(() => businesses.id),
+  question: text("question").notNull(),
+  answer: text("answer").notNull(),
+  order: integer("order").default(0),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Business Proprietor Info table
+export const businessProprietorInfo = pgTable("business_proprietor_info", {
+  id: serial("id").primaryKey(),
+  businessId: integer("business_id").references(() => businesses.id),
+  name: text("name"),
+  bio: text("bio"),
+  experienceYears: integer("experience_years").default(0),
+  responseTime: text("response_time"), // e.g., "1 hora"
+  responseRate: integer("response_rate").default(100), // percentage
+  isSuperhostEligible: boolean("is_superhost_eligible").default(false),
+  profilePicture: text("profile_picture"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 export const reviews = pgTable("reviews", {
   id: serial("id").primaryKey(),
   userId: integer("user_id").references(() => users.id),

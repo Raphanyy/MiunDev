@@ -295,22 +295,64 @@ export default function BusinessDashboard() {
   });
 
   // Extended details mutations
-  const updateExtendedDetailsMutation = useMutation({
-    mutationFn: async (data: any) => {
-      const response = await apiRequest('PUT', '/api/business/dashboard/extended-details', data);
+  const updatePoliciesMutation = useMutation({
+    mutationFn: async (policies: any) => {
+      const response = await apiRequest('PUT', '/api/business/dashboard/policies', policies);
       return response.json();
     },
     onSuccess: () => {
       toast({
         title: "Sucesso!",
-        description: "Detalhes estendidos atualizados com sucesso.",
+        description: "Políticas atualizadas com sucesso.",
       });
       queryClient.invalidateQueries({ queryKey: ['/api/business/dashboard/business'] });
     },
     onError: () => {
       toast({
         title: "Erro",
-        description: "Erro ao atualizar detalhes estendidos. Tente novamente.",
+        description: "Erro ao atualizar políticas. Tente novamente.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const updateFaqMutation = useMutation({
+    mutationFn: async (faqs: Array<{question: string, answer: string}>) => {
+      const response = await apiRequest('PUT', '/api/business/dashboard/faq', { faqs });
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Sucesso!",
+        description: "FAQ atualizado com sucesso.",
+      });
+      queryClient.invalidateQueries({ queryKey: ['/api/business/dashboard/business'] });
+    },
+    onError: () => {
+      toast({
+        title: "Erro",
+        description: "Erro ao atualizar FAQ. Tente novamente.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const updateProprietorMutation = useMutation({
+    mutationFn: async (hostInfo: any) => {
+      const response = await apiRequest('PUT', '/api/business/dashboard/proprietor', hostInfo);
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Sucesso!",
+        description: "Informações do proprietário atualizadas com sucesso.",
+      });
+      queryClient.invalidateQueries({ queryKey: ['/api/business/dashboard/business'] });
+    },
+    onError: () => {
+      toast({
+        title: "Erro",
+        description: "Erro ao atualizar informações do proprietário. Tente novamente.",
         variant: "destructive",
       });
     },
@@ -1731,10 +1773,10 @@ export default function BusinessDashboard() {
                   </div>
                   <Button 
                     className="premium-gradient text-white w-full"
-                    onClick={() => updateExtendedDetailsMutation.mutate({ policies: businessPolicies })}
-                    disabled={updateExtendedDetailsMutation.isPending}
+                    onClick={() => updatePoliciesMutation.mutate(businessPolicies)}
+                    disabled={updatePoliciesMutation.isPending}
                   >
-                    {updateExtendedDetailsMutation.isPending ? (
+                    {updatePoliciesMutation.isPending ? (
                       <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
                     ) : (
                       <Save className="w-4 h-4 mr-2" />
@@ -1807,10 +1849,10 @@ export default function BusinessDashboard() {
                   </Button>
                   <Button 
                     className="premium-gradient text-white w-full"
-                    onClick={() => updateExtendedDetailsMutation.mutate({ faqs: businessFaqs })}
-                    disabled={updateExtendedDetailsMutation.isPending}
+                    onClick={() => updateFaqMutation.mutate(businessFaqs)}
+                    disabled={updateFaqMutation.isPending}
                   >
-                    {updateExtendedDetailsMutation.isPending ? (
+                    {updateFaqMutation.isPending ? (
                       <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
                     ) : (
                       <Save className="w-4 h-4 mr-2" />
@@ -1893,10 +1935,10 @@ export default function BusinessDashboard() {
                   </div>
                   <Button 
                     className="premium-gradient text-white w-full"
-                    onClick={() => updateExtendedDetailsMutation.mutate({ hostInfo })}
-                    disabled={updateExtendedDetailsMutation.isPending}
+                    onClick={() => updateProprietorMutation.mutate(hostInfo)}
+                    disabled={updateProprietorMutation.isPending}
                   >
-                    {updateExtendedDetailsMutation.isPending ? (
+                    {updateProprietorMutation.isPending ? (
                       <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
                     ) : (
                       <Save className="w-4 h-4 mr-2" />
