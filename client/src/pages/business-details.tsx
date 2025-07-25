@@ -147,94 +147,101 @@ export default function BusinessDetails() {
 
   return (
     <div className="min-h-screen bg-miun-black text-white">
-      {/* Premium Hero Section */}
-      <div className="relative">
-        <div className="relative w-full aspect-[16/10] md:aspect-[16/8] overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/20"></div>
-          <img
-            src={businessDetails.photos[currentPhotoIndex]}
-            alt={`${business?.name} - Foto ${currentPhotoIndex + 1}`}
-            className="w-full h-full object-cover transition-all duration-500"
-            onError={(e) => {
-              (e.target as HTMLImageElement).src = "/api/placeholder/400/300?text=Imagem+Indisponível";
-            }}
-          />
-          
-          {/* Header Controls */}
-          <div className="absolute top-6 left-6 right-6 flex justify-between z-20">
-            <Button
-              onClick={handleBack}
-              variant="ghost"
-              size="icon"
-              className="bg-black/30 backdrop-blur-sm border-0 text-white hover:bg-black/50 rounded-full w-12 h-12"
-            >
-              <ArrowLeft className="w-5 h-5" />
-            </Button>
-            
-            <div className="flex gap-3">
-              <Button
-                onClick={handleShare}
-                variant="ghost"
-                size="icon"
-                className="bg-black/30 backdrop-blur-sm border-0 text-white hover:bg-black/50 rounded-full w-12 h-12"
-              >
-                <Share className="w-5 h-5" />
-              </Button>
-              <Button
-                onClick={handleToggleFavorite}
-                variant="ghost"
-                size="icon"
-                className="bg-black/30 backdrop-blur-sm border-0 text-white hover:bg-black/50 rounded-full w-12 h-12"
-              >
-                <Heart
-                  className={`w-5 h-5 ${
-                    isFavorited ? 'fill-orange-500 text-orange-500' : ''
-                  }`}
-                />
-              </Button>
-            </div>
-          </div>
+      {/* Header with Back Button */}
+      <div className="flex items-center justify-between p-4 border-b border-miun-border/30">
+        <Button
+          onClick={handleBack}
+          variant="ghost"
+          size="icon"
+          className="text-white hover:bg-miun-card/50 rounded-full"
+        >
+          <ArrowLeft className="w-5 h-5" />
+        </Button>
+        
+        <div className="flex gap-2">
+          <Button
+            onClick={handleShare}
+            variant="ghost"
+            size="icon"
+            className="text-white hover:bg-miun-card/50 rounded-full"
+          >
+            <Share className="w-4 h-4" />
+          </Button>
+          <Button
+            onClick={handleToggleFavorite}
+            variant="ghost"
+            size="icon"
+            className="text-white hover:bg-miun-card/50 rounded-full"
+          >
+            <Heart
+              className={`w-4 h-4 ${isFavorited ? 'fill-orange-500 text-orange-500' : ''}`}
+            />
+          </Button>
+        </div>
+      </div>
 
-          {/* Business Info Overlay */}
-          <div className="absolute bottom-0 left-0 right-0 p-6 z-10">
-            <div className="space-y-4">
-              {/* Name and Verification */}
-              <div className="flex items-center gap-3">
-                <h1 className="text-3xl md:text-4xl font-bold text-white drop-shadow-lg">
-                  {business?.name}
-                </h1>
-                {businessDetails.verified && (
-                  <div className="flex items-center bg-gradient-to-r from-blue-500/30 to-cyan-500/30 backdrop-blur-sm px-3 py-1 rounded-full border border-blue-400/40">
-                    <Shield className="w-4 h-4 text-blue-300 mr-1" />
-                    <span className="text-blue-300 text-sm font-medium">Verificado</span>
-                  </div>
-                )}
-              </div>
-
-              {/* Category and Rating */}
-              <div className="flex items-center gap-4 flex-wrap">
-                {business?.categoryName && (
-                  <div className="flex items-center bg-gradient-to-r from-[#FF5E3A]/30 to-[#FD2062]/30 backdrop-blur-sm px-3 py-1 rounded-full border border-orange-400/40">
-                    <Building className="w-4 h-4 text-orange-300 mr-2" />
-                    <span className="text-orange-300 text-sm font-medium">{business.categoryName}</span>
-                  </div>
-                )}
-                
-                <div className="flex items-center bg-black/40 backdrop-blur-sm px-3 py-1 rounded-full">
-                  <Star className="w-4 h-4 text-yellow-400 mr-1 fill-current" />
-                  <span className="text-white text-sm font-medium">
-                    {business?.rating ? Number(business.rating).toFixed(1) : '0.0'}
-                  </span>
-                  <span className="text-white/80 text-sm ml-1">
-                    ({reviews.length} avaliações)
+      {/* Compact Profile Content */}
+      <div className="p-4 max-w-lg mx-auto">
+        
+        {/* Photo Section - Thumbnail Style */}
+        <div className="relative mb-6">
+          <div className="flex gap-3">
+            {/* Main Photo Thumbnail */}
+            <div className="relative w-24 h-24 rounded-2xl overflow-hidden bg-miun-card/30 flex-shrink-0">
+              <img
+                src={businessDetails.photos[currentPhotoIndex]}
+                alt={business?.name}
+                className="w-full h-full object-cover"
+                onError={(e) => {
+                  (e.target as HTMLImageElement).src = "/api/placeholder/96/96?text=Foto";
+                }}
+              />
+              
+              {/* Photo count indicator */}
+              {businessDetails.photos.length > 1 && (
+                <div className="absolute bottom-1 right-1 bg-black/70 backdrop-blur-sm rounded-md px-1.5 py-0.5">
+                  <span className="text-white text-xs font-medium">
+                    {currentPhotoIndex + 1}/{businessDetails.photos.length}
                   </span>
                 </div>
+              )}
+            </div>
+            
+            {/* Business Info */}
+            <div className="flex-1 min-w-0">
+              <div className="flex items-start justify-between mb-2">
+                <div className="flex-1 min-w-0">
+                  <h1 className="text-xl font-bold text-white truncate">{business?.name}</h1>
+                  <div className="flex items-center gap-2 mt-1">
+                    {business?.categoryName && (
+                      <span className="px-2 py-0.5 rounded-lg bg-gradient-to-r from-[#FF5E3A]/20 to-[#FD2062]/20 text-orange-300 text-xs font-medium border border-orange-500/30">
+                        {business.categoryName}
+                      </span>
+                    )}
+                    {businessDetails.verified && (
+                      <span className="px-2 py-0.5 rounded-lg bg-blue-500/20 text-blue-300 text-xs font-medium border border-blue-400/30">
+                        ✓ Verificado
+                      </span>
+                    )}
+                  </div>
+                </div>
               </div>
-
+              
+              {/* Rating */}
+              <div className="flex items-center gap-1 mb-2">
+                <Star className="w-4 h-4 text-yellow-400 fill-current" />
+                <span className="text-white text-sm font-medium">
+                  {business?.rating ? Number(business.rating).toFixed(1) : '0.0'}
+                </span>
+                <span className="text-miun-text-secondary text-xs">
+                  ({reviews.length} avaliações)
+                </span>
+              </div>
+              
               {/* Location */}
-              <div className="flex items-center text-white/90">
-                <MapPin className="w-4 h-4 mr-2" />
-                <span className="text-sm">
+              <div className="flex items-center gap-1">
+                <MapPin className="w-3 h-3 text-miun-text-secondary flex-shrink-0" />
+                <span className="text-miun-text-secondary text-xs truncate">
                   {business?.neighborhood && business?.state 
                     ? `${business.neighborhood}, ${business.state}`
                     : business?.address || 'Localização não informada'
@@ -243,182 +250,177 @@ export default function BusinessDetails() {
               </div>
             </div>
           </div>
-
-          {/* Photo Navigation */}
+          
+          {/* Photo Navigation Dots */}
           {businessDetails.photos.length > 1 && (
-            <>
-              <button
-                onClick={prevPhoto}
-                className="absolute left-4 top-1/2 transform -translate-y-1/2 bg-black/30 backdrop-blur-sm text-white hover:bg-black/50 rounded-full w-10 h-10 flex items-center justify-center transition-all"
-              >
-                <ChevronLeft className="w-5 h-5" />
-              </button>
-              <button
-                onClick={nextPhoto}
-                className="absolute right-4 top-1/2 transform -translate-y-1/2 bg-black/30 backdrop-blur-sm text-white hover:bg-black/50 rounded-full w-10 h-10 flex items-center justify-center transition-all"
-              >
-                <ChevronRight className="w-5 h-5" />
-              </button>
-
-              {/* Photo Indicators */}
-              <div className="absolute bottom-24 left-1/2 transform -translate-x-1/2 flex gap-2">
-                {businessDetails.photos.map((_, index) => (
-                  <button
-                    key={index}
-                    onClick={() => setCurrentPhotoIndex(index)}
-                    className={`w-2 h-2 rounded-full transition-all ${
-                      index === currentPhotoIndex ? 'bg-white' : 'bg-white/40'
-                    }`}
-                  />
-                ))}
-              </div>
-            </>
+            <div className="flex justify-center gap-1 mt-3">
+              {businessDetails.photos.map((_, index) => (
+                <button
+                  key={index}
+                  onClick={() => setCurrentPhotoIndex(index)}
+                  className={`w-1.5 h-1.5 rounded-full transition-all ${
+                    index === currentPhotoIndex ? 'bg-orange-500' : 'bg-miun-text-secondary/40'
+                  }`}
+                />
+              ))}
+            </div>
           )}
         </div>
-      </div>
 
-      {/* Compact Content Section */}
-      <div className="px-4 sm:px-6 lg:px-8 py-6">
-        <div className="max-w-4xl mx-auto space-y-6">
+        {/* Description */}
+        {business?.description && (
+          <div className="mb-6">
+            <p className="text-miun-text-secondary text-sm leading-relaxed">
+              {business.description}
+            </p>
+          </div>
+        )}
+
+        {/* Quick Actions - Compact Grid */}
+        <div className="grid grid-cols-2 gap-3 mb-6">
+          <Button 
+            onClick={handleGetDirections}
+            className="bg-gradient-to-r from-[#FF5E3A] to-[#FD2062] text-white font-medium py-3 rounded-xl"
+          >
+            <Navigation className="w-4 h-4 mr-2" />
+            Direções
+          </Button>
           
-          {/* Quick Actions */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+          {business?.phone ? (
             <Button 
-              onClick={handleGetDirections}
-              className="bg-gradient-to-r from-miun-card/80 to-miun-card/40 border border-miun-border/50 hover:border-orange-500/30 text-white backdrop-blur-xl flex items-center justify-center gap-2 py-3"
+              onClick={() => window.open(`tel:${business?.phone}`, '_self')}
+              className="bg-miun-card/80 border border-miun-border/50 text-white font-medium py-3 rounded-xl hover:border-green-500/50"
             >
-              <Navigation className="w-4 h-4" />
-              <span className="text-sm">Direções</span>
+              <Phone className="w-4 h-4 mr-2" />
+              Ligar
             </Button>
-            
-            {business?.phone && (
-              <Button 
-                onClick={() => window.open(`tel:${business?.phone}`, '_self')}
-                className="bg-gradient-to-r from-miun-card/80 to-miun-card/40 border border-miun-border/50 hover:border-green-500/30 text-white backdrop-blur-xl flex items-center justify-center gap-2 py-3"
-              >
-                <Phone className="w-4 h-4" />
-                <span className="text-sm">Ligar</span>
-              </Button>
-            )}
-            
-            {businessDetails.instagram && (
-              <Button 
-                onClick={() => window.open(`https://instagram.com/${businessDetails.instagram}`, '_blank')}
-                className="bg-gradient-to-r from-miun-card/80 to-miun-card/40 border border-miun-border/50 hover:border-pink-500/30 text-white backdrop-blur-xl flex items-center justify-center gap-2 py-3"
-              >
-                <Instagram className="w-4 h-4" />
-                <span className="text-sm">Instagram</span>
-              </Button>
-            )}
-            
+          ) : (
             <Button 
               onClick={handleShare}
-              className="bg-gradient-to-r from-miun-card/80 to-miun-card/40 border border-miun-border/50 hover:border-blue-500/30 text-white backdrop-blur-xl flex items-center justify-center gap-2 py-3"
+              className="bg-miun-card/80 border border-miun-border/50 text-white font-medium py-3 rounded-xl hover:border-blue-500/50"
             >
-              <Share className="w-4 h-4" />
-              <span className="text-sm">Compartilhar</span>
+              <Share className="w-4 h-4 mr-2" />
+              Compartilhar
             </Button>
+          )}
+        </div>
+
+        {/* Compact Info Cards */}
+        <div className="space-y-4">
+          
+          {/* Contact Info */}
+          <div className="bg-gradient-to-br from-miun-card/60 to-miun-card/30 backdrop-blur-xl rounded-xl p-4 border border-miun-border/30">
+            <h3 className="text-white font-semibold mb-3 text-sm">Contato</h3>
+            <div className="space-y-2">
+              
+              {business?.phone && (
+                <div className="flex items-center gap-3">
+                  <div className="w-6 h-6 rounded-lg bg-green-500/20 flex items-center justify-center flex-shrink-0">
+                    <Phone className="w-3 h-3 text-green-400" />
+                  </div>
+                  <span className="text-white text-xs font-medium">{business.phone}</span>
+                </div>
+              )}
+
+              {businessDetails.email && (
+                <div className="flex items-center gap-3">
+                  <div className="w-6 h-6 rounded-lg bg-blue-500/20 flex items-center justify-center flex-shrink-0">
+                    <Mail className="w-3 h-3 text-blue-400" />
+                  </div>
+                  <span className="text-white text-xs font-medium truncate">{businessDetails.email}</span>
+                </div>
+              )}
+
+              {businessDetails.instagram && (
+                <div className="flex items-center gap-3">
+                  <div className="w-6 h-6 rounded-lg bg-pink-500/20 flex items-center justify-center flex-shrink-0">
+                    <Instagram className="w-3 h-3 text-pink-400" />
+                  </div>
+                  <button 
+                    onClick={() => window.open(`https://instagram.com/${businessDetails.instagram}`, '_blank')}
+                    className="text-pink-400 text-xs font-medium hover:underline truncate"
+                  >
+                    {businessDetails.instagram}
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
 
-          {/* Description */}
-          {business?.description && (
-            <div className="bg-gradient-to-br from-miun-card/80 to-miun-card/40 backdrop-blur-xl rounded-xl p-6 border border-miun-border/50">
-              <h3 className="text-lg font-semibold mb-3 gradient-text">Sobre o estabelecimento</h3>
-              <p className="text-miun-text-secondary leading-relaxed">
-                {business.description}
-              </p>
+          {/* Business Details */}
+          <div className="bg-gradient-to-br from-miun-card/60 to-miun-card/30 backdrop-blur-xl rounded-xl p-4 border border-miun-border/30">
+            <h3 className="text-white font-semibold mb-3 text-sm">Detalhes</h3>
+            <div className="space-y-2">
+              
+              <div className="flex items-center gap-3">
+                <div className="w-6 h-6 rounded-lg bg-purple-500/20 flex items-center justify-center flex-shrink-0">
+                  <MapPin className="w-3 h-3 text-purple-400" />
+                </div>
+                <span className="text-miun-text-secondary text-xs leading-relaxed">
+                  {businessDetails.detailedAddress || 'Endereço não informado'}
+                </span>
+              </div>
+
+              {businessDetails.workingHours && (
+                <div className="flex items-center gap-3">
+                  <div className="w-6 h-6 rounded-lg bg-orange-500/20 flex items-center justify-center flex-shrink-0">
+                    <Clock className="w-3 h-3 text-orange-400" />
+                  </div>
+                  <span className="text-white text-xs font-medium">{businessDetails.workingHours}</span>
+                </div>
+              )}
+
+              {businessDetails.priceRange && (
+                <div className="flex items-center gap-3">
+                  <div className="w-6 h-6 rounded-lg bg-yellow-500/20 flex items-center justify-center flex-shrink-0">
+                    <DollarSign className="w-3 h-3 text-yellow-400" />
+                  </div>
+                  <span className="text-white text-xs font-medium">{businessDetails.priceRange}</span>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Reviews Summary */}
+          {reviews.length > 0 ? (
+            <div className="bg-gradient-to-br from-miun-card/60 to-miun-card/30 backdrop-blur-xl rounded-xl p-4 border border-miun-border/30">
+              <h3 className="text-white font-semibold mb-3 text-sm">Avaliações recentes</h3>
+              <div className="space-y-3">
+                {reviews.slice(0, 2).map((review) => (
+                  <div key={review.id} className="flex gap-3">
+                    <div className="w-6 h-6 bg-gradient-to-r from-orange-500 to-pink-500 rounded-full flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
+                      {(review.userName || 'U')[0].toUpperCase()}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 mb-1">
+                        <span className="text-white text-xs font-medium truncate">
+                          {review.userName || 'Usuário'}
+                        </span>
+                        <div className="flex items-center gap-1">
+                          <Star className="w-3 h-3 text-orange-500 fill-current" />
+                          <span className="text-orange-500 text-xs">{review.rating}</span>
+                        </div>
+                      </div>
+                      {review.comment && (
+                        <p className="text-miun-text-secondary text-xs leading-relaxed line-clamp-2">
+                          {review.comment}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div className="bg-gradient-to-br from-miun-card/60 to-miun-card/30 backdrop-blur-xl rounded-xl p-4 border border-miun-border/30 text-center">
+              <Star className="w-8 h-8 text-miun-text-secondary mx-auto mb-2" />
+              <p className="text-miun-text-secondary text-xs">Seja o primeiro a avaliar!</p>
             </div>
           )}
-
-          {/* Compact Info Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            
-            {/* Contact & Hours */}
-            <div className="bg-gradient-to-br from-miun-card/80 to-miun-card/40 backdrop-blur-xl rounded-xl p-6 border border-miun-border/50">
-              <h3 className="text-lg font-semibold mb-4 gradient-text">Contato & Horário</h3>
-              <div className="space-y-3">
-                
-                {business?.phone && (
-                  <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-lg bg-green-500/20 flex items-center justify-center">
-                      <Phone className="w-4 h-4 text-green-400" />
-                    </div>
-                    <div>
-                      <p className="text-white text-sm font-medium">{business.phone}</p>
-                      <p className="text-miun-text-secondary text-xs">Telefone</p>
-                    </div>
-                  </div>
-                )}
-
-                {businessDetails.email && (
-                  <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-lg bg-blue-500/20 flex items-center justify-center">
-                      <Mail className="w-4 h-4 text-blue-400" />
-                    </div>
-                    <div>
-                      <p className="text-white text-sm font-medium">{businessDetails.email}</p>
-                      <p className="text-miun-text-secondary text-xs">E-mail</p>
-                    </div>
-                  </div>
-                )}
-
-                {businessDetails.workingHours && (
-                  <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-lg bg-orange-500/20 flex items-center justify-center">
-                      <Clock className="w-4 h-4 text-orange-400" />
-                    </div>
-                    <div>
-                      <p className="text-white text-sm font-medium">{businessDetails.workingHours}</p>
-                      <p className="text-miun-text-secondary text-xs">Horário de funcionamento</p>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Location & Price */}
-            <div className="bg-gradient-to-br from-miun-card/80 to-miun-card/40 backdrop-blur-xl rounded-xl p-6 border border-miun-border/50">
-              <h3 className="text-lg font-semibold mb-4 gradient-text">Localização & Preço</h3>
-              <div className="space-y-3">
-                
-                <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-purple-500/20 flex items-center justify-center">
-                    <MapPin className="w-4 h-4 text-purple-400" />
-                  </div>
-                  <div>
-                    <p className="text-white text-sm font-medium">
-                      {businessDetails.detailedAddress || 'Endereço não informado'}
-                    </p>
-                    <p className="text-miun-text-secondary text-xs">Endereço completo</p>
-                  </div>
-                </div>
-
-                {businessDetails.priceRange && (
-                  <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-lg bg-yellow-500/20 flex items-center justify-center">
-                      <DollarSign className="w-4 h-4 text-yellow-400" />
-                    </div>
-                    <div>
-                      <p className="text-white text-sm font-medium">{businessDetails.priceRange}</p>
-                      <p className="text-miun-text-secondary text-xs">Faixa de preço</p>
-                    </div>
-                  </div>
-                )}
-
-                <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-red-500/20 flex items-center justify-center">
-                    <Eye className="w-4 h-4 text-red-400" />
-                  </div>
-                  <div>
-                    <p className="text-white text-sm font-medium">{reviews.length} pessoas avaliaram</p>
-                    <p className="text-miun-text-secondary text-xs">Engajamento</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
         </div>
+        
+        {/* Bottom Spacing for Mobile Navigation */}
+        <div className="h-20"></div>
       </div>
 
       <BottomNavigation />
