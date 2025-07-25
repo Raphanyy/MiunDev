@@ -36,7 +36,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { useLocation } from 'wouter';
-import { Business, Review } from '@shared/schema';
+import { Business, Review, ReviewWithUser } from '@shared/schema';
+import { ReviewForm } from '@/components/review-form';
 
 export default function BusinessDetails() {
   const params = useParams();
@@ -46,6 +47,7 @@ export default function BusinessDetails() {
   const [isFavorited, setIsFavorited] = useState(false);
   const [showAllReviews, setShowAllReviews] = useState(false);
   const [currentPhotoIndex, setCurrentPhotoIndex] = useState(0);
+  const [showReviewForm, setShowReviewForm] = useState(false);
 
   // Fetch business details
   const { data: business, isLoading } = useQuery<Business & { categoryName?: string; distance?: number }>({
@@ -54,8 +56,8 @@ export default function BusinessDetails() {
   });
 
   // Fetch business reviews
-  const { data: reviews = [] } = useQuery<(Review & { userName?: string })[]>({
-    queryKey: ['/api/businesses', businessId, 'reviews'],
+  const { data: reviews = [] } = useQuery<ReviewWithUser[]>({
+    queryKey: [`/api/businesses/${businessId}/reviews`],
     enabled: !isNaN(businessId),
   });
 
@@ -411,48 +413,98 @@ export default function BusinessDetails() {
             </div>
           </div>
 
-          {/* Reviews Summary */}
-          {reviews.length > 0 ? (
-            <div className="bg-gradient-to-br from-miun-card/60 to-miun-card/30 backdrop-blur-xl rounded-xl p-4 border border-miun-border/30 hover:border-miun-border/50 transition-all duration-300 group">
-              <div className="flex items-center gap-2 mb-3">
-                <div className="w-2 h-2 bg-gradient-to-r from-[#FF5E3A] to-[#FD2062] rounded-full"></div>
-                <h3 className="text-white font-semibold text-sm group-hover:text-orange-200 transition-colors">Avaliações recentes</h3>
-              </div>
-              <div className="space-y-3">
-                {reviews.slice(0, 2).map((review) => (
-                  <div key={review.id} className="flex gap-3">
-                    <div className="w-6 h-6 bg-gradient-to-r from-orange-500 to-pink-500 rounded-full flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
-                      {(review.userName || 'U')[0].toUpperCase()}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 mb-1">
-                        <span className="text-white text-xs font-medium truncate">
-                          {review.userName || 'Usuário'}
-                        </span>
-                        <div className="flex items-center gap-1">
-                          <Star className="w-3 h-3 text-orange-500 fill-current" />
-                          <span className="text-orange-500 text-xs">{review.rating}</span>
-                        </div>
-                      </div>
-                      {review.comment && (
-                        <p className="text-miun-text-secondary text-xs leading-relaxed line-clamp-2">
-                          {review.comment}
-                        </p>
-                      )}
-                    </div>
+          {/* Reviews Section */}
+          <div className="space-y-4">
+            {/* Add Review Button for logged in users */}
+            {!showReviewForm && (
+              <div className="bg-gradient-to-br from-miun-card/60 to-miun-card/30 backdrop-blur-xl rounded-xl p-4 border border-miun-border/30 hover:border-miun-border/50 transition-all duration-300">
+                <button
+                  onClick={() => setShowReviewForm(true)}
+                  className="w-full flex items-center justify-center gap-3 text-white hover:text-orange-200 transition-colors py-2"
+                >
+                  <div className="w-8 h-8 bg-gradient-to-r from-orange-500/20 to-pink-500/20 rounded-full flex items-center justify-center">
+                    <Star className="w-4 h-4 text-orange-400" />
                   </div>
-                ))}
+                  <span className="font-medium">Avaliar este negócio</span>
+                </button>
               </div>
-            </div>
-          ) : (
-            <div className="bg-gradient-to-br from-miun-card/60 to-miun-card/30 backdrop-blur-xl rounded-xl p-4 border border-miun-border/30 hover:border-miun-border/50 transition-all duration-300 text-center group">
-              <div className="w-12 h-12 bg-gradient-to-r from-orange-500/20 to-pink-500/20 rounded-full flex items-center justify-center mx-auto mb-3">
-                <Star className="w-6 h-6 text-orange-400" />
+            )}
+
+            {/* Review Form */}
+            {showReviewForm && (
+              <ReviewForm
+                businessId={business?.id!}
+                onSuccess={() => setShowReviewForm(false)}
+                onCancel={() => setShowReviewForm(false)}
+              />
+            )}
+
+            {/* Reviews List */}
+            {reviews.length > 0 ? (
+              <div className="bg-gradient-to-br from-miun-card/60 to-miun-card/30 backdrop-blur-xl rounded-xl p-4 border border-miun-border/30 hover:border-miun-border/50 transition-all duration-300 group">
+                <div className="flex items-center gap-2 mb-3">
+                  <div className="w-2 h-2 bg-gradient-to-r from-[#FF5E3A] to-[#FD2062] rounded-full"></div>
+                  <h3 className="text-white font-semibold text-sm group-hover:text-orange-200 transition-colors">
+                    Avaliações ({reviews.length})
+                  </h3>
+                </div>
+                <div className="space-y-3">
+                  {reviews.slice(0, showAllReviews ? reviews.length : 3).map((review) => (
+                    <div key={review.id} className="flex gap-3">
+                      <div className="w-8 h-8 bg-gradient-to-r from-orange-500 to-pink-500 rounded-full flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
+                        {(review.userName || 'U')[0].toUpperCase()}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2 mb-1">
+                          <span className="text-white text-xs font-medium truncate">
+                            {review.userName || 'Usuário'}
+                          </span>
+                          <div className="flex items-center gap-1">
+                            {[...Array(5)].map((_, i) => (
+                              <Star
+                                key={i}
+                                className={`w-3 h-3 ${
+                                  i < review.rating
+                                    ? "text-orange-500 fill-current"
+                                    : "text-miun-text-secondary/30"
+                                }`}
+                              />
+                            ))}
+                          </div>
+                          <span className="text-miun-text-secondary/60 text-xs">
+                            {review.createdAt ? new Date(review.createdAt).toLocaleDateString('pt-BR') : ''}
+                          </span>
+                        </div>
+                        {review.comment && (
+                          <p className="text-miun-text-secondary text-xs leading-relaxed">
+                            {review.comment}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                
+                {/* Show More/Less Button */}
+                {reviews.length > 3 && (
+                  <button
+                    onClick={() => setShowAllReviews(!showAllReviews)}
+                    className="w-full mt-3 pt-3 border-t border-miun-border/20 text-orange-400 hover:text-orange-300 text-xs font-medium transition-colors"
+                  >
+                    {showAllReviews ? 'Ver menos' : `Ver todas (${reviews.length})`}
+                  </button>
+                )}
               </div>
-              <p className="text-miun-text-secondary text-xs group-hover:text-white/80 transition-colors">Seja o primeiro a avaliar!</p>
-              <p className="text-miun-text-secondary/60 text-xs mt-1">Compartilhe sua experiência</p>
-            </div>
-          )}
+            ) : (
+              <div className="bg-gradient-to-br from-miun-card/60 to-miun-card/30 backdrop-blur-xl rounded-xl p-4 border border-miun-border/30 hover:border-miun-border/50 transition-all duration-300 text-center group">
+                <div className="w-12 h-12 bg-gradient-to-r from-orange-500/20 to-pink-500/20 rounded-full flex items-center justify-center mx-auto mb-3">
+                  <Star className="w-6 h-6 text-orange-400" />
+                </div>
+                <p className="text-miun-text-secondary text-xs group-hover:text-white/80 transition-colors">Ainda não há avaliações</p>
+                <p className="text-miun-text-secondary/60 text-xs mt-1">Seja o primeiro a compartilhar sua experiência!</p>
+              </div>
+            )}
+          </div>
         </div>
         
         {/* Bottom Spacing for Mobile Navigation */}

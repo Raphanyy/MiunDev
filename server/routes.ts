@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertBusinessSchema, insertCategorySchema, insertSubcategorySchema, insertFavoriteSchema, insertReviewSchema } from "@shared/schema";
+import { insertBusinessSchema, insertCategorySchema, insertSubcategorySchema, insertFavoriteSchema, insertReviewSchema, createReviewSchema } from "@shared/schema";
 import authRoutes from "./routes/auth";
 import profileRoutes from "./routes/profile";
 import uploadRoutes from "./routes/upload";
@@ -193,17 +193,63 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const reviews = await storage.getBusinessReviews(businessId);
       res.json(reviews);
     } catch (error) {
+      console.error("Error fetching reviews:", error);
       res.status(500).json({ message: "Failed to fetch reviews" });
     }
   });
 
-  app.post("/api/reviews", async (req, res) => {
+  app.post("/api/businesses/:id/reviews", async (req, res) => {
     try {
-      const validatedData = insertReviewSchema.parse(req.body);
-      const review = await storage.createReview(validatedData);
+      const businessId = parseInt(req.params.id);
+      if (isNaN(businessId)) {
+        return res.status(400).json({ message: "Invalid business ID" });
+      }
+
+      // Get user ID from token
+      const authHeader = req.headers.authorization;
+      if (!authHeader || !authHeader.startsWith('Bearer ')) {
+        return res.status(401).json({ message: "Token de autenticação necessário" });
+      }
+
+      const token = authHeader.substring(7);
+      const jwt = await import('jsonwebtoken');
+      
+      let decoded: any;
+      try {
+        decoded = jwt.verify(token, process.env.JWT_SECRET || 'your-secret-key');
+      } catch (error) {
+        return res.status(401).json({ message: "Token inválido" });
+      }
+
+      const userId = decoded.userId;
+
+      // Check if user already reviewed this business
+      const existingReview = await storage.getUserReview(userId, businessId);
+      if (existingReview) {
+        return res.status(400).json({ message: "Você já avaliou este negócio" });
+      }
+
+      // Validate review data
+      const reviewData = createReviewSchema.parse({
+        ...req.body,
+        businessId,
+      });
+
+      const insertData = {
+        userId,
+        businessId,
+        rating: reviewData.rating,
+        comment: reviewData.comment || null,
+      };
+
+      const review = await storage.createReview(insertData);
       res.status(201).json(review);
     } catch (error) {
-      res.status(400).json({ message: "Invalid review data" });
+      console.error("Error creating review:", error);
+      if (error instanceof Error && error.name === 'ZodError') {
+        return res.status(400).json({ message: "Dados de avaliação inválidos" });
+      }
+      res.status(500).json({ message: "Failed to create review" });
     }
   });
 

@@ -73,8 +73,9 @@ export interface IStorage {
   isFavorited(userId: number, businessId: number): Promise<boolean>;
 
   // Reviews
-  getBusinessReviews(businessId: number): Promise<Review[]>;
+  getBusinessReviews(businessId: number): Promise<ReviewWithUser[]>;
   createReview(review: InsertReview): Promise<Review>;
+  getUserReview(userId: number, businessId: number): Promise<Review | undefined>;
 
   // User Categories
   getUserCategories(userId: number): Promise<Category[]>;
@@ -812,13 +813,62 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Reviews
-  async getBusinessReviews(businessId: number): Promise<Review[]> {
-    return await db.select().from(reviews).where(eq(reviews.businessId, businessId));
+  async getBusinessReviews(businessId: number): Promise<ReviewWithUser[]> {
+    const result = await db.select({
+      id: reviews.id,
+      userId: reviews.userId,
+      businessId: reviews.businessId,
+      rating: reviews.rating,
+      comment: reviews.comment,
+      createdAt: reviews.createdAt,
+      userName: users.username,
+      userProfilePicture: users.profilePicture
+    })
+    .from(reviews)
+    .innerJoin(users, eq(reviews.userId, users.id))
+    .where(eq(reviews.businessId, businessId))
+    .orderBy(desc(reviews.createdAt));
+    
+    return result;
   }
 
   async createReview(review: InsertReview): Promise<Review> {
     const result = await db.insert(reviews).values(review).returning();
+    
+    // Update business rating and review count
+    await this.updateBusinessRating(review.businessId!);
+    
     return result[0];
+  }
+
+  async getUserReview(userId: number, businessId: number): Promise<Review | undefined> {
+    const result = await db.select().from(reviews)
+      .where(and(eq(reviews.userId, userId), eq(reviews.businessId, businessId)))
+      .limit(1);
+    return result[0];
+  }
+
+  private async updateBusinessRating(businessId: number): Promise<void> {
+    // Calculate new average rating and review count
+    const reviewStats = await db.select({
+      averageRating: sql<number>`AVG(${reviews.rating})`,
+      reviewCount: sql<number>`COUNT(*)`
+    })
+    .from(reviews)
+    .where(eq(reviews.businessId, businessId));
+    
+    if (reviewStats[0]) {
+      const avgRating = reviewStats[0].averageRating;
+      const count = reviewStats[0].reviewCount;
+      
+      await db.update(businesses)
+        .set({
+          rating: avgRating ? avgRating.toFixed(2) : "0",
+          reviewCount: count || 0,
+          updatedAt: new Date()
+        })
+        .where(eq(businesses.id, businessId));
+    }
   }
 
   // User Categories

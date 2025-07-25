@@ -132,6 +132,17 @@ export const insertUserSchema = createInsertSchema(users).omit({
   createdAt: true,
 });
 
+export const insertReviewSchema = createInsertSchema(reviews).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const createReviewSchema = z.object({
+  businessId: z.number().int().positive("ID do negócio é obrigatório"),
+  rating: z.number().int().min(1, "Avaliação deve ser de pelo menos 1 estrela").max(5, "Avaliação deve ser de no máximo 5 estrelas"),
+  comment: z.string().max(500, "Comentário deve ter no máximo 500 caracteres").optional(),
+});
+
 // Auth schemas
 export const registerSchema = z.object({
   username: z.string().min(3, "Nome de usuário deve ter pelo menos 3 caracteres"),
@@ -194,11 +205,6 @@ export const insertBusinessSchema = createInsertSchema(businesses).omit({
 });
 
 export const insertFavoriteSchema = createInsertSchema(favorites).omit({
-  id: true,
-  createdAt: true,
-});
-
-export const insertReviewSchema = createInsertSchema(reviews).omit({
   id: true,
   createdAt: true,
 });
@@ -305,3 +311,12 @@ export type UpdateBusinessCategoriesData = z.infer<typeof updateBusinessCategori
 export type UpdateBusinessLocationData = z.infer<typeof updateBusinessLocationSchema>;
 export type UpdateBusinessDetailsData = z.infer<typeof updateBusinessDetailsSchema>;
 export type BusinessPhotoUploadData = z.infer<typeof businessPhotoUploadSchema>;
+
+export type InsertReview = typeof reviews.$inferInsert;
+export type Review = typeof reviews.$inferSelect;
+
+// Enhanced review type with user information
+export type ReviewWithUser = Review & {
+  userName: string;
+  userProfilePicture?: string;
+};
