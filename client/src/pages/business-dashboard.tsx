@@ -39,7 +39,11 @@ import {
   CreditCard,
   Plus,
   Trash2,
-  ExternalLink
+  ExternalLink,
+  Tag,
+  Check,
+  X,
+  Save
 } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -984,6 +988,79 @@ export default function BusinessDashboard() {
                 </CardContent>
               </Card>
 
+              <Card className="bg-miun-card border-miun-border">
+                <CardHeader>
+                  <CardTitle className="text-white flex items-center">
+                    <Tag className="w-5 h-5 mr-2 text-miun-pink" />
+                    Categorias do Negócio
+                  </CardTitle>
+                  <CardDescription className="text-miun-text-secondary">
+                    Selecione as categorias que melhor representam seu negócio
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    {/* Main Categories */}
+                    {[
+                      { id: 1, name: "Comida & Bebida", icon: "🍴", selected: true },
+                      { id: 2, name: "Saúde & Bem-estar", icon: "🏥", selected: false },
+                      { id: 3, name: "Hotéis & Hospedagem", icon: "🏨", selected: false },
+                      { id: 4, name: "Lazer & Entretenimento", icon: "🎭", selected: false },
+                      { id: 5, name: "Esportes & Fitness", icon: "⚽", selected: false },
+                      { id: 6, name: "Serviços", icon: "🔧", selected: false }
+                    ].map((category) => (
+                      <div 
+                        key={category.id}
+                        className={`p-3 rounded-lg border cursor-pointer transition-all ${
+                          category.selected 
+                            ? 'border-miun-orange bg-miun-orange/10' 
+                            : 'border-miun-border hover:border-miun-orange/50'
+                        }`}
+                      >
+                        <div className="flex items-center space-x-3">
+                          <span className="text-xl">{category.icon}</span>
+                          <div className="flex-1">
+                            <h4 className="text-white font-medium text-sm">
+                              {category.name}
+                            </h4>
+                          </div>
+                          <div className={`w-4 h-4 rounded border-2 ${
+                            category.selected 
+                              ? 'bg-miun-orange border-miun-orange' 
+                              : 'border-miun-border'
+                          }`}>
+                            {category.selected && (
+                              <Check className="w-3 h-3 text-white m-0.5" />
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  
+                  <div className="pt-4 border-t border-miun-border">
+                    <div className="flex items-center justify-between mb-3">
+                      <p className="text-sm text-white">Categorias Selecionadas</p>
+                      <span className="text-xs text-miun-text-secondary">1 de 6</span>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      <div className="inline-flex items-center px-3 py-1 rounded-full bg-miun-orange/20 border border-miun-orange text-miun-orange text-sm">
+                        🍴 Comida & Bebida
+                        <X className="w-3 h-3 ml-2 cursor-pointer hover:text-white" />
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <Button className="premium-gradient text-white w-full">
+                    <Save className="w-4 h-4 mr-2" />
+                    Salvar Categorias
+                  </Button>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Location Card - moved to new row */}
+            <div className="grid grid-cols-1 gap-6">
               <Card className="bg-miun-card border-miun-border">
                 <CardHeader>
                   <CardTitle className="text-white flex items-center">
