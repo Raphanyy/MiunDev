@@ -190,7 +190,7 @@ export default function BusinessDetails() {
             <img
               src={businessDetails.photos[currentPhotoIndex]}
               alt={business?.name}
-              className="w-full h-full object-cover"
+              className="w-full h-full object-contain bg-miun-black/50"
               onError={(e) => {
                 (e.target as HTMLImageElement).src = "/api/placeholder/400/192?text=Foto+do+Estabelecimento";
               }}
