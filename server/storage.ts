@@ -1444,19 +1444,6 @@ export class DatabaseStorage implements IStorage {
     return result;
   }
 
-  async getBusinessProprietorInfo(businessId: number): Promise<any> {
-    try {
-      const result = await db.select()
-        .from(businessProprietorInfo)
-        .where(eq(businessProprietorInfo.businessId, businessId))
-        .limit(1);
-      return result[0] || null;
-    } catch (error) {
-      console.error('Error getting proprietor info:', error);
-      return null;
-    }
-  }
-
   async updateBusinessProprietorInfo(businessId: number, hostInfo: any): Promise<void> {
     try {
       // Delete existing proprietor info
