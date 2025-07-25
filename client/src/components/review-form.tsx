@@ -54,6 +54,7 @@ export function ReviewForm({ businessId, onSuccess, onCancel, existingReview }: 
       // Invalidate reviews cache
       queryClient.invalidateQueries({ queryKey: [`/api/businesses/${businessId}/reviews`] });
       queryClient.invalidateQueries({ queryKey: [`/api/businesses/${businessId}`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/reviews/user`, businessId] });
       
       if (onSuccess) onSuccess();
     },
@@ -90,6 +91,7 @@ export function ReviewForm({ businessId, onSuccess, onCancel, existingReview }: 
       // Refresh data
       queryClient.invalidateQueries({ queryKey: [`/api/businesses/${businessId}/reviews`] });
       queryClient.invalidateQueries({ queryKey: [`/api/businesses/${businessId}`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/reviews/user`, businessId] });
       
       if (onSuccess) onSuccess();
     },
