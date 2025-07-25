@@ -43,7 +43,8 @@ import {
   Tag,
   Check,
   X,
-  Save
+  Save,
+  RefreshCcw
 } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -64,6 +65,44 @@ import type { BusinessUser, BusinessMetrics, Business } from '@shared/schema';
 
 export default function BusinessDashboard() {
   const [activeTab, setActiveTab] = useState('overview');
+
+  // Function to refresh data when switching tabs
+  const handleTabChange = (tabValue: string) => {
+    setActiveTab(tabValue);
+    
+    // Invalidate and refetch relevant queries based on the tab
+    switch (tabValue) {
+      case 'overview':
+        queryClient.invalidateQueries({ queryKey: ['/api/business/metrics'] });
+        queryClient.invalidateQueries({ queryKey: ['/api/business/profile'] });
+        break;
+      case 'business':
+        queryClient.invalidateQueries({ queryKey: ['/api/business/dashboard/business'] });
+        queryClient.invalidateQueries({ queryKey: ['/api/business/dashboard/categories'] });
+        queryClient.invalidateQueries({ queryKey: ['/api/categories'] });
+        break;
+      case 'promotion':
+        queryClient.invalidateQueries({ queryKey: ['/api/business/metrics'] });
+        break;
+      case 'events':
+        // Future: invalidate events queries
+        break;
+      case 'settings':
+        queryClient.invalidateQueries({ queryKey: ['/api/business/profile'] });
+        break;
+      default:
+        break;
+    }
+  };
+
+  // Manual refresh function for current tab
+  const refreshCurrentTab = () => {
+    handleTabChange(activeTab); // This will invalidate relevant queries
+    toast({
+      title: "Atualizado!",
+      description: "Dados da seção atualizados com sucesso.",
+    });
+  };
   const [businessInfo, setBusinessInfo] = useState({
     businessName: '',
     ownerName: '',
@@ -267,13 +306,37 @@ export default function BusinessDashboard() {
     }
   }, [businessCategories]);
 
-  // Auto-refresh data every 30 seconds
+  // Auto-refresh data based on active tab
   useEffect(() => {
+    const refreshIntervals = {
+      overview: 15000, // 15 seconds for metrics
+      business: 60000, // 1 minute for business data
+      promotion: 30000, // 30 seconds for promotion metrics
+      events: 45000, // 45 seconds for events
+      settings: 120000, // 2 minutes for settings
+    };
+
+    const intervalTime = refreshIntervals[activeTab as keyof typeof refreshIntervals] || 30000;
+    
     const interval = setInterval(() => {
-      queryClient.invalidateQueries({ queryKey: ['/api/business/metrics'] });
-    }, 30000);
+      switch (activeTab) {
+        case 'overview':
+          queryClient.invalidateQueries({ queryKey: ['/api/business/metrics'] });
+          break;
+        case 'business':
+          queryClient.invalidateQueries({ queryKey: ['/api/business/dashboard/business'] });
+          break;
+        case 'promotion':
+          queryClient.invalidateQueries({ queryKey: ['/api/business/metrics'] });
+          break;
+        default:
+          queryClient.invalidateQueries({ queryKey: ['/api/business/metrics'] });
+          break;
+      }
+    }, intervalTime);
+    
     return () => clearInterval(interval);
-  }, [queryClient]);
+  }, [queryClient, activeTab]);
 
   if (userLoading || businessLoading || metricsLoading || categoriesLoading || businessCategoriesLoading) {
     return (
@@ -346,6 +409,15 @@ export default function BusinessDashboard() {
               variant="ghost"
               size="sm"
               className="text-white hover:bg-white/10"
+              onClick={refreshCurrentTab}
+              title="Atualizar dados"
+            >
+              <RefreshCcw className="w-4 h-4" />
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="text-white hover:bg-white/10"
             >
               <Bell className="w-4 h-4" />
             </Button>
@@ -362,7 +434,7 @@ export default function BusinessDashboard() {
       </header>
 
       <div className="p-6">
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
+        <Tabs value={activeTab} onValueChange={handleTabChange} className="space-y-6">
           <TabsList className="bg-miun-card border border-miun-border">
             <TabsTrigger value="overview" className="text-white data-[state=active]:bg-miun-orange">
               <BarChart3 className="w-4 h-4 mr-2" />
