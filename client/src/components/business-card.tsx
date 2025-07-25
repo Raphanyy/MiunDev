@@ -51,7 +51,24 @@ export function BusinessCard({
     <div className="business-card rounded-2xl overflow-hidden cursor-pointer" onClick={onClick}>
       {/* Image */}
       <div className="relative w-full h-48 bg-miun-border">
-        {business.imageUrl && !imageError ? (
+        {/* Mostrar primeira foto do array de fotos reais do negócio */}
+        {business.photos && business.photos.length > 0 && !imageError ? (
+          <>
+            {imageLoading && (
+              <div className="absolute inset-0 bg-miun-border animate-pulse" />
+            )}
+            <img
+              src={business.photos[0]}
+              alt={business.name}
+              className="w-full h-full object-cover"
+              onLoad={() => setImageLoading(false)}
+              onError={() => {
+                setImageError(true);
+                setImageLoading(false);
+              }}
+            />
+          </>
+        ) : business.imageUrl && !imageError ? (
           <>
             {imageLoading && (
               <div className="absolute inset-0 bg-miun-border animate-pulse" />
@@ -112,21 +129,51 @@ export function BusinessCard({
           )}
         </div>
 
+        {/* Descrição do negócio */}
+        <p className="text-miun-text-secondary text-sm mb-4 line-clamp-2">
+          {business.description}
+        </p>
+
+        {/* Informações de endereço e contato */}
+        <div className="space-y-2 mb-4">
+          {business.address && (
+            <div className="flex items-center text-xs text-miun-text-secondary">
+              <MapPin className="w-3 h-3 mr-1" />
+              <span className="truncate">{business.address}</span>
+            </div>
+          )}
+          {business.phone && (
+            <div className="text-xs text-miun-text-secondary">
+              📞 {business.phone}
+            </div>
+          )}
+          {business.workingHours && (
+            <div className="text-xs text-miun-text-secondary">
+              🕒 {business.workingHours}
+            </div>
+          )}
+        </div>
+
         <div className="flex items-center justify-between">
           <div className="flex items-center">
             <Star className="w-4 h-4 text-orange-500 mr-1 fill-current" />
             <span className="text-sm text-white">
-              {Number(business.rating).toFixed(1)}
+              {business.rating ? Number(business.rating).toFixed(1) : '0.0'}
             </span>
             <span className="text-miun-text-secondary text-sm ml-1">
-              ({business.reviewCount})
+              ({business.reviewCount || 0})
             </span>
           </div>
-          {business.priceRange && (
-            <span className="text-orange-500 font-medium text-sm">
-              {business.priceRange}
-            </span>
-          )}
+          <div className="flex items-center gap-2">
+            {business.priceRange && (
+              <span className="text-orange-500 font-medium text-sm">
+                {business.priceRange}
+              </span>
+            )}
+            {business.isVerified && (
+              <span className="text-blue-400 text-sm">✓ Verificado</span>
+            )}
+          </div>
         </div>
       </div>
     </div>

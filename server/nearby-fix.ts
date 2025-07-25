@@ -13,7 +13,7 @@ export async function getNearbyBusinessesFixed(filters: {
     console.log('=== INICIANDO BUSCA DE NEGÓCIOS PRÓXIMOS ===');
     console.log('Filtros recebidos:', filters);
 
-    // Query para buscar todos os negócios ativos com categorias
+    // Query para buscar todos os negócios ativos com informações completas
     const result = await db
       .select({
         id: businesses.id,
@@ -31,6 +31,11 @@ export async function getNearbyBusinessesFixed(filters: {
         photos: businesses.photos,
         isVerified: businesses.isVerified,
         categoryId: businesses.categoryId,
+        workingHours: businesses.workingHours,
+        priceRange: businesses.priceRange,
+        instagram: businesses.instagram,
+        local: businesses.local,
+        street: businesses.street,
         categoryName: categories.name
       })
       .from(businesses)
