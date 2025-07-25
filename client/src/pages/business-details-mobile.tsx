@@ -351,7 +351,7 @@ export default function BusinessDetailsMobile() {
             </h2>
             <div className="bg-gradient-to-br from-miun-card/60 to-miun-card/30 backdrop-blur-xl rounded-xl p-4 border border-miun-border/30">
               <div className="p-3 bg-miun-card/40 rounded-lg border border-miun-border/20">
-                <pre className="text-sm text-miun-text-secondary whitespace-pre-wrap">{business.workingHours}</pre>
+                <pre className="text-sm text-miun-text-secondary whitespace-pre-wrap">{String(business.workingHours)}</pre>
               </div>
             </div>
           </div>
