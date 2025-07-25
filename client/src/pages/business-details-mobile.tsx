@@ -518,8 +518,8 @@ export default function BusinessDetailsMobile() {
             
             {expandedSection === 'host' && (
               <div className="mt-4 p-4 bg-miun-card/40 rounded-xl border border-miun-border/20">
-                <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 bg-gradient-to-r from-orange-500 to-pink-500 rounded-full flex items-center justify-center text-white font-bold shadow-lg shadow-orange-500/30">
+                <div className="flex items-start gap-4 mb-4">
+                  <div className="w-14 h-14 bg-gradient-to-r from-orange-500 to-pink-500 rounded-full flex items-center justify-center text-white font-bold shadow-lg shadow-orange-500/30">
                     {business.hostInfo.name ? business.hostInfo.name[0] : business.name[0]}
                   </div>
                   <div className="flex-1">
@@ -537,12 +537,31 @@ export default function BusinessDetailsMobile() {
                     {business.hostInfo.bio && (
                       <p className="text-miun-text-secondary text-sm mb-3 leading-relaxed">{business.hostInfo.bio}</p>
                     )}
-                    <Button className="w-full bg-gradient-to-r from-orange-500 to-pink-500 hover:from-orange-600 hover:to-pink-600 text-white border-0">
-                      <MessageCircle className="w-4 h-4 mr-2" />
-                      Entrar em contato
-                    </Button>
                   </div>
                 </div>
+                
+                {/* Host Statistics */}
+                <div className="grid grid-cols-3 gap-4 mb-4 p-3 bg-miun-card/30 rounded-lg border border-miun-border/20">
+                  <div className="text-center">
+                    <div className="text-lg font-bold text-white">{averageRating.toFixed(1)}</div>
+                    <div className="text-xs text-miun-text-secondary">Avaliação</div>
+                  </div>
+                  <div className="text-center">
+                    <div className="text-lg font-bold text-white">{reviews.length}</div>
+                    <div className="text-xs text-miun-text-secondary">Avaliações</div>
+                  </div>
+                  <div className="text-center">
+                    <div className="text-lg font-bold text-white">
+                      {business.hostInfo.experienceYears || '1+'}
+                    </div>
+                    <div className="text-xs text-miun-text-secondary">Anos</div>
+                  </div>
+                </div>
+                
+                <Button className="w-full bg-gradient-to-r from-orange-500 to-pink-500 hover:from-orange-600 hover:to-pink-600 text-white border-0">
+                  <MessageCircle className="w-4 h-4 mr-2" />
+                  Entrar em contato
+                </Button>
               </div>
             )}
           </div>
@@ -575,6 +594,51 @@ export default function BusinessDetailsMobile() {
                       <h4 className="font-medium text-white mb-1 text-sm">{policy.title}</h4>
                       <p className="text-xs text-miun-text-secondary leading-relaxed">{policy.description}</p>
                     </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* FAQ */}
+        {faqs.length > 0 && (
+          <div className="mb-6">
+            <button
+              onClick={() => toggleSection('faq')}
+              className="w-full flex items-center justify-between p-4 bg-gradient-to-br from-miun-card/60 to-miun-card/30 backdrop-blur-xl border border-miun-border/30 rounded-xl hover:from-miun-card/70 hover:to-miun-card/40 transition-all"
+            >
+              <h2 className="text-lg font-semibold text-white flex items-center gap-2">
+                <div className="w-1 h-5 bg-gradient-to-b from-orange-500 to-pink-500 rounded-full"></div>
+                Perguntas frequentes
+              </h2>
+              {expandedSection === 'faq' ? (
+                <ChevronUp className="w-5 h-5 text-orange-400" />
+              ) : (
+                <ChevronDown className="w-5 h-5 text-orange-400" />
+              )}
+            </button>
+            
+            {expandedSection === 'faq' && (
+              <div className="mt-4 space-y-3">
+                {faqs.map((faq, index) => (
+                  <div key={index} className="border border-miun-border/20 rounded-lg overflow-hidden">
+                    <button
+                      onClick={() => setExpandedFaq(expandedFaq === index ? null : index)}
+                      className="w-full text-left p-3 bg-miun-card/40 hover:bg-miun-card/60 transition-all flex items-center justify-between"
+                    >
+                      <span className="font-medium text-white text-sm pr-2">{faq.question}</span>
+                      {expandedFaq === index ? (
+                        <ChevronUp className="w-4 h-4 text-orange-400 flex-shrink-0" />
+                      ) : (
+                        <ChevronDown className="w-4 h-4 text-orange-400 flex-shrink-0" />
+                      )}
+                    </button>
+                    {expandedFaq === index && (
+                      <div className="p-3 bg-miun-card/30 border-t border-miun-border/20">
+                        <p className="text-miun-text-secondary text-sm leading-relaxed">{faq.answer}</p>
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>
