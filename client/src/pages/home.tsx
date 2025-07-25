@@ -100,11 +100,16 @@ export default function Home() {
         url += `?${params.toString()}`;
       }
       
+      console.log('Fetching nearby businesses from:', url);
+      console.log('Location data:', userLocationData);
+      
       const response = await fetch(url);
       if (!response.ok) {
         throw new Error('Failed to fetch nearby businesses');
       }
-      return response.json();
+      const data = await response.json();
+      console.log('Nearby businesses response:', data);
+      return data;
     },
     enabled: Object.keys(userLocationData).length > 0, // Only run when location data is available
   });
@@ -559,6 +564,13 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {/* Debug info */}
+      {process.env.NODE_ENV === 'development' && (
+        <div className="max-w-7xl mx-auto px-4 py-4 text-xs text-gray-400">
+          Debug: nearbyBusinesses.length = {nearbyBusinesses.length}, userLocationData = {JSON.stringify(userLocationData)}
+        </div>
+      )}
 
       {/* Ao Seu Redor Section */}
       {nearbyBusinesses.length > 0 && (

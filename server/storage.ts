@@ -1288,24 +1288,53 @@ export class DatabaseStorage implements IStorage {
       const businessesWithProximity = result.map(business => {
         let proximityScore = 0;
         
+        // Debug individual filter checks
+        console.log(`\nChecking business: ${business.name}`);
+        console.log(`Business data: neighborhood="${business.neighborhood}", city="${business.city}", state="${business.state}", zipCode="${business.zipCode}"`);
+        console.log(`Filter data: neighborhood="${filters.neighborhood}", city="${filters.city}", state="${filters.state}", zipCode="${filters.zipCode}"`);
+
         // Highest priority: neighborhood/zipCode match (score: 100)
-        if (filters.neighborhood && business.neighborhood && 
-            business.neighborhood.toLowerCase().includes(filters.neighborhood.toLowerCase())) {
-          proximityScore = 100;
-        } else if (filters.zipCode && business.zipCode && 
-                   business.zipCode.replace(/\D/g, '') === filters.zipCode.replace(/\D/g, '')) {
-          proximityScore = 100;
+        if (filters.neighborhood && business.neighborhood) {
+          const match = business.neighborhood.toLowerCase().includes(filters.neighborhood.toLowerCase());
+          console.log(`Neighborhood check: "${business.neighborhood}".includes("${filters.neighborhood}") = ${match}`);
+          if (match) {
+            proximityScore = 100;
+            console.log(`✓ Neighborhood match found! Score: ${proximityScore}`);
+          }
         }
+        
+        if (proximityScore === 0 && filters.zipCode && business.zipCode) {
+          const businessZip = business.zipCode.replace(/\D/g, '');
+          const filterZip = filters.zipCode.replace(/\D/g, '');
+          const match = businessZip === filterZip;
+          console.log(`ZIP check: "${businessZip}" === "${filterZip}" = ${match}`);
+          if (match) {
+            proximityScore = 100;
+            console.log(`✓ ZIP match found! Score: ${proximityScore}`);
+          }
+        }
+
         // Medium priority: city match (score: 50)
-        else if (filters.city && business.city && 
-                 business.city.toLowerCase().includes(filters.city.toLowerCase())) {
-          proximityScore = 50;
+        if (proximityScore === 0 && filters.city && business.city) {
+          const match = business.city.toLowerCase().includes(filters.city.toLowerCase());
+          console.log(`City check: "${business.city}".includes("${filters.city}") = ${match}`);
+          if (match) {
+            proximityScore = 50;
+            console.log(`✓ City match found! Score: ${proximityScore}`);
+          }
         }
+
         // Lowest priority: state match (score: 10)
-        else if (filters.state && business.state && 
-                 business.state.toLowerCase().includes(filters.state.toLowerCase())) {
-          proximityScore = 10;
+        if (proximityScore === 0 && filters.state && business.state) {
+          const match = business.state.toLowerCase().includes(filters.state.toLowerCase());
+          console.log(`State check: "${business.state}".includes("${filters.state}") = ${match}`);
+          if (match) {
+            proximityScore = 10;
+            console.log(`✓ State match found! Score: ${proximityScore}`);
+          }
         }
+
+        console.log(`Final score for ${business.name}: ${proximityScore}`);
         
         return {
           ...business,
@@ -1317,8 +1346,13 @@ export class DatabaseStorage implements IStorage {
       // Filter to show only businesses with location matches
       const filteredBusinesses = businessesWithProximity.filter(b => b.proximityScore > 0);
 
-      console.log(`Found ${filteredBusinesses.length} nearby businesses with scores:`, 
-        filteredBusinesses.map(b => ({ name: b.name, score: b.proximityScore })));
+      console.log('=== NEARBY BUSINESSES DEBUG ===');
+      console.log('Query filters:', filters);
+      console.log('Raw businesses found:', result.length);
+      result.forEach(b => console.log(`- ${b.name}: neighborhood="${b.neighborhood}", city="${b.city}", state="${b.state}"`));
+      console.log('Businesses with proximity scores:', businessesWithProximity.map(b => ({ name: b.name, score: b.proximityScore })));
+      console.log(`Filtered businesses (score > 0): ${filteredBusinesses.length}`);
+      console.log('=== END DEBUG ===');
 
       // Sort by proximity score (highest first), then by rating
       const sortedBusinesses = filteredBusinesses.sort((a, b) => {
