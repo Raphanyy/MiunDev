@@ -159,12 +159,19 @@ router.get('/details', authenticateBusinessUser, async (req: AuthenticatedBusine
 router.get('/metrics', authenticateBusinessUser, async (req: AuthenticatedBusinessRequest, res) => {
   try {
     const userId = req.businessUser!.userId;
-    const metrics = await storage.getBusinessMetrics(userId);
+    
+    // First get the business to get the correct business ID
+    const business = await storage.getBusinessByOwnerId(userId);
+    if (!business) {
+      return res.status(404).json({ message: 'Negócio não encontrado' });
+    }
+    
+    const metrics = await storage.getBusinessMetrics(business.id);
     
     if (!metrics) {
-      // Create default metrics if none exist
+      // Create default metrics if none exist - use business.id not userId
       const defaultMetrics = await storage.createBusinessMetrics({
-        businessId: userId,
+        businessId: business.id,
         views: 0,
         clicks: 0,
         calls: 0,
@@ -507,6 +514,27 @@ router.put('/dashboard/faq', authenticateBusinessUser, async (req: Authenticated
     });
   } catch (error) {
     console.error('Update FAQ error:', error);
+    res.status(500).json({ message: 'Erro interno do servidor' });
+  }
+});
+
+router.get('/dashboard/proprietor', authenticateBusinessUser, async (req: AuthenticatedBusinessRequest, res) => {
+  try {
+    const businessUserId = req.businessUser!.userId;
+    const business = await storage.getBusinessByOwnerId(businessUserId);
+    
+    if (!business) {
+      return res.status(404).json({ message: 'Negócio não encontrado' });
+    }
+    
+    const proprietorInfo = await storage.getBusinessProprietorInfo(business.id);
+    
+    res.json({
+      success: true,
+      proprietorInfo: proprietorInfo || {}
+    });
+  } catch (error) {
+    console.error('Get proprietor info error:', error);
     res.status(500).json({ message: 'Erro interno do servidor' });
   }
 });
