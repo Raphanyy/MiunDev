@@ -112,6 +112,7 @@ export default function BusinessDashboard() {
   });
   const [businessLocation, setBusinessLocation] = useState({
     address: '',
+    local: '',
     neighborhood: '',
     city: '',
     state: '',
@@ -290,6 +291,7 @@ export default function BusinessDashboard() {
     if (business) {
       setBusinessLocation({
         address: business.address || '',
+        local: business.local || '',
         neighborhood: business.neighborhood || '',
         city: business.city || '',
         state: business.state || '',
@@ -1363,6 +1365,23 @@ export default function BusinessDashboard() {
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
+                  {/* Campo Local */}
+                  <div className="mb-4">
+                    <Label className="text-white">Local</Label>
+                    <Input 
+                      value={businessLocation.local || ''}
+                      onChange={(e) => {
+                        const newLocation = {...businessLocation, local: e.target.value};
+                        setBusinessLocation(newLocation);
+                        // Auto-update address field
+                        const fullAddress = `${newLocation.local ? newLocation.local + ', ' : ''}${newLocation.neighborhood}, ${newLocation.city} - ${newLocation.state}, ${newLocation.zipCode}`.replace(/,\s*,/g, ',').replace(/^,\s*|,\s*$/g, '');
+                        setBusinessLocation(prev => ({...prev, address: fullAddress}));
+                      }}
+                      placeholder="Ex: Shopping Center ABC, Edifício Comercial XYZ"
+                      className="bg-miun-dark border-miun-border text-white mt-1"
+                    />
+                  </div>
+
                   {/* Campos separados de endereço */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
@@ -1373,7 +1392,7 @@ export default function BusinessDashboard() {
                           const newLocation = {...businessLocation, neighborhood: e.target.value};
                           setBusinessLocation(newLocation);
                           // Auto-update address field
-                          const fullAddress = `${newLocation.neighborhood}, ${newLocation.city} - ${newLocation.state}, ${newLocation.zipCode}`.replace(/,\s*,/g, ',').replace(/^,\s*|,\s*$/g, '');
+                          const fullAddress = `${newLocation.local ? newLocation.local + ', ' : ''}${newLocation.neighborhood}, ${newLocation.city} - ${newLocation.state}, ${newLocation.zipCode}`.replace(/,\s*,/g, ',').replace(/^,\s*|,\s*$/g, '');
                           setBusinessLocation(prev => ({...prev, address: fullAddress}));
                         }}
                         placeholder="Ex: Centro"
@@ -1389,7 +1408,7 @@ export default function BusinessDashboard() {
                           const newLocation = {...businessLocation, city: e.target.value};
                           setBusinessLocation(newLocation);
                           // Auto-update address field
-                          const fullAddress = `${newLocation.neighborhood}, ${newLocation.city} - ${newLocation.state}, ${newLocation.zipCode}`.replace(/,\s*,/g, ',').replace(/^,\s*|,\s*$/g, '');
+                          const fullAddress = `${newLocation.local ? newLocation.local + ', ' : ''}${newLocation.neighborhood}, ${newLocation.city} - ${newLocation.state}, ${newLocation.zipCode}`.replace(/,\s*,/g, ',').replace(/^,\s*|,\s*$/g, '');
                           setBusinessLocation(prev => ({...prev, address: fullAddress}));
                         }}
                         placeholder="Ex: São Paulo"
@@ -1405,7 +1424,7 @@ export default function BusinessDashboard() {
                           const newLocation = {...businessLocation, state: e.target.value};
                           setBusinessLocation(newLocation);
                           // Auto-update address field
-                          const fullAddress = `${newLocation.neighborhood}, ${newLocation.city} - ${newLocation.state}, ${newLocation.zipCode}`.replace(/,\s*,/g, ',').replace(/^,\s*|,\s*$/g, '');
+                          const fullAddress = `${newLocation.local ? newLocation.local + ', ' : ''}${newLocation.neighborhood}, ${newLocation.city} - ${newLocation.state}, ${newLocation.zipCode}`.replace(/,\s*,/g, ',').replace(/^,\s*|,\s*$/g, '');
                           setBusinessLocation(prev => ({...prev, address: fullAddress}));
                         }}
                         placeholder="Ex: SP"
@@ -1421,7 +1440,7 @@ export default function BusinessDashboard() {
                           const newLocation = {...businessLocation, zipCode: e.target.value};
                           setBusinessLocation(newLocation);
                           // Auto-update address field
-                          const fullAddress = `${newLocation.neighborhood}, ${newLocation.city} - ${newLocation.state}, ${newLocation.zipCode}`.replace(/,\s*,/g, ',').replace(/^,\s*|,\s*$/g, '');
+                          const fullAddress = `${newLocation.local ? newLocation.local + ', ' : ''}${newLocation.neighborhood}, ${newLocation.city} - ${newLocation.state}, ${newLocation.zipCode}`.replace(/,\s*,/g, ',').replace(/^,\s*|,\s*$/g, '');
                           setBusinessLocation(prev => ({...prev, address: fullAddress}));
                         }}
                         placeholder="Ex: 01234-567"

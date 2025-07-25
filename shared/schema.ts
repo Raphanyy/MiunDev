@@ -236,6 +236,7 @@ export const updateBusinessCategoriesSchema = z.object({
 
 export const updateBusinessLocationSchema = z.object({
   address: z.string().min(5, "Endereço completo deve ter pelo menos 5 caracteres"),
+  local: z.string().optional(),
   neighborhood: z.string().min(2, "Bairro deve ter pelo menos 2 caracteres").optional(),
   city: z.string().min(2, "Cidade deve ter pelo menos 2 caracteres").optional(),
   state: z.string().min(2, "Estado deve ter pelo menos 2 caracteres").optional(),
