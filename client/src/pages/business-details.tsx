@@ -55,30 +55,16 @@ export default function BusinessDetails() {
     enabled: !isNaN(businessId),
   });
 
-  // Enhanced business details representing dashboard configuration
+  // Usar dados reais do negócio do banco de dados
   const businessDetails = {
-    photos: [
-      "/api/placeholder/400/300?text=Interior",
-      "/api/placeholder/400/300?text=Fachada", 
-      "/api/placeholder/400/300?text=Cardápio",
-      "/api/placeholder/400/300?text=Ambiente",
-      "/api/placeholder/400/300?text=Cozinha",
-      "/api/placeholder/400/300?text=Área Externa"
-    ],
-    instagram: "@restaurantevillasp",
-    ownerName: "Carlos Silva",
-    cnpj: "12.345.678/0001-90",
-    email: "contato@restaurantevilla.com.br",
-    workingHours: "Seg-Sex: 11h-23h, Sáb-Dom: 12h-00h",
-    priceRange: "R$ 25-65",
-    categories: [
-      { name: "Comida & Bebida", icon: "🍴", verified: true },
-      { name: "Restaurantes", icon: "🍽️", verified: true }
-    ],
-    verified: true,
-    detailedAddress: "Rua Augusta, 2234 - Consolação, São Paulo - SP, 01412-100",
-    coordinates: { lat: -23.5505199, lng: -46.6333094 },
-    description: "Restaurante sofisticado com culinária italiana autêntica, ambiente acolhedor e pratos preparados com ingredientes frescos e selecionados. Especialidade em massas artesanais, risottos cremosos e vinhos premium. Perfeito para jantares especiais e experiências gastronômicas únicas."
+    photos: business?.photos && business.photos.length > 0 ? business.photos : ["/api/placeholder/400/300?text=Sem+Foto"],
+    instagram: business?.instagram || null,
+    email: business?.email || null,
+    workingHours: business?.workingHours || null,
+    priceRange: business?.priceRange || null,
+    verified: business?.isVerified || false,
+    detailedAddress: business?.address || null,
+    description: business?.description || "Sem descrição disponível"
   };
 
   const handleBack = () => {
@@ -166,6 +152,9 @@ export default function BusinessDetails() {
             src={businessDetails.photos[currentPhotoIndex]}
             alt={`${business?.name} - Foto ${currentPhotoIndex + 1}`}
             className="w-full h-full object-cover transition-all duration-500"
+            onError={(e) => {
+              (e.target as HTMLImageElement).src = "/api/placeholder/400/300?text=Imagem+Indisponível";
+            }}
           />
           
           {/* Photo Navigation */}
@@ -257,23 +246,21 @@ export default function BusinessDetails() {
                   )}
                 </div>
                 
-                {/* Categories */}
-                <div className="flex flex-wrap gap-2 mb-3">
-                  {businessDetails.categories.map((category, index) => (
+                {/* Category */}
+                {business?.categoryName && (
+                  <div className="flex flex-wrap gap-2 mb-3">
                     <Badge 
-                      key={index} 
                       variant="secondary" 
                       className="bg-gradient-to-r from-orange-500/20 to-pink-500/20 text-orange-400 border border-orange-500/30"
                     >
-                      <span className="mr-1">{category.icon}</span>
-                      {category.name}
+                      🏪 {business.categoryName}
                     </Badge>
-                  ))}
-                </div>
+                  </div>
+                )}
 
                 <div className="flex items-center text-miun-text-secondary mb-2">
                   <MapPin className="w-4 h-4 mr-1" />
-                  <span>Consolação, São Paulo</span>
+                  <span>{business?.neighborhood || business?.city || business?.address || 'Localização não informada'}</span>
                   {business?.distance && (
                     <>
                       <span className="mx-2">•</span>
@@ -284,9 +271,11 @@ export default function BusinessDetails() {
               </div>
 
               {/* Price Range */}
-              <Badge variant="secondary" className="bg-green-500/20 text-green-400 border border-green-500/30 text-lg px-3 py-2">
-                {businessDetails.priceRange}
-              </Badge>
+              {businessDetails.priceRange && (
+                <Badge variant="secondary" className="bg-green-500/20 text-green-400 border border-green-500/30 text-lg px-3 py-2">
+                  {businessDetails.priceRange}
+                </Badge>
+              )}
             </div>
 
             {/* Rating & Working Hours */}
@@ -303,13 +292,15 @@ export default function BusinessDetails() {
                 </div>
               </div>
 
-              <div className="flex items-center bg-miun-card/50 rounded-lg p-4 border border-miun-border">
-                <Clock className="w-6 h-6 text-green-500 mr-2" />
-                <div>
-                  <div className="text-green-400 font-semibold">Aberto agora</div>
-                  <div className="text-sm text-miun-text-secondary">{businessDetails.workingHours}</div>
+              {businessDetails.workingHours && (
+                <div className="flex items-center bg-miun-card/50 rounded-lg p-4 border border-miun-border">
+                  <Clock className="w-6 h-6 text-green-500 mr-2" />
+                  <div>
+                    <div className="text-green-400 font-semibold">Horário de funcionamento</div>
+                    <div className="text-sm text-miun-text-secondary">{businessDetails.workingHours}</div>
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
 
             {/* Description */}
@@ -329,22 +320,26 @@ export default function BusinessDetails() {
               <Navigation className="w-4 h-4 mr-2" />
               Rotas
             </Button>
-            <Button
-              onClick={() => window.open(`tel:${business?.phone || '(11) 3456-7890'}`)}
-              variant="outline"
-              className="border-miun-border text-miun-text-secondary hover:text-white h-12"
-            >
-              <Phone className="w-4 h-4 mr-2" />
-              Ligar
-            </Button>
-            <Button
-              onClick={() => window.open(`https://instagram.com/${businessDetails.instagram.replace('@', '')}`)}
-              variant="outline"
-              className="border-miun-border text-miun-text-secondary hover:text-white h-12"
-            >
-              <Instagram className="w-4 h-4 mr-2" />
-              Instagram
-            </Button>
+            {business?.phone && (
+              <Button
+                onClick={() => window.open(`tel:${business.phone}`)}
+                variant="outline"
+                className="border-miun-border text-miun-text-secondary hover:text-white h-12"
+              >
+                <Phone className="w-4 h-4 mr-2" />
+                Ligar
+              </Button>
+            )}
+            {businessDetails.instagram && (
+              <Button
+                onClick={() => window.open(`https://instagram.com/${businessDetails.instagram.replace('@', '')}`)}
+                variant="outline"
+                className="border-miun-border text-miun-text-secondary hover:text-white h-12"
+              >
+                <Instagram className="w-4 h-4 mr-2" />
+                Instagram
+              </Button>
+            )}
             <Button
               variant="outline"
               className="border-miun-border text-miun-text-secondary hover:text-white h-12"
@@ -365,68 +360,96 @@ export default function BusinessDetails() {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="flex items-start">
-                  <MapPin className="w-5 h-5 text-orange-500 mr-3 mt-0.5" />
-                  <div>
-                    <div className="text-white font-medium mb-1">Endereço</div>
-                    <div className="text-miun-text-secondary text-sm">{businessDetails.detailedAddress}</div>
+                {businessDetails.detailedAddress && (
+                  <div className="flex items-start">
+                    <MapPin className="w-5 h-5 text-orange-500 mr-3 mt-0.5" />
+                    <div>
+                      <div className="text-white font-medium mb-1">Endereço</div>
+                      <div className="text-miun-text-secondary text-sm">{businessDetails.detailedAddress}</div>
+                    </div>
                   </div>
-                </div>
+                )}
                 
-                <div className="flex items-center">
-                  <Phone className="w-5 h-5 text-orange-500 mr-3" />
-                  <div>
-                    <div className="text-white font-medium">Telefone</div>
-                    <a href={`tel:${business?.phone || '(11) 3456-7890'}`} className="text-orange-400 hover:underline">
-                      {business?.phone || '(11) 3456-7890'}
-                    </a>
+                {business?.phone && (
+                  <div className="flex items-center">
+                    <Phone className="w-5 h-5 text-orange-500 mr-3" />
+                    <div>
+                      <div className="text-white font-medium">Telefone</div>
+                      <a href={`tel:${business.phone}`} className="text-orange-400 hover:underline">
+                        {business.phone}
+                      </a>
+                    </div>
                   </div>
-                </div>
+                )}
 
-                <div className="flex items-center">
-                  <Mail className="w-5 h-5 text-orange-500 mr-3" />
-                  <div>
-                    <div className="text-white font-medium">E-mail</div>
-                    <a href={`mailto:${businessDetails.email}`} className="text-orange-400 hover:underline">
-                      {businessDetails.email}
-                    </a>
+                {businessDetails.email && (
+                  <div className="flex items-center">
+                    <Mail className="w-5 h-5 text-orange-500 mr-3" />
+                    <div>
+                      <div className="text-white font-medium">E-mail</div>
+                      <a href={`mailto:${businessDetails.email}`} className="text-orange-400 hover:underline">
+                        {businessDetails.email}
+                      </a>
+                    </div>
                   </div>
-                </div>
+                )}
 
-                <div className="flex items-center">
-                  <Instagram className="w-5 h-5 text-orange-500 mr-3" />
-                  <div>
-                    <div className="text-white font-medium">Instagram</div>
-                    <a 
-                      href={`https://instagram.com/${businessDetails.instagram.replace('@', '')}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-orange-400 hover:underline flex items-center"
-                    >
-                      {businessDetails.instagram}
-                      <ExternalLink className="w-3 h-3 ml-1" />
-                    </a>
+                {businessDetails.instagram && (
+                  <div className="flex items-center">
+                    <Instagram className="w-5 h-5 text-orange-500 mr-3" />
+                    <div>
+                      <div className="text-white font-medium">Instagram</div>
+                      <a 
+                        href={`https://instagram.com/${businessDetails.instagram.replace('@', '')}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-orange-400 hover:underline flex items-center"
+                      >
+                        {businessDetails.instagram}
+                        <ExternalLink className="w-3 h-3 ml-1" />
+                      </a>
+                    </div>
                   </div>
-                </div>
+                )}
+
+                {business?.website && (
+                  <div className="flex items-center">
+                    <Globe className="w-5 h-5 text-orange-500 mr-3" />
+                    <div>
+                      <div className="text-white font-medium">Website</div>
+                      <a 
+                        href={business.website}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-orange-400 hover:underline flex items-center"
+                      >
+                        {business.website}
+                        <ExternalLink className="w-3 h-3 ml-1" />
+                      </a>
+                    </div>
+                  </div>
+                )}
               </CardContent>
             </Card>
 
-            {/* Business Owner Info */}
+            {/* Business Info */}
             <Card className="bg-miun-card border-miun-border">
               <CardHeader>
                 <CardTitle className="text-white flex items-center">
-                  <User className="w-5 h-5 mr-2 text-miun-pink" />
+                  <Building className="w-5 h-5 mr-2 text-miun-pink" />
                   Informações do Estabelecimento
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="flex items-center">
-                  <User className="w-5 h-5 text-miun-pink mr-3" />
-                  <div>
-                    <div className="text-white font-medium">Proprietário</div>
-                    <div className="text-miun-text-secondary">{businessDetails.ownerName}</div>
+                {business?.isVerified && (
+                  <div className="flex items-center">
+                    <Award className="w-5 h-5 text-blue-400 mr-3" />
+                    <div>
+                      <div className="text-white font-medium">Status</div>
+                      <div className="text-blue-400">Estabelecimento Verificado</div>
+                    </div>
                   </div>
-                </div>
+                )}
 
                 <div className="flex items-center">
                   <Building className="w-5 h-5 text-miun-pink mr-3" />
