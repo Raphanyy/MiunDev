@@ -279,28 +279,19 @@ export default function BusinessDetailsMobile() {
               onTouchMove={onTouchMove}
               onTouchEnd={onTouchEnd}
             >
-              {/* Container das fotos com animação fluida */}
+              {/* Foto atual com feedback de drag */}
               <div 
-                className={`flex w-full h-full ${isTransitioning ? 'transition-transform duration-300 ease-out' : ''}`}
+                className={`w-full h-full ${isTransitioning ? 'transition-transform duration-300 ease-out' : ''}`}
                 style={{ 
-                  transform: `translateX(calc(-${currentPhotoIndex * 100}% + ${dragOffset}px))`,
-                  width: `${photos.length * 100}%`
+                  transform: `translateX(${dragOffset}px)`
                 }}
               >
-                {photos.map((photo, index) => (
-                  <div 
-                    key={index} 
-                    className="w-full h-full flex-shrink-0"
-                    style={{ width: `${100 / photos.length}%` }}
-                  >
-                    <img
-                      src={photo}
-                      alt={`${business.name} - ${index + 1} de ${photos.length}`}
-                      className="w-full h-full object-cover select-none"
-                      draggable={false}
-                    />
-                  </div>
-                ))}
+                <img
+                  src={photos[currentPhotoIndex]}
+                  alt={`${business.name} - ${currentPhotoIndex + 1} de ${photos.length}`}
+                  className="w-full h-full object-cover select-none"
+                  draggable={false}
+                />
               </div>
               
               {/* Overlay escuro para melhor contraste */}
