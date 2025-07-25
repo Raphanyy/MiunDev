@@ -322,12 +322,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Debug info */}
-      {process.env.NODE_ENV === 'development' && (
-        <div className="max-w-7xl mx-auto px-4 py-4 text-xs text-gray-400">
-          Debug: nearbyBusinesses.length = {nearbyBusinesses.length}, userLocationData = {JSON.stringify(userLocationData)}
-        </div>
-      )}
+      
 
       {/* Principais Destaques Section */}
       <section className="py-16 px-4 sm:px-6 lg:px-8">
