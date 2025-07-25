@@ -120,72 +120,57 @@ export function BusinessCard({
 
       {/* Content */}
       <div className="p-4 relative z-10">
-        <div className="flex items-start justify-between mb-2">
-          <h4 className="font-semibold text-white text-base group-hover:text-transparent group-hover:bg-gradient-to-r group-hover:from-[#FF5E3A] group-hover:to-[#FD2062] group-hover:bg-clip-text transition-all duration-300 truncate flex-1">
-            {business.name}
-          </h4>
-          <div className="flex items-center gap-1 text-orange-400 ml-2">
-            <span className="text-xs font-medium">
-              {business.rating ? Number(business.rating).toFixed(1) : '0.0'}
-            </span>
-            <Star className="w-3 h-3 fill-current" />
-          </div>
-        </div>
+        {/* Nome do Negócio */}
+        <h4 className="font-semibold text-white text-base group-hover:text-transparent group-hover:bg-gradient-to-r group-hover:from-[#FF5E3A] group-hover:to-[#FD2062] group-hover:bg-clip-text transition-all duration-300 mb-3 line-clamp-1">
+          {business.name}
+        </h4>
 
-        {/* Category and Location Badge */}
-        <div className="flex items-center gap-2 mb-3">
-          <span className="px-2 py-1 rounded-lg bg-gray-500/20 text-gray-300 text-xs font-medium">
+        {/* Categoria */}
+        <div className="mb-3">
+          <span className="px-2 py-1 rounded-lg bg-gradient-to-r from-orange-500/20 to-red-500/20 text-orange-300 text-xs font-medium border border-orange-500/30">
             {business.categoryName || 'Estabelecimento'}
           </span>
-          {business.distance && (
-            <div className="flex items-center gap-1 text-miun-text-secondary text-xs">
-              <MapPin className="w-3 h-3" />
-              <span>{formatDistance(business.distance)}</span>
-            </div>
-          )}
         </div>
 
-        {/* Descrição do negócio */}
-        <p className="text-miun-text-secondary text-xs mb-3 line-clamp-2">
-          {business.description}
+        {/* Avaliação Média */}
+        <div className="flex items-center mb-3">
+          <div className="flex items-center gap-1 text-orange-400">
+            <Star className="w-4 h-4 fill-current" />
+            <span className="text-sm font-medium">
+              {business.rating ? Number(business.rating).toFixed(1) : '0.0'}
+            </span>
+          </div>
+          <span className="text-miun-text-secondary text-xs ml-2">
+            • Avaliação média
+          </span>
+        </div>
+
+        {/* Descrição */}
+        <p className="text-miun-text-secondary text-sm mb-4 line-clamp-2 leading-relaxed">
+          {business.description || 'Estabelecimento local com excelente atendimento e qualidade.'}
         </p>
 
-        {/* Informações de endereço e contato */}
-        <div className="space-y-1 mb-3">
-          {business.address && (
-            <div className="flex items-center text-xs text-miun-text-secondary">
-              <MapPin className="w-3 h-3 mr-1 flex-shrink-0" />
-              <span className="truncate">{business.address}</span>
-            </div>
-          )}
-          {business.phone && (
-            <div className="flex items-center text-xs text-miun-text-secondary">
-              <svg className="w-3 h-3 mr-1 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
-              </svg>
-              <span>{business.phone}</span>
-            </div>
-          )}
-          {business.workingHours && (
-            <div className="flex items-center text-xs text-miun-text-secondary">
-              <svg className="w-3 h-3 mr-1 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
-              </svg>
-              <span>{business.workingHours}</span>
-            </div>
-          )}
+        {/* Localização - Somente Bairro e Estado */}
+        <div className="flex items-center mb-4">
+          <MapPin className="w-4 h-4 text-miun-text-secondary mr-2 flex-shrink-0" />
+          <span className="text-miun-text-secondary text-sm">
+            {business.neighborhood && business.state 
+              ? `${business.neighborhood}, ${business.state}`
+              : business.address 
+                ? business.address.split(',').slice(-2).join(',').trim()
+                : 'Localização não informada'
+            }
+          </span>
         </div>
 
-        {/* Bottom Info */}
-        <div className="flex items-center justify-between text-xs">
-          <div className="flex items-center gap-2 text-miun-text-secondary">
-            <span>({business.reviewCount || 0} avaliações)</span>
-          </div>
-          <div className="flex items-center gap-3">
+        {/* Rodapé: Favoritos e Faixa de Preço */}
+        <div className="flex items-center justify-between">
+          {/* Número de Favoritos */}
+          <div className="flex items-center gap-2">
             <Button
               variant="ghost"
               size="icon"
-              className="w-6 h-6 text-miun-text-secondary hover:text-orange-500 p-0"
+              className="w-8 h-8 text-miun-text-secondary hover:text-orange-500 p-0 rounded-lg hover:bg-orange-500/10"
               onClick={handleFavoriteClick}
             >
               <Heart
@@ -194,8 +179,15 @@ export function BusinessCard({
                 }`}
               />
             </Button>
+            <span className="text-miun-text-secondary text-xs">
+              {business.reviewCount || 0} favoritos
+            </span>
+          </div>
+
+          {/* Faixa de Preço */}
+          <div className="flex items-center">
             {business.priceRange && (
-              <span className="px-2 py-1 rounded-lg bg-orange-500/20 text-orange-400 text-xs font-medium">
+              <span className="px-3 py-1 rounded-lg bg-gradient-to-r from-green-500/20 to-emerald-500/20 text-green-300 text-sm font-medium border border-green-500/30">
                 {business.priceRange}
               </span>
             )}

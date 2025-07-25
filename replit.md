@@ -176,3 +176,11 @@ RESTful endpoints organized by resource:
 - **Badge System Enhancement**: Improved proximity badges, verification badges, and category tags with better positioning
 - **Content Optimization**: Streamlined information display with better spacing, icons, and visual indicators
 - **Responsive Design**: Maintained aspect ratios and optimized layout for different screen sizes
+
+### July 25, 2025 - Standardized "Ao Seu Redor" Card Information Layout
+- **Structured Information Hierarchy**: Standardized card preview format - Foto → Nome → Categoria → Avaliação Média → Descrição → Localização (Bairro, Estado) → Favoritos → Faixa de Preço
+- **Premium Visual Elements**: Enhanced category badges with gradient backgrounds and borders for premium feel
+- **Location Simplification**: Display shows only neighborhood and state for cleaner presentation
+- **Favorites Integration**: Heart button with favorite count display for user engagement metrics
+- **Rating Presentation**: Clear star rating with "Avaliação média" label for better context
+- **Consistent Spacing**: Optimized margin and padding for uniform card appearance across the section
