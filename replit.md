@@ -218,15 +218,14 @@ RESTful endpoints organized by resource:
 - **Conditional Rendering**: Sections only display when business has relevant configured data (amenities, policies, FAQs, etc.)
 - **Consistent Branding**: Standardized Miun color scheme, typography, and interaction patterns across all business pages
 
-### July 25, 2025 - Complete Data Purification and Real-Only System Implementation
-- **100% Mock Data Elimination**: Removed all example/seed data from both MemStorage and DatabaseStorage implementations
-- **Authentic Data Only Policy**: Platform now accepts exclusively real data created by genuine users and business accounts
-- **Database Reset to Production State**: Eliminated all phantom businesses (Restaurante Villa, Café Central, Cinema Plaza) and mock categories
-- **Seeding System Deactivation**: Permanently disabled automatic data seeding to prevent future mock data insertion
-- **Clean Slate Implementation**: Platform starts with 0 categories, 0 businesses, 0 business_users (except single real user: Teste@miun.com.br)
-- **Isolation System Perfection**: Each business account now guaranteed complete independence with auto-creation on first dashboard access
-- **Foreign Key Constraint Resolution**: Fixed business metrics creation order to prevent database constraint violations
-- **Real-Time Verification**: All API endpoints now return authentic 0 counts when no real data exists, confirming system integrity
+### July 25, 2025 - Universal Business Details Standards Implementation
+- **Web/Mobile Route Separation**: Established distinct standards for `/app/business/:id` (web) and `/app/business/:id/mobile` (mobile)
+- **Photo Gallery Standards**: Web uses Airbnb grid layout (1 large + 4 small), Mobile uses single-photo swipe navigation
+- **Enhanced Mobile Swipe**: Fluid animations with drag feedback, transition prevention, and touch optimization
+- **Premium Bottom Bar Design**: Mobile version features reorganized layout with better spacing and modern styling
+- **Universal Template System**: Both versions automatically inherit standardized layouts for ALL future businesses
+- **Design Consistency**: Maintained Miun branding while optimizing for platform-specific user experiences
+- **Performance Optimization**: Smooth 300ms transitions and intelligent touch handling for professional mobile feel
 
 ### July 25, 2025 - Universal Airbnb-Style Business Details Page (WEB VERSION STANDARD)
 - **Perfect Photo Grid Layout**: Established standard Airbnb-inspired layout with 1 large main photo (2 columns) + 4 smaller photos in 2x2 grid
@@ -238,18 +237,25 @@ RESTful endpoints organized by resource:
 - **Mobile Separation Maintained**: Web version uses Airbnb grid layout while mobile version (`/app/business/:id/mobile`) uses optimized mobile design
 - **Responsive Excellence**: Perfectly proportioned images with object-cover ensuring visual consistency across all business types
 
-### July 25, 2025 - Airbnb-Inspired Mobile Business Details Page with Miun Branding
-- **Complete Layout Redesign**: Created mobile-first business details page inspired by Airbnb's mobile interface structure
-- **Miun Color Scheme Integration**: Applied platform's signature gradients (orange/pink) and dark theme while maintaining Airbnb's layout principles
-- **Sticky Header with Actions**: Implemented minimalist header with back button, share, and favorite actions with proper hover states
-- **Enhanced Photo Gallery**: Full-width gallery with swipe navigation, gradient indicators, and premium visual effects using Miun colors
-- **Collapsible Sections**: Space-efficient accordion-style sections for amenities, reviews, host info, and policies
-- **Fixed Bottom Bar**: Airbnb-style pricing and booking bar with gradient backgrounds and shadow effects
-- **Premium Visual Elements**: Gradient accent lines, backdrop blur effects, and hover animations throughout the interface
-- **Mobile-Optimized Interactions**: Touch-friendly buttons, proper spacing, and responsive typography for all screen sizes
-- **Consistent Branding**: All UI elements use Miun's gradient palette while maintaining Airbnb's proven UX patterns
-- **Enhanced Action Buttons**: Added "Eventos" button to contact actions and changed "Ligar" to "Contato" for better user experience
-- **Universal Implementation**: Applied consistent button changes across both mobile and desktop business details pages
-- **Complete Mobile Integration**: Enhanced proprietário section with host statistics (rating, reviews, experience years) matching desktop functionality
-- **FAQ Section Integration**: Added complete FAQ section with collapsible questions and answers in mobile version
-- **Feature Parity Achievement**: Mobile version now includes all sections from desktop: amenities, reviews, host info, policies, and FAQ
+### July 25, 2025 - Universal Business Details Page Standards (WEB + MOBILE)
+
+#### WEB VERSION STANDARD (Route: `/app/business/:id`)
+- **Airbnb-Inspired Photo Grid**: Standard 1 large main photo (2 columns) + 4 smaller photos in 2x2 grid layout
+- **Premium Action Buttons**: Top-right positioned with backdrop blur, shadows, and hover effects
+- **Smart Photo Handling**: "+N fotos" overlay on last photo, empty slots with placeholder icons
+- **Responsive Excellence**: Object-cover images with consistent proportions across all business types
+- **Universal Implementation**: ALL businesses accessed via web route use this standardized layout
+
+#### MOBILE VERSION STANDARD (Route: `/app/business/:id/mobile`)
+- **Single Photo Display**: Shows ONE photo at a time with fluid swipe navigation
+- **Enhanced Swipe System**: 300ms animations, drag feedback, intelligent touch handling preventing multiple transitions
+- **Premium Bottom Bar**: Black background with blur, organized pricing/rating layout, larger action buttons
+- **Collapsible Content**: Accordion-style sections optimized for mobile screen space
+- **Touch-Optimized**: All interactions designed for mobile-first experience
+
+#### UNIVERSAL DESIGN ELEMENTS
+- **Miun Color Palette**: Orange-pink gradients, dark backgrounds, consistent branding
+- **Photo Navigation**: Web uses grid + modal, Mobile uses swipe-only approach
+- **Action Consistency**: Same button functionality across both versions
+- **Content Parity**: Both versions display identical business information
+- **Responsive Standards**: Automatic adaptation based on device/screen size
