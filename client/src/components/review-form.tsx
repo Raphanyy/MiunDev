@@ -127,42 +127,44 @@ export function ReviewForm({ businessId, onSuccess, onCancel, existingReview }: 
   };
 
   return (
-    <div className="bg-gradient-to-br from-miun-card/80 to-miun-card/40 backdrop-blur-xl rounded-xl p-6 border border-miun-border/40">
-      <div className="flex items-center gap-3 mb-4">
-        <div className="w-8 h-8 bg-gradient-to-r from-orange-500/20 to-pink-500/20 rounded-full flex items-center justify-center">
-          <MessageCircle className="w-4 h-4 text-orange-400" />
+    <div className="bg-gradient-to-br from-miun-card/60 to-miun-card/30 backdrop-blur-xl rounded-xl p-6 border border-miun-border/30">
+      <div className="flex items-center gap-3 mb-6">
+        <div className="w-10 h-10 bg-gradient-to-br from-orange-500/20 to-pink-500/20 rounded-full flex items-center justify-center">
+          <MessageCircle className="w-5 h-5 text-orange-400" />
         </div>
-        <h3 className="text-white font-semibold">
+        <h3 className="text-lg font-semibold text-white">
           {existingReview ? "Editar Avaliação" : "Nova avaliação"}
         </h3>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-4">
         {/* Star Rating */}
-        <div className="space-y-2">
-          <label className="text-white/90 text-sm font-medium">Sua avaliação *</label>
-          <div className="flex items-center gap-1">
+        <div className="space-y-3">
+          <label className="text-sm font-medium text-miun-text-secondary">
+            Avaliação *
+          </label>
+          <div className="flex gap-1">
             {[1, 2, 3, 4, 5].map((star) => (
               <button
                 key={star}
                 type="button"
-                onClick={() => setRating(star)}
+                className="p-1 transition-transform hover:scale-110"
                 onMouseEnter={() => setHoverRating(star)}
                 onMouseLeave={() => setHoverRating(0)}
-                className="p-1 hover:scale-110 transition-transform"
+                onClick={() => setRating(star)}
               >
                 <Star
-                  className={`w-6 h-6 transition-colors ${
-                    star <= (hoverRating || rating)
-                      ? "text-orange-400 fill-orange-400"
-                      : "text-miun-text-secondary/40"
+                  className={`w-8 h-8 transition-colors ${
+                    (hoverRating || rating) >= star
+                      ? "text-yellow-400 fill-yellow-400"
+                      : "text-gray-600"
                   }`}
                 />
               </button>
             ))}
           </div>
           {rating > 0 && (
-            <p className="text-orange-400 text-xs">
+            <p className="text-orange-400 text-sm">
               {rating === 1 && "Muito ruim"}
               {rating === 2 && "Ruim"}
               {rating === 3 && "Regular"}
@@ -173,31 +175,33 @@ export function ReviewForm({ businessId, onSuccess, onCancel, existingReview }: 
         </div>
 
         {/* Comment */}
-        <div className="space-y-2">
-          <label className="text-white/90 text-sm font-medium">Comentário (opcional)</label>
+        <div className="space-y-3">
+          <label className="text-sm font-medium text-miun-text-secondary">
+            Comentário (opcional)
+          </label>
           <Textarea
             value={comment}
             onChange={(e) => setComment(e.target.value)}
             placeholder="Compartilhe sua experiência..."
-            className="bg-black/40 border border-orange-500/30 text-white placeholder:text-miun-text-secondary/60 resize-none h-20 focus:bg-black/60 focus:border-orange-400 focus:ring-2 focus:ring-orange-400/20 rounded-xl"
-            maxLength={500}
+            rows={4}
+            className="bg-miun-background/50 border-miun-border/30 text-white placeholder:text-miun-text-secondary focus:border-orange-400/50 focus:ring-orange-400/20 resize-none"
           />
-          <div className="flex justify-between text-xs text-miun-text-secondary/60">
+          <div className="flex justify-between text-xs text-miun-text-secondary">
             <span>Opcional, mas muito útil para outros usuários</span>
             <span>{comment.length}/500</span>
           </div>
         </div>
 
-        {/* Actions */}
-        <div className="flex gap-3 pt-2">
+        {/* Action Buttons */}
+        <div className="flex gap-3 pt-4">
           <Button
             type="submit"
             disabled={rating === 0 || submitReviewMutation.isPending}
-            className="flex-1 bg-gradient-to-r from-[#FF5E3A] to-[#FD2062] hover:from-[#FF5E3A]/90 hover:to-[#FD2062]/90 text-white font-semibold py-2.5 rounded-xl shadow-lg hover:shadow-xl transform hover:scale-[1.02] transition-all duration-200"
+            className="flex-1 bg-gradient-to-r from-orange-500 to-pink-500 hover:from-orange-600 hover:to-pink-600 text-white border-0"
           >
             {submitReviewMutation.isPending ? (
               <div className="flex items-center gap-2">
-                <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
                 Enviando...
               </div>
             ) : (
@@ -207,27 +211,28 @@ export function ReviewForm({ businessId, onSuccess, onCancel, existingReview }: 
               </div>
             )}
           </Button>
-          
-          {existingReview && (
-            <Button
-              type="button"
-              onClick={handleDelete}
-              disabled={deleteReviewMutation.isPending}
-              variant="outline"
-              className="px-6 py-2.5 border-red-500/50 text-red-400 hover:bg-red-500/20 rounded-xl"
-            >
-              {deleteReviewMutation.isPending ? "Excluindo..." : "Excluir"}
-            </Button>
-          )}
+
 
           {onCancel && (
             <Button
               type="button"
-              onClick={onCancel}
               variant="outline"
-              className="bg-miun-card/60 border-miun-border/40 text-white hover:bg-miun-card/80 px-6"
+              onClick={onCancel}
+              className="border-miun-border/30 text-miun-text-secondary hover:bg-miun-card/30"
             >
               Cancelar
+            </Button>
+          )}
+
+          {existingReview && (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={handleDelete}
+              disabled={deleteReviewMutation.isPending}
+              className="border-red-500/30 text-red-400 hover:bg-red-500/10"
+            >
+              {deleteReviewMutation.isPending ? "Excluindo..." : "Excluir"}
             </Button>
           )}
         </div>
