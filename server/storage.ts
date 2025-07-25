@@ -968,6 +968,7 @@ export class DatabaseStorage implements IStorage {
 
   // Business Profile Management Methods
   async updateBusinessInfo(businessUserId: number, data: UpdateBusinessInfoData): Promise<BusinessUser | undefined> {
+    // Atualiza o business_users
     const result = await db.update(businessUsers)
       .set({
         businessName: data.businessName,
@@ -978,6 +979,20 @@ export class DatabaseStorage implements IStorage {
       })
       .where(eq(businessUsers.id, businessUserId))
       .returning();
+    
+    // Atualiza também o nome na tabela businesses
+    const business = await this.getBusinessByOwnerId(businessUserId);
+    if (business) {
+      await db.update(businesses)
+        .set({ 
+          name: data.businessName,
+          email: data.email,
+          phone: data.phone,
+          updatedAt: new Date()
+        })
+        .where(eq(businesses.id, business.id));
+    }
+    
     return result[0];
   }
 
