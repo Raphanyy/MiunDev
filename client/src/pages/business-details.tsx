@@ -271,13 +271,15 @@ export default function BusinessDetails() {
           
           {/* Photo Navigation Dots */}
           {businessDetails.photos.length > 1 && (
-            <div className="flex justify-center gap-1 mt-3">
+            <div className="flex justify-center gap-2 mt-4">
               {businessDetails.photos.map((_, index) => (
                 <button
                   key={index}
                   onClick={() => setCurrentPhotoIndex(index)}
-                  className={`w-1.5 h-1.5 rounded-full transition-all ${
-                    index === currentPhotoIndex ? 'bg-orange-500' : 'bg-miun-text-secondary/40'
+                  className={`w-2 h-2 rounded-full transition-all duration-300 ${
+                    index === currentPhotoIndex 
+                      ? 'bg-gradient-to-r from-[#FF5E3A] to-[#FD2062] scale-125' 
+                      : 'bg-miun-text-secondary/50 hover:bg-miun-text-secondary/80'
                   }`}
                 />
               ))}
@@ -287,18 +289,22 @@ export default function BusinessDetails() {
 
         {/* Description */}
         {business?.description && (
-          <div className="mb-6">
+          <div className="mb-6 bg-gradient-to-br from-miun-card/40 to-miun-card/20 backdrop-blur-sm rounded-xl p-4 border border-miun-border/20">
+            <div className="flex items-center gap-2 mb-2">
+              <div className="w-1.5 h-1.5 bg-gradient-to-r from-[#FF5E3A] to-[#FD2062] rounded-full"></div>
+              <span className="text-white/90 text-xs font-medium">Sobre</span>
+            </div>
             <p className="text-miun-text-secondary text-sm leading-relaxed">
               {business.description}
             </p>
           </div>
         )}
 
-        {/* Quick Actions - Compact Grid */}
+        {/* Quick Actions - Enhanced Grid */}
         <div className="grid grid-cols-2 gap-3 mb-6">
           <Button 
             onClick={handleGetDirections}
-            className="bg-gradient-to-r from-[#FF5E3A] to-[#FD2062] text-white font-medium py-3 rounded-xl"
+            className="bg-gradient-to-r from-[#FF5E3A] to-[#FD2062] hover:from-[#FF5E3A]/90 hover:to-[#FD2062]/90 text-white font-semibold py-3.5 rounded-xl shadow-lg hover:shadow-xl transform hover:scale-[1.02] transition-all duration-200"
           >
             <Navigation className="w-4 h-4 mr-2" />
             Direções
@@ -307,7 +313,7 @@ export default function BusinessDetails() {
           {business?.phone ? (
             <Button 
               onClick={() => window.open(`tel:${business?.phone}`, '_self')}
-              className="bg-miun-card/80 border border-miun-border/50 text-white font-medium py-3 rounded-xl hover:border-green-500/50"
+              className="bg-gradient-to-br from-miun-card/80 to-miun-card/60 border border-miun-border/50 text-white font-semibold py-3.5 rounded-xl hover:border-green-400/60 hover:bg-gradient-to-br hover:from-green-500/20 hover:to-green-600/20 transform hover:scale-[1.02] transition-all duration-200 shadow-md hover:shadow-lg"
             >
               <Phone className="w-4 h-4 mr-2" />
               Ligar
@@ -315,7 +321,7 @@ export default function BusinessDetails() {
           ) : (
             <Button 
               onClick={handleShare}
-              className="bg-miun-card/80 border border-miun-border/50 text-white font-medium py-3 rounded-xl hover:border-blue-500/50"
+              className="bg-gradient-to-br from-miun-card/80 to-miun-card/60 border border-miun-border/50 text-white font-semibold py-3.5 rounded-xl hover:border-blue-400/60 hover:bg-gradient-to-br hover:from-blue-500/20 hover:to-blue-600/20 transform hover:scale-[1.02] transition-all duration-200 shadow-md hover:shadow-lg"
             >
               <Share className="w-4 h-4 mr-2" />
               Compartilhar
@@ -327,8 +333,11 @@ export default function BusinessDetails() {
         <div className="space-y-4">
           
           {/* Contact Info */}
-          <div className="bg-gradient-to-br from-miun-card/60 to-miun-card/30 backdrop-blur-xl rounded-xl p-4 border border-miun-border/30">
-            <h3 className="text-white font-semibold mb-3 text-sm">Contato</h3>
+          <div className="bg-gradient-to-br from-miun-card/60 to-miun-card/30 backdrop-blur-xl rounded-xl p-4 border border-miun-border/30 hover:border-miun-border/50 transition-all duration-300 group">
+            <div className="flex items-center gap-2 mb-3">
+              <div className="w-2 h-2 bg-gradient-to-r from-[#FF5E3A] to-[#FD2062] rounded-full"></div>
+              <h3 className="text-white font-semibold text-sm group-hover:text-orange-200 transition-colors">Contato</h3>
+            </div>
             <div className="space-y-2">
               
               {business?.phone && (
@@ -366,8 +375,11 @@ export default function BusinessDetails() {
           </div>
 
           {/* Business Details */}
-          <div className="bg-gradient-to-br from-miun-card/60 to-miun-card/30 backdrop-blur-xl rounded-xl p-4 border border-miun-border/30">
-            <h3 className="text-white font-semibold mb-3 text-sm">Detalhes</h3>
+          <div className="bg-gradient-to-br from-miun-card/60 to-miun-card/30 backdrop-blur-xl rounded-xl p-4 border border-miun-border/30 hover:border-miun-border/50 transition-all duration-300 group">
+            <div className="flex items-center gap-2 mb-3">
+              <div className="w-2 h-2 bg-gradient-to-r from-[#FF5E3A] to-[#FD2062] rounded-full"></div>
+              <h3 className="text-white font-semibold text-sm group-hover:text-orange-200 transition-colors">Detalhes</h3>
+            </div>
             <div className="space-y-2">
               
               <div className="flex items-center gap-3">
@@ -401,8 +413,11 @@ export default function BusinessDetails() {
 
           {/* Reviews Summary */}
           {reviews.length > 0 ? (
-            <div className="bg-gradient-to-br from-miun-card/60 to-miun-card/30 backdrop-blur-xl rounded-xl p-4 border border-miun-border/30">
-              <h3 className="text-white font-semibold mb-3 text-sm">Avaliações recentes</h3>
+            <div className="bg-gradient-to-br from-miun-card/60 to-miun-card/30 backdrop-blur-xl rounded-xl p-4 border border-miun-border/30 hover:border-miun-border/50 transition-all duration-300 group">
+              <div className="flex items-center gap-2 mb-3">
+                <div className="w-2 h-2 bg-gradient-to-r from-[#FF5E3A] to-[#FD2062] rounded-full"></div>
+                <h3 className="text-white font-semibold text-sm group-hover:text-orange-200 transition-colors">Avaliações recentes</h3>
+              </div>
               <div className="space-y-3">
                 {reviews.slice(0, 2).map((review) => (
                   <div key={review.id} className="flex gap-3">
@@ -430,9 +445,12 @@ export default function BusinessDetails() {
               </div>
             </div>
           ) : (
-            <div className="bg-gradient-to-br from-miun-card/60 to-miun-card/30 backdrop-blur-xl rounded-xl p-4 border border-miun-border/30 text-center">
-              <Star className="w-8 h-8 text-miun-text-secondary mx-auto mb-2" />
-              <p className="text-miun-text-secondary text-xs">Seja o primeiro a avaliar!</p>
+            <div className="bg-gradient-to-br from-miun-card/60 to-miun-card/30 backdrop-blur-xl rounded-xl p-4 border border-miun-border/30 hover:border-miun-border/50 transition-all duration-300 text-center group">
+              <div className="w-12 h-12 bg-gradient-to-r from-orange-500/20 to-pink-500/20 rounded-full flex items-center justify-center mx-auto mb-3">
+                <Star className="w-6 h-6 text-orange-400" />
+              </div>
+              <p className="text-miun-text-secondary text-xs group-hover:text-white/80 transition-colors">Seja o primeiro a avaliar!</p>
+              <p className="text-miun-text-secondary/60 text-xs mt-1">Compartilhe sua experiência</p>
             </div>
           )}
         </div>
