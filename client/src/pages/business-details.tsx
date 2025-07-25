@@ -22,7 +22,11 @@ import {
   Mail,
   Building,
   Camera,
-  Navigation
+  Navigation,
+  MessageCircle,
+  Shield,
+  Eye,
+  Copy
 } from 'lucide-react';
 import { Navbar } from '@/components/navbar';
 import { BottomNavigation } from '@/components/bottom-navigation';
@@ -142,12 +146,11 @@ export default function BusinessDetails() {
   }
 
   return (
-    <div className="min-h-screen bg-miun-black text-white pb-16 md:pb-0">
-      <Navbar />
-
-      {/* Photo Gallery Hero */}
+    <div className="min-h-screen bg-miun-black text-white">
+      {/* Premium Hero Section */}
       <div className="relative">
-        <div className="relative w-full h-80 md:h-96 overflow-hidden">
+        <div className="relative w-full aspect-[16/10] md:aspect-[16/8] overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/20"></div>
           <img
             src={businessDetails.photos[currentPhotoIndex]}
             alt={`${business?.name} - Foto ${currentPhotoIndex + 1}`}
@@ -157,381 +160,267 @@ export default function BusinessDetails() {
             }}
           />
           
-          {/* Photo Navigation */}
-          <div className="absolute inset-y-0 left-4 flex items-center">
+          {/* Header Controls */}
+          <div className="absolute top-6 left-6 right-6 flex justify-between z-20">
             <Button
-              onClick={prevPhoto}
-              variant="secondary"
+              onClick={handleBack}
+              variant="ghost"
               size="icon"
-              className="bg-black/50 border-0 text-white hover:bg-black/70"
+              className="bg-black/30 backdrop-blur-sm border-0 text-white hover:bg-black/50 rounded-full w-12 h-12"
             >
-              <ChevronLeft className="w-5 h-5" />
+              <ArrowLeft className="w-5 h-5" />
             </Button>
-          </div>
-          <div className="absolute inset-y-0 right-4 flex items-center">
-            <Button
-              onClick={nextPhoto}
-              variant="secondary"
-              size="icon"
-              className="bg-black/50 border-0 text-white hover:bg-black/70"
-            >
-              <ChevronRight className="w-5 h-5" />
-            </Button>
+            
+            <div className="flex gap-3">
+              <Button
+                onClick={handleShare}
+                variant="ghost"
+                size="icon"
+                className="bg-black/30 backdrop-blur-sm border-0 text-white hover:bg-black/50 rounded-full w-12 h-12"
+              >
+                <Share className="w-5 h-5" />
+              </Button>
+              <Button
+                onClick={handleToggleFavorite}
+                variant="ghost"
+                size="icon"
+                className="bg-black/30 backdrop-blur-sm border-0 text-white hover:bg-black/50 rounded-full w-12 h-12"
+              >
+                <Heart
+                  className={`w-5 h-5 ${
+                    isFavorited ? 'fill-orange-500 text-orange-500' : ''
+                  }`}
+                />
+              </Button>
+            </div>
           </div>
 
-          {/* Photo Indicators */}
-          <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 flex gap-2">
-            {businessDetails.photos.map((_, index) => (
+          {/* Business Info Overlay */}
+          <div className="absolute bottom-0 left-0 right-0 p-6 z-10">
+            <div className="space-y-4">
+              {/* Name and Verification */}
+              <div className="flex items-center gap-3">
+                <h1 className="text-3xl md:text-4xl font-bold text-white drop-shadow-lg">
+                  {business?.name}
+                </h1>
+                {businessDetails.verified && (
+                  <div className="flex items-center bg-gradient-to-r from-blue-500/30 to-cyan-500/30 backdrop-blur-sm px-3 py-1 rounded-full border border-blue-400/40">
+                    <Shield className="w-4 h-4 text-blue-300 mr-1" />
+                    <span className="text-blue-300 text-sm font-medium">Verificado</span>
+                  </div>
+                )}
+              </div>
+
+              {/* Category and Rating */}
+              <div className="flex items-center gap-4 flex-wrap">
+                {business?.categoryName && (
+                  <div className="flex items-center bg-gradient-to-r from-[#FF5E3A]/30 to-[#FD2062]/30 backdrop-blur-sm px-3 py-1 rounded-full border border-orange-400/40">
+                    <Building className="w-4 h-4 text-orange-300 mr-2" />
+                    <span className="text-orange-300 text-sm font-medium">{business.categoryName}</span>
+                  </div>
+                )}
+                
+                <div className="flex items-center bg-black/40 backdrop-blur-sm px-3 py-1 rounded-full">
+                  <Star className="w-4 h-4 text-yellow-400 mr-1 fill-current" />
+                  <span className="text-white text-sm font-medium">
+                    {business?.rating ? Number(business.rating).toFixed(1) : '0.0'}
+                  </span>
+                  <span className="text-white/80 text-sm ml-1">
+                    ({reviews.length} avaliações)
+                  </span>
+                </div>
+              </div>
+
+              {/* Location */}
+              <div className="flex items-center text-white/90">
+                <MapPin className="w-4 h-4 mr-2" />
+                <span className="text-sm">
+                  {business?.neighborhood && business?.state 
+                    ? `${business.neighborhood}, ${business.state}`
+                    : business?.address || 'Localização não informada'
+                  }
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Photo Navigation */}
+          {businessDetails.photos.length > 1 && (
+            <>
               <button
-                key={index}
-                onClick={() => setCurrentPhotoIndex(index)}
-                className={`w-2 h-2 rounded-full transition-all ${
-                  index === currentPhotoIndex ? 'bg-white' : 'bg-white/50'
-                }`}
-              />
-            ))}
-          </div>
-        </div>
-        
-        {/* Header Controls */}
-        <div className="absolute top-4 left-4 right-4 flex justify-between">
-          <Button
-            onClick={handleBack}
-            variant="secondary"
-            size="icon"
-            className="bg-black/50 border-0 text-white hover:bg-black/70"
-          >
-            <ArrowLeft className="w-5 h-5" />
-          </Button>
-          
-          <div className="flex gap-2">
-            <Button
-              onClick={handleShare}
-              variant="secondary"
-              size="icon"
-              className="bg-black/50 border-0 text-white hover:bg-black/70"
-            >
-              <Share className="w-5 h-5" />
-            </Button>
-            <Button
-              onClick={handleToggleFavorite}
-              variant="secondary"
-              size="icon"
-              className="bg-black/50 border-0 text-white hover:bg-black/70"
-            >
-              <Heart
-                className={`w-5 h-5 ${
-                  isFavorited ? 'fill-orange-500 text-orange-500' : ''
-                }`}
-              />
-            </Button>
-          </div>
+                onClick={prevPhoto}
+                className="absolute left-4 top-1/2 transform -translate-y-1/2 bg-black/30 backdrop-blur-sm text-white hover:bg-black/50 rounded-full w-10 h-10 flex items-center justify-center transition-all"
+              >
+                <ChevronLeft className="w-5 h-5" />
+              </button>
+              <button
+                onClick={nextPhoto}
+                className="absolute right-4 top-1/2 transform -translate-y-1/2 bg-black/30 backdrop-blur-sm text-white hover:bg-black/50 rounded-full w-10 h-10 flex items-center justify-center transition-all"
+              >
+                <ChevronRight className="w-5 h-5" />
+              </button>
+
+              {/* Photo Indicators */}
+              <div className="absolute bottom-24 left-1/2 transform -translate-x-1/2 flex gap-2">
+                {businessDetails.photos.map((_, index) => (
+                  <button
+                    key={index}
+                    onClick={() => setCurrentPhotoIndex(index)}
+                    className={`w-2 h-2 rounded-full transition-all ${
+                      index === currentPhotoIndex ? 'bg-white' : 'bg-white/40'
+                    }`}
+                  />
+                ))}
+              </div>
+            </>
+          )}
         </div>
       </div>
 
-      {/* Business Info */}
+      {/* Compact Content Section */}
       <div className="px-4 sm:px-6 lg:px-8 py-6">
-        <div className="max-w-4xl mx-auto space-y-8">
-          {/* Header Section */}
-          <div>
-            <div className="flex items-start justify-between mb-4">
-              <div className="flex-1">
-                <div className="flex items-center gap-3 mb-2">
-                  <h1 className="text-3xl md:text-4xl font-bold">{business?.name || 'Restaurante Villa'}</h1>
-                  {businessDetails.verified && (
-                    <div className="flex items-center bg-blue-500/20 px-2 py-1 rounded-full">
-                      <Award className="w-4 h-4 text-blue-400 mr-1" />
-                      <span className="text-blue-400 text-xs font-medium">Verificado</span>
-                    </div>
-                  )}
-                </div>
-                
-                {/* Category */}
-                {business?.categoryName && (
-                  <div className="flex flex-wrap gap-2 mb-3">
-                    <Badge 
-                      variant="secondary" 
-                      className="bg-gradient-to-r from-orange-500/20 to-pink-500/20 text-orange-400 border border-orange-500/30"
-                    >
-                      🏪 {business.categoryName}
-                    </Badge>
-                  </div>
-                )}
+        <div className="max-w-4xl mx-auto space-y-6">
+          
+          {/* Quick Actions */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <Button 
+              onClick={handleGetDirections}
+              className="bg-gradient-to-r from-miun-card/80 to-miun-card/40 border border-miun-border/50 hover:border-orange-500/30 text-white backdrop-blur-xl flex items-center justify-center gap-2 py-3"
+            >
+              <Navigation className="w-4 h-4" />
+              <span className="text-sm">Direções</span>
+            </Button>
+            
+            {business?.phone && (
+              <Button 
+                onClick={() => window.open(`tel:${business?.phone}`, '_self')}
+                className="bg-gradient-to-r from-miun-card/80 to-miun-card/40 border border-miun-border/50 hover:border-green-500/30 text-white backdrop-blur-xl flex items-center justify-center gap-2 py-3"
+              >
+                <Phone className="w-4 h-4" />
+                <span className="text-sm">Ligar</span>
+              </Button>
+            )}
+            
+            {businessDetails.instagram && (
+              <Button 
+                onClick={() => window.open(`https://instagram.com/${businessDetails.instagram}`, '_blank')}
+                className="bg-gradient-to-r from-miun-card/80 to-miun-card/40 border border-miun-border/50 hover:border-pink-500/30 text-white backdrop-blur-xl flex items-center justify-center gap-2 py-3"
+              >
+                <Instagram className="w-4 h-4" />
+                <span className="text-sm">Instagram</span>
+              </Button>
+            )}
+            
+            <Button 
+              onClick={handleShare}
+              className="bg-gradient-to-r from-miun-card/80 to-miun-card/40 border border-miun-border/50 hover:border-blue-500/30 text-white backdrop-blur-xl flex items-center justify-center gap-2 py-3"
+            >
+              <Share className="w-4 h-4" />
+              <span className="text-sm">Compartilhar</span>
+            </Button>
+          </div>
 
-                <div className="flex items-center text-miun-text-secondary mb-2">
-                  <MapPin className="w-4 h-4 mr-1" />
-                  <span>{business?.neighborhood || business?.city || business?.address || 'Localização não informada'}</span>
-                  {business?.distance && (
-                    <>
-                      <span className="mx-2">•</span>
-                      <span>{formatDistance(business.distance)}</span>
-                    </>
-                  )}
-                </div>
-              </div>
-
-              {/* Price Range */}
-              {businessDetails.priceRange && (
-                <Badge variant="secondary" className="bg-green-500/20 text-green-400 border border-green-500/30 text-lg px-3 py-2">
-                  {businessDetails.priceRange}
-                </Badge>
-              )}
-            </div>
-
-            {/* Rating & Working Hours */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-              <div className="flex items-center bg-miun-card/50 rounded-lg p-4 border border-miun-border">
-                <Star className="w-6 h-6 text-orange-500 fill-current mr-2" />
-                <div>
-                  <span className="text-xl font-bold mr-2">
-                    {Number(business?.rating || 4.8).toFixed(1)}
-                  </span>
-                  <span className="text-miun-text-secondary">
-                    ({business?.reviewCount || 156} avaliações)
-                  </span>
-                </div>
-              </div>
-
-              {businessDetails.workingHours && (
-                <div className="flex items-center bg-miun-card/50 rounded-lg p-4 border border-miun-border">
-                  <Clock className="w-6 h-6 text-green-500 mr-2" />
-                  <div>
-                    <div className="text-green-400 font-semibold">Horário de funcionamento</div>
-                    <div className="text-sm text-miun-text-secondary">{businessDetails.workingHours}</div>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Description */}
-            <div className="bg-miun-card/30 rounded-lg p-6 border border-miun-border">
+          {/* Description */}
+          {business?.description && (
+            <div className="bg-gradient-to-br from-miun-card/80 to-miun-card/40 backdrop-blur-xl rounded-xl p-6 border border-miun-border/50">
+              <h3 className="text-lg font-semibold mb-3 gradient-text">Sobre o estabelecimento</h3>
               <p className="text-miun-text-secondary leading-relaxed">
-                {business?.description || businessDetails.description}
+                {business.description}
               </p>
             </div>
-          </div>
+          )}
 
-          {/* Quick Actions */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <Button
-              onClick={handleGetDirections}
-              className="gradient-bg text-white hover:opacity-90 h-12"
-            >
-              <Navigation className="w-4 h-4 mr-2" />
-              Rotas
-            </Button>
-            {business?.phone && (
-              <Button
-                onClick={() => window.open(`tel:${business.phone}`)}
-                variant="outline"
-                className="border-miun-border text-miun-text-secondary hover:text-white h-12"
-              >
-                <Phone className="w-4 h-4 mr-2" />
-                Ligar
-              </Button>
-            )}
-            {businessDetails.instagram && (
-              <Button
-                onClick={() => window.open(`https://instagram.com/${businessDetails.instagram.replace('@', '')}`)}
-                variant="outline"
-                className="border-miun-border text-miun-text-secondary hover:text-white h-12"
-              >
-                <Instagram className="w-4 h-4 mr-2" />
-                Instagram
-              </Button>
-            )}
-            <Button
-              variant="outline"
-              className="border-miun-border text-miun-text-secondary hover:text-white h-12"
-            >
-              <Calendar className="w-4 h-4 mr-2" />
-              Reservar
-            </Button>
-          </div>
-
-          {/* Detailed Information Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {/* Contact Information */}
-            <Card className="bg-miun-card border-miun-border">
-              <CardHeader>
-                <CardTitle className="text-white flex items-center">
-                  <Phone className="w-5 h-5 mr-2 text-orange-500" />
-                  Informações de Contato
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                {businessDetails.detailedAddress && (
-                  <div className="flex items-start">
-                    <MapPin className="w-5 h-5 text-orange-500 mr-3 mt-0.5" />
-                    <div>
-                      <div className="text-white font-medium mb-1">Endereço</div>
-                      <div className="text-miun-text-secondary text-sm">{businessDetails.detailedAddress}</div>
-                    </div>
-                  </div>
-                )}
+          {/* Compact Info Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            
+            {/* Contact & Hours */}
+            <div className="bg-gradient-to-br from-miun-card/80 to-miun-card/40 backdrop-blur-xl rounded-xl p-6 border border-miun-border/50">
+              <h3 className="text-lg font-semibold mb-4 gradient-text">Contato & Horário</h3>
+              <div className="space-y-3">
                 
                 {business?.phone && (
-                  <div className="flex items-center">
-                    <Phone className="w-5 h-5 text-orange-500 mr-3" />
+                  <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-lg bg-green-500/20 flex items-center justify-center">
+                      <Phone className="w-4 h-4 text-green-400" />
+                    </div>
                     <div>
-                      <div className="text-white font-medium">Telefone</div>
-                      <a href={`tel:${business.phone}`} className="text-orange-400 hover:underline">
-                        {business.phone}
-                      </a>
+                      <p className="text-white text-sm font-medium">{business.phone}</p>
+                      <p className="text-miun-text-secondary text-xs">Telefone</p>
                     </div>
                   </div>
                 )}
 
                 {businessDetails.email && (
-                  <div className="flex items-center">
-                    <Mail className="w-5 h-5 text-orange-500 mr-3" />
+                  <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-lg bg-blue-500/20 flex items-center justify-center">
+                      <Mail className="w-4 h-4 text-blue-400" />
+                    </div>
                     <div>
-                      <div className="text-white font-medium">E-mail</div>
-                      <a href={`mailto:${businessDetails.email}`} className="text-orange-400 hover:underline">
-                        {businessDetails.email}
-                      </a>
+                      <p className="text-white text-sm font-medium">{businessDetails.email}</p>
+                      <p className="text-miun-text-secondary text-xs">E-mail</p>
                     </div>
                   </div>
                 )}
 
-                {businessDetails.instagram && (
-                  <div className="flex items-center">
-                    <Instagram className="w-5 h-5 text-orange-500 mr-3" />
+                {businessDetails.workingHours && (
+                  <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-lg bg-orange-500/20 flex items-center justify-center">
+                      <Clock className="w-4 h-4 text-orange-400" />
+                    </div>
                     <div>
-                      <div className="text-white font-medium">Instagram</div>
-                      <a 
-                        href={`https://instagram.com/${businessDetails.instagram.replace('@', '')}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-orange-400 hover:underline flex items-center"
-                      >
-                        {businessDetails.instagram}
-                        <ExternalLink className="w-3 h-3 ml-1" />
-                      </a>
+                      <p className="text-white text-sm font-medium">{businessDetails.workingHours}</p>
+                      <p className="text-miun-text-secondary text-xs">Horário de funcionamento</p>
                     </div>
                   </div>
                 )}
+              </div>
+            </div>
 
-                {business?.website && (
-                  <div className="flex items-center">
-                    <Globe className="w-5 h-5 text-orange-500 mr-3" />
-                    <div>
-                      <div className="text-white font-medium">Website</div>
-                      <a 
-                        href={business.website}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-orange-400 hover:underline flex items-center"
-                      >
-                        {business.website}
-                        <ExternalLink className="w-3 h-3 ml-1" />
-                      </a>
-                    </div>
+            {/* Location & Price */}
+            <div className="bg-gradient-to-br from-miun-card/80 to-miun-card/40 backdrop-blur-xl rounded-xl p-6 border border-miun-border/50">
+              <h3 className="text-lg font-semibold mb-4 gradient-text">Localização & Preço</h3>
+              <div className="space-y-3">
+                
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-lg bg-purple-500/20 flex items-center justify-center">
+                    <MapPin className="w-4 h-4 text-purple-400" />
                   </div>
-                )}
-              </CardContent>
-            </Card>
-
-            {/* Business Info */}
-            <Card className="bg-miun-card border-miun-border">
-              <CardHeader>
-                <CardTitle className="text-white flex items-center">
-                  <Building className="w-5 h-5 mr-2 text-miun-pink" />
-                  Informações do Estabelecimento
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                {business?.isVerified && (
-                  <div className="flex items-center">
-                    <Award className="w-5 h-5 text-blue-400 mr-3" />
-                    <div>
-                      <div className="text-white font-medium">Status</div>
-                      <div className="text-blue-400">Estabelecimento Verificado</div>
-                    </div>
-                  </div>
-                )}
-
-                <div className="flex items-center">
-                  <Building className="w-5 h-5 text-miun-pink mr-3" />
                   <div>
-                    <div className="text-white font-medium">CNPJ</div>
-                    <div className="text-miun-text-secondary">{businessDetails.cnpj}</div>
+                    <p className="text-white text-sm font-medium">
+                      {businessDetails.detailedAddress || 'Endereço não informado'}
+                    </p>
+                    <p className="text-miun-text-secondary text-xs">Endereço completo</p>
                   </div>
                 </div>
 
-                <div className="flex items-center">
-                  <Clock className="w-5 h-5 text-miun-pink mr-3" />
-                  <div>
-                    <div className="text-white font-medium">Horário de Funcionamento</div>
-                    <div className="text-miun-text-secondary text-sm">{businessDetails.workingHours}</div>
+                {businessDetails.priceRange && (
+                  <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-lg bg-yellow-500/20 flex items-center justify-center">
+                      <DollarSign className="w-4 h-4 text-yellow-400" />
+                    </div>
+                    <div>
+                      <p className="text-white text-sm font-medium">{businessDetails.priceRange}</p>
+                      <p className="text-miun-text-secondary text-xs">Faixa de preço</p>
+                    </div>
                   </div>
-                </div>
+                )}
 
-                <div className="flex items-center">
-                  <DollarSign className="w-5 h-5 text-miun-pink mr-3" />
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-lg bg-red-500/20 flex items-center justify-center">
+                    <Eye className="w-4 h-4 text-red-400" />
+                  </div>
                   <div>
-                    <div className="text-white font-medium">Faixa de Preço</div>
-                    <div className="text-green-400 font-medium">{businessDetails.priceRange}</div>
+                    <p className="text-white text-sm font-medium">{reviews.length} pessoas avaliaram</p>
+                    <p className="text-miun-text-secondary text-xs">Engajamento</p>
                   </div>
                 </div>
-              </CardContent>
-            </Card>
+              </div>
+            </div>
           </div>
 
-          {/* Reviews Section */}
-          <Card className="bg-miun-card border-miun-border">
-            <CardHeader>
-              <CardTitle className="text-white">Avaliações dos Clientes</CardTitle>
-            </CardHeader>
-            <CardContent>
-              {reviews.length > 0 ? (
-                <div className="space-y-6">
-                  {(showAllReviews ? reviews : reviews.slice(0, 3)).map((review) => (
-                    <div key={review.id} className="border-b border-miun-border pb-6 last:border-b-0">
-                      <div className="flex items-center justify-between mb-3">
-                        <div className="flex items-center">
-                          <div className="w-10 h-10 bg-gradient-to-r from-orange-500 to-pink-500 rounded-full flex items-center justify-center text-white font-bold mr-3">
-                            {(review.userName || 'U')[0].toUpperCase()}
-                          </div>
-                          <div>
-                            <div className="font-medium text-white">{review.userName || 'Usuário Anônimo'}</div>
-                            <div className="text-sm text-miun-text-secondary">Há 2 dias</div>
-                          </div>
-                        </div>
-                        <div className="flex items-center bg-orange-500/20 px-2 py-1 rounded-full">
-                          <Star className="w-4 h-4 text-orange-500 fill-current mr-1" />
-                          <span className="text-orange-500 font-medium">{review.rating}</span>
-                        </div>
-                      </div>
-                      {review.comment && (
-                        <p className="text-miun-text-secondary leading-relaxed">{review.comment}</p>
-                      )}
-                    </div>
-                  ))}
-                  
-                  {reviews.length > 3 && (
-                    <Button
-                      onClick={() => setShowAllReviews(!showAllReviews)}
-                      variant="outline"
-                      className="w-full border-miun-border"
-                    >
-                      {showAllReviews ? 'Ver menos avaliações' : `Ver todas as ${reviews.length} avaliações`}
-                    </Button>
-                  )}
-                </div>
-              ) : (
-                <div className="text-center py-8">
-                  <Star className="w-12 h-12 text-miun-text-secondary mx-auto mb-4" />
-                  <h3 className="text-white font-medium mb-2">Nenhuma avaliação ainda</h3>
-                  <p className="text-miun-text-secondary">Seja o primeiro a avaliar este estabelecimento!</p>
-                </div>
-              )}
-            </CardContent>
-          </Card>
         </div>
       </div>
 
-      <Footer />
       <BottomNavigation />
     </div>
   );
