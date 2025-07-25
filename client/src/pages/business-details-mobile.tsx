@@ -553,24 +553,27 @@ export default function BusinessDetailsMobile() {
           <div className="mb-6">
             <button
               onClick={() => toggleSection('policies')}
-              className="w-full flex items-center justify-between p-4 bg-white border border-gray-200 rounded-xl hover:bg-gray-50"
+              className="w-full flex items-center justify-between p-4 bg-gradient-to-br from-miun-card/60 to-miun-card/30 backdrop-blur-xl border border-miun-border/30 rounded-xl hover:from-miun-card/70 hover:to-miun-card/40 transition-all"
             >
-              <h2 className="text-lg font-semibold text-gray-900">Políticas e regras</h2>
+              <h2 className="text-lg font-semibold text-white flex items-center gap-2">
+                <div className="w-1 h-5 bg-gradient-to-b from-orange-500 to-pink-500 rounded-full"></div>
+                Políticas e regras
+              </h2>
               {expandedSection === 'policies' ? (
-                <ChevronUp className="w-5 h-5 text-gray-500" />
+                <ChevronUp className="w-5 h-5 text-orange-400" />
               ) : (
-                <ChevronDown className="w-5 h-5 text-gray-500" />
+                <ChevronDown className="w-5 h-5 text-orange-400" />
               )}
             </button>
             
             {expandedSection === 'policies' && (
               <div className="mt-4 space-y-3">
                 {policies.map((policy, index) => (
-                  <div key={index} className="flex items-start gap-3 p-3 bg-gray-50 rounded-lg">
-                    <policy.icon className="w-5 h-5 text-orange-500 mt-0.5" />
-                    <div>
-                      <h4 className="font-medium text-gray-900 mb-1">{policy.title}</h4>
-                      <p className="text-sm text-gray-600">{policy.description}</p>
+                  <div key={index} className="flex items-start gap-3 p-3 bg-miun-card/40 rounded-lg border border-miun-border/20 hover:border-miun-border/40 transition-all group">
+                    <policy.icon className="w-5 h-5 text-orange-400 mt-0.5 group-hover:text-orange-300 transition-colors" />
+                    <div className="min-w-0 flex-1">
+                      <h4 className="font-medium text-white mb-1 text-sm">{policy.title}</h4>
+                      <p className="text-xs text-miun-text-secondary leading-relaxed">{policy.description}</p>
                     </div>
                   </div>
                 ))}
