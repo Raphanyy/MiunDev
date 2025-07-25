@@ -127,7 +127,7 @@ export function ReviewForm({ businessId, onSuccess, onCancel, existingReview }: 
   };
 
   return (
-    <div className="bg-gradient-to-br from-miun-card/60 to-miun-card/30 backdrop-blur-xl rounded-xl p-6 border border-miun-border/30">
+    <div className="bg-black rounded-xl p-6 border border-miun-border/30">
       <div className="flex items-center gap-3 mb-6">
         <div className="w-10 h-10 bg-gradient-to-br from-orange-500/20 to-pink-500/20 rounded-full flex items-center justify-center">
           <MessageCircle className="w-5 h-5 text-orange-400" />
