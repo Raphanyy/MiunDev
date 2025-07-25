@@ -149,27 +149,27 @@ export default function BusinessDetailsMobile() {
     };
   }) || [];
 
-  const faqs = business?.faqs || [];
+  const faqs = (business?.faqs as Array<{question: string, answer: string}>) || [];
 
   const policies = [
-    ...(business?.policies?.agePolicy ? [{
+    ...((business?.policies as any)?.agePolicy ? [{
       title: 'Política de Idade',
-      description: business.policies.agePolicy,
+      description: (business.policies as any).agePolicy,
       icon: UserCheck
     }] : []),
-    ...(business?.policies?.cancellationPolicy ? [{
+    ...((business?.policies as any)?.cancellationPolicy ? [{
       title: 'Cancelamento',
-      description: business.policies.cancellationPolicy,
+      description: (business.policies as any).cancellationPolicy,
       icon: RefreshCw
     }] : []),
-    ...(business?.policies?.houseRules ? [{
+    ...((business?.policies as any)?.houseRules ? [{
       title: 'Regras da Casa',
-      description: business.policies.houseRules,
+      description: (business.policies as any).houseRules,
       icon: FileText
     }] : []),
-    ...(business?.policies?.safetyPolicy ? [{
+    ...((business?.policies as any)?.safetyPolicy ? [{
       title: 'Política de Segurança',
-      description: business.policies.safetyPolicy,
+      description: (business.policies as any).safetyPolicy,
       icon: Shield
     }] : [])
   ];
@@ -472,11 +472,20 @@ export default function BusinessDetailsMobile() {
                     <Button
                       variant="outline"
                       onClick={() => setShowAllReviews(!showAllReviews)}
-                      className="w-full border-miun-border text-white hover:bg-miun-card/50"
+                      className="w-full border-miun-border text-white hover:bg-miun-card/50 mb-3"
                     >
                       {showAllReviews ? 'Ver menos' : `Mostrar todas (${reviews.length})`}
                     </Button>
                   )}
+                  
+                  {/* Add Review Button */}
+                  <Button
+                    onClick={() => setShowReviewForm(true)}
+                    className="w-full bg-gradient-to-r from-orange-500 to-pink-500 hover:from-orange-600 hover:to-pink-600 text-white border-0"
+                  >
+                    <Star className="w-4 h-4 mr-2" />
+                    {userReview ? 'Editar avaliação' : 'Escrever avaliação'}
+                  </Button>
                 </div>
               ) : (
                 <div className="text-center py-8">
@@ -520,22 +529,22 @@ export default function BusinessDetailsMobile() {
               <div className="mt-4 p-4 bg-miun-card/40 rounded-xl border border-miun-border/20">
                 <div className="flex items-start gap-4 mb-4">
                   <div className="w-14 h-14 bg-gradient-to-r from-orange-500 to-pink-500 rounded-full flex items-center justify-center text-white font-bold shadow-lg shadow-orange-500/30">
-                    {business.hostInfo.name ? business.hostInfo.name[0] : business.name[0]}
+                    {(business.hostInfo as any)?.name ? (business.hostInfo as any).name[0] : business.name[0]}
                   </div>
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-2">
                       <h3 className="font-semibold text-white">
-                        {business.hostInfo.name || 'Administrador'}
+                        {(business.hostInfo as any)?.name || 'Administrador'}
                       </h3>
-                      {business.hostInfo.isSuperhostEligible && (
+                      {(business.hostInfo as any)?.isSuperhostEligible && (
                         <Badge className="bg-green-500/20 text-green-300 border border-green-500/30 text-xs">
                           <Crown className="w-3 h-3 mr-1" />
                           Superhost
                         </Badge>
                       )}
                     </div>
-                    {business.hostInfo.bio && (
-                      <p className="text-miun-text-secondary text-sm mb-3 leading-relaxed">{business.hostInfo.bio}</p>
+                    {(business.hostInfo as any)?.bio && (
+                      <p className="text-miun-text-secondary text-sm mb-3 leading-relaxed">{(business.hostInfo as any).bio}</p>
                     )}
                   </div>
                 </div>
@@ -552,7 +561,7 @@ export default function BusinessDetailsMobile() {
                   </div>
                   <div className="text-center">
                     <div className="text-lg font-bold text-white">
-                      {business.hostInfo.experienceYears || '1+'}
+                      {(business.hostInfo as any)?.experienceYears || '1+'}
                     </div>
                     <div className="text-xs text-miun-text-secondary">Anos</div>
                   </div>
@@ -621,7 +630,7 @@ export default function BusinessDetailsMobile() {
             
             {expandedSection === 'faq' && (
               <div className="mt-4 space-y-3">
-                {faqs.map((faq, index) => (
+                {faqs.map((faq: {question: string, answer: string}, index: number) => (
                   <div key={index} className="border border-miun-border/20 rounded-lg overflow-hidden">
                     <button
                       onClick={() => setExpandedFaq(expandedFaq === index ? null : index)}
