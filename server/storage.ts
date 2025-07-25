@@ -1055,17 +1055,7 @@ export class DatabaseStorage implements IStorage {
     const result = await db.insert(businessUsers).values(businessUser).returning();
     const newUser = result[0];
     
-    // Create initial metrics for the business user
-    await this.createBusinessMetrics({
-      businessId: newUser.id,
-      views: 0,
-      clicks: 0,
-      calls: 0,
-      websiteVisits: 0,
-      favoritesCount: 0,
-      reviewsReceived: 0
-    });
-    
+    // Note: Metrics will be created when the business is auto-created in dashboard
     return newUser;
   }
 
@@ -1662,6 +1652,18 @@ export class DatabaseStorage implements IStorage {
       }).returning();
 
       console.log(`Initial business created with ID ${newBusiness.id} for user ${ownerId}`);
+      
+      // Create initial metrics for the new business
+      await this.createBusinessMetrics({
+        businessId: newBusiness.id,
+        views: 0,
+        clicks: 0,
+        calls: 0,
+        websiteVisits: 0,
+        favoritesCount: 0,
+        reviewsReceived: 0
+      });
+      
       return newBusiness;
     } catch (error) {
       console.error('Error creating initial business:', error);
