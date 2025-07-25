@@ -739,46 +739,15 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getBusiness(id: number): Promise<Business | undefined> {
-    const business = await db.select().from(businesses).where(eq(businesses.id, id)).limit(1);
-    if (!business[0]) return undefined;
-
-    // Get extended details
-    const [amenities, policies, faqs, hostInfo] = await Promise.all([
-      // Get amenities
-      db.select().from(businessAmenities).where(eq(businessAmenities.businessId, id)),
-      // Get policies  
-      db.select().from(businessPolicies).where(eq(businessPolicies.businessId, id)).limit(1),
-      // Get FAQs
-      db.select().from(businessFaq).where(eq(businessFaq.businessId, id)),
-      // Get host info
-      db.select().from(businessProprietorInfo).where(eq(businessProprietorInfo.businessId, id)).limit(1)
-    ]);
-
-    // Merge extended details into business object
-    const extendedBusiness = {
-      ...business[0],
-      amenities: amenities.map(a => a.amenity),
-      policies: policies[0] ? {
-        agePolicy: policies[0].agePolicy,
-        cancellationPolicy: policies[0].cancellationPolicy,
-        houseRules: policies[0].houseRules,
-        safetyPolicy: policies[0].safetyPolicy
-      } : undefined,
-      faqs: faqs.map(f => ({
-        question: f.question,
-        answer: f.answer
-      })),
-      hostInfo: hostInfo[0] ? {
-        name: hostInfo[0].name,
-        bio: hostInfo[0].bio,
-        experienceYears: hostInfo[0].experienceYears,
-        responseTime: hostInfo[0].responseTime,
-        responseRate: hostInfo[0].responseRate,
-        isSuperhostEligible: hostInfo[0].isSuperhostEligible
-      } : undefined
-    };
-
-    return extendedBusiness;
+    try {
+      console.log(`Storage: Searching for business with ID ${id}`);
+      const result = await db.select().from(businesses).where(eq(businesses.id, id)).limit(1);
+      console.log(`Storage: Query result:`, result);
+      return result[0];
+    } catch (error) {
+      console.error(`Storage: Error fetching business ${id}:`, error);
+      throw error;
+    }
   }
 
   async getFeaturedBusinesses(): Promise<Business[]> {

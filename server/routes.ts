@@ -161,14 +161,41 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Invalid business ID" });
       }
       
+      console.log(`Fetching business with ID: ${id}`);
       const business = await storage.getBusiness(id);
       if (!business) {
+        console.log(`Business with ID ${id} not found`);
         return res.status(404).json({ message: "Business not found" });
       }
-      
-      res.json(business);
+
+      console.log(`Business found: ${business.name}`);
+
+      // Get category name
+      let categoryName = null;
+      try {
+        if (business.categoryId) {
+          const category = await storage.getCategory(business.categoryId);
+          categoryName = category?.name;
+        }
+      } catch (e) {
+        console.log('Error fetching category:', e.message);
+      }
+
+      const response = {
+        ...business,
+        categoryName,
+        // Default values for extended details that don't exist yet
+        amenities: [],
+        policies: undefined,
+        faqs: [],
+        hostInfo: undefined
+      };
+
+      console.log('Sending business response with keys:', Object.keys(response));
+      res.json(response);
     } catch (error) {
-      res.status(500).json({ message: "Failed to fetch business" });
+      console.error("Error fetching business:", error);
+      res.status(500).json({ message: "Failed to fetch business", error: error.message });
     }
   });
 
