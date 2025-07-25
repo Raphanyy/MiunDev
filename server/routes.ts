@@ -183,12 +183,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const response = {
         ...business,
-        categoryName,
-        // Default values for extended details that don't exist yet
-        amenities: [],
-        policies: undefined,
-        faqs: [],
-        hostInfo: undefined
+        categoryName
       };
 
       console.log('Sending business response with keys:', Object.keys(response));
