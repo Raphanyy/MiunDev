@@ -460,33 +460,58 @@ export default function BusinessDetails() {
                 </div>
                 <div className="space-y-3">
                   {reviews.slice(0, showAllReviews ? reviews.length : 3).map((review) => (
-                    <div key={review.id} className="flex gap-3">
-                      <div className="w-8 h-8 bg-gradient-to-r from-orange-500 to-pink-500 rounded-full flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
-                        {(review.userName || 'U')[0].toUpperCase()}
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 mb-1">
-                          <span className="text-white text-xs font-medium truncate">
-                            {review.userName || 'Usuário'}
-                          </span>
-                          <div className="flex items-center gap-1">
-                            {[...Array(5)].map((_, i) => (
-                              <Star
-                                key={i}
-                                className={`w-3 h-3 ${
-                                  i < review.rating
-                                    ? "text-orange-500 fill-current"
-                                    : "text-miun-text-secondary/30"
-                                }`}
-                              />
-                            ))}
+                    <div key={review.id} className="flex gap-3 p-3 bg-miun-card/30 rounded-lg border border-miun-border/20 hover:border-miun-border/40 transition-all">
+                      {/* Profile Picture */}
+                      <div className="flex-shrink-0">
+                        {review.userProfilePicture ? (
+                          <img
+                            src={review.userProfilePicture}
+                            alt={review.userName || 'Usuário'}
+                            className="w-10 h-10 rounded-full object-cover border-2 border-gradient-to-r from-orange-500 to-pink-500"
+                          />
+                        ) : (
+                          <div className="w-10 h-10 bg-gradient-to-r from-orange-500 to-pink-500 rounded-full flex items-center justify-center text-white text-sm font-bold">
+                            {(review.userName || 'U')[0].toUpperCase()}
                           </div>
-                          <span className="text-miun-text-secondary/60 text-xs">
+                        )}
+                      </div>
+                      
+                      {/* Review Content */}
+                      <div className="flex-1 min-w-0 space-y-1">
+                        {/* Header with name, rating and date */}
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <span className="text-white text-sm font-medium truncate">
+                              {review.userName || 'Usuário'}
+                            </span>
+                            <div className="flex items-center gap-1">
+                              {[...Array(5)].map((_, i) => (
+                                <Star
+                                  key={i}
+                                  className={`w-3 h-3 ${
+                                    i < review.rating
+                                      ? "text-orange-500 fill-current"
+                                      : "text-miun-text-secondary/30"
+                                  }`}
+                                />
+                              ))}
+                            </div>
+                          </div>
+                          <span className="text-miun-text-secondary/60 text-xs flex-shrink-0">
                             {review.createdAt ? new Date(review.createdAt).toLocaleDateString('pt-BR') : ''}
                           </span>
                         </div>
+                        
+                        {/* Bio */}
+                        {review.userBio && (
+                          <p className="text-miun-text-secondary/80 text-xs italic">
+                            {review.userBio}
+                          </p>
+                        )}
+                        
+                        {/* Comment */}
                         {review.comment && (
-                          <p className="text-miun-text-secondary text-xs leading-relaxed">
+                          <p className="text-miun-text-secondary text-sm leading-relaxed">
                             {review.comment}
                           </p>
                         )}

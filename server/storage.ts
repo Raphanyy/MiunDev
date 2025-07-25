@@ -821,7 +821,8 @@ export class DatabaseStorage implements IStorage {
       rating: reviews.rating,
       comment: reviews.comment,
       createdAt: reviews.createdAt,
-      userName: users.username,
+      userName: users.displayName,
+      userBio: users.bio,
       userProfilePicture: users.profilePicture
     })
     .from(reviews)

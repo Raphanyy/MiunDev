@@ -320,6 +320,7 @@ export type Review = typeof reviews.$inferSelect;
 
 // Enhanced review type with user information
 export type ReviewWithUser = Review & {
-  userName: string;
+  userName?: string;
+  userBio?: string;
   userProfilePicture?: string;
 };
