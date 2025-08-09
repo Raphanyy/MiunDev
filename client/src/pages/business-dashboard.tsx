@@ -62,12 +62,14 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { apiRequest } from '@/lib/queryClient';
 import { useToast } from '@/hooks/use-toast';
-import type { BusinessUser, BusinessMetrics, Business } from '@shared/schema';
 import { useLocation } from 'wouter';
+import type { BusinessUser, BusinessMetrics, Business } from '@shared/schema';
 
 export default function BusinessDashboard() {
   const [activeTab, setActiveTab] = useState('overview');
   const [, setLocation] = useLocation();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
 
   // Function to refresh data when switching tabs
   const handleTabChange = (tabValue: string) => {
@@ -109,6 +111,7 @@ export default function BusinessDashboard() {
       description: "Dados da seção atualizados com sucesso.",
     });
   };
+
   const [businessInfo, setBusinessInfo] = useState({
     username: '',
     businessName: '',
@@ -152,9 +155,6 @@ export default function BusinessDashboard() {
     isSuperhostEligible: false
   });
   const [locationDetails, setLocationDetails] = useState('');
-  
-  const { toast } = useToast();
-  const queryClient = useQueryClient();
 
   // Logout mutation
   const logoutMutation = useMutation({
@@ -622,6 +622,15 @@ export default function BusinessDashboard() {
           </div>
           
           <div className="flex items-center space-x-4">
+            <Button
+              onClick={() => setLocation('/business/setup')}
+              variant="outline"
+              size="sm"
+              className="border-miun-orange text-miun-orange hover:bg-miun-orange hover:text-white"
+            >
+              <Settings className="w-4 h-4 mr-2" />
+              Configurar Perfil
+            </Button>
             <Badge className={`${currentPlan.color} text-white`}>
               <Crown className="w-3 h-3 mr-1" />
               {currentPlan.name}
