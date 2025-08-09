@@ -297,11 +297,10 @@ export const insertBusinessCategorySchema = createInsertSchema(businessCategorie
 
 // Business profile update schemas
 export const updateBusinessInfoSchema = z.object({
-  username: z.string().min(3, "Nome de usuário deve ter pelo menos 3 caracteres").max(30, "Nome de usuário deve ter no máximo 30 caracteres").regex(/^[a-zA-Z0-9_-]+$/, "Nome de usuário pode conter apenas letras, números, _ e -").optional(),
   businessName: z.string().min(2, "Nome do negócio deve ter pelo menos 2 caracteres"),
   ownerName: z.string().min(2, "Nome do proprietário deve ter pelo menos 2 caracteres"),
   email: z.string().email("E-mail inválido"),
-  phone: z.string().min(10, "Telefone deve ter pelo menos 10 dígitos"),
+  phone: z.string().min(8, "Telefone deve ter pelo menos 8 dígitos"),
   cnpj: z.string().optional(),
 });
 
@@ -312,9 +311,9 @@ export const updateBusinessCategoriesSchema = z.object({
 export const updateBusinessLocationSchema = z.object({
   address: z.string().min(5, "Endereço completo deve ter pelo menos 5 caracteres"),
   local: z.string().optional(),
-  neighborhood: z.string().min(2, "Bairro deve ter pelo menos 2 caracteres").optional(),
-  city: z.string().min(2, "Cidade deve ter pelo menos 2 caracteres").optional(),
-  state: z.string().min(2, "Estado deve ter pelo menos 2 caracteres").optional(),
+  neighborhood: z.string().min(2, "Bairro deve ter pelo menos 2 caracteres"),
+  city: z.string().min(2, "Cidade deve ter pelo menos 2 caracteres"),
+  state: z.string().min(2, "Estado deve ter pelo menos 2 caracteres"),
   zipCode: z.string().min(8, "CEP deve ter pelo menos 8 caracteres").optional(),
 });
 
