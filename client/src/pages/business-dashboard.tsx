@@ -156,6 +156,43 @@ export default function BusinessDashboard() {
   });
   const [locationDetails, setLocationDetails] = useState('');
 
+  // Calculate completion percentage for business profile
+  const calculateCompletionPercentage = () => {
+    const requiredFields = [
+      businessInfo.businessName,
+      businessInfo.ownerName,
+      businessInfo.email,
+      businessInfo.phone,
+      selectedCategories.length > 0,
+      businessLocation.neighborhood,
+      businessLocation.city,
+      businessLocation.state,
+      businessDetails.description,
+      businessDetails.workingHours,
+      businessPhotos.length > 0
+    ];
+    
+    const completedFields = requiredFields.filter(Boolean).length;
+    return (completedFields / requiredFields.length) * 100;
+  };
+
+  // Get missing required fields
+  const getMissingFields = () => {
+    const missing = [];
+    if (!businessInfo.businessName) missing.push('Nome do Negócio');
+    if (!businessInfo.ownerName) missing.push('Nome do Proprietário');
+    if (!businessInfo.email) missing.push('Email');
+    if (!businessInfo.phone) missing.push('Telefone');
+    if (selectedCategories.length === 0) missing.push('Categoria');
+    if (!businessLocation.neighborhood) missing.push('Bairro');
+    if (!businessLocation.city) missing.push('Cidade');
+    if (!businessLocation.state) missing.push('Estado');
+    if (!businessDetails.description) missing.push('Descrição');
+    if (!businessDetails.workingHours) missing.push('Horário de Funcionamento');
+    if (businessPhotos.length === 0) missing.push('Fotos');
+    return missing;
+  };
+
   // Logout mutation
   const logoutMutation = useMutation({
     mutationFn: async () => {
@@ -432,6 +469,106 @@ export default function BusinessDashboard() {
     },
   });
 
+  // Single save mutation for all business data
+  const saveAllMutation = useMutation({
+    mutationFn: async () => {
+      const token = localStorage.getItem('businessAuthToken');
+      if (!token) throw new Error('Token não encontrado');
+
+      // Execute all updates in parallel
+      const updates = await Promise.all([
+        // Basic info
+        apiRequest('/api/business/dashboard/business', {
+          method: 'PUT',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(businessInfo)
+        }),
+        
+        // Categories
+        selectedCategories.length > 0 ? apiRequest('/api/business/dashboard/categories', {
+          method: 'PUT',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            categoryId: selectedCategories[0]
+          })
+        }) : Promise.resolve({}),
+        
+        // Location
+        apiRequest('/api/business/dashboard/location', {
+          method: 'PUT',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(businessLocation)
+        }),
+        
+        // Details
+        apiRequest('/api/business/dashboard/details', {
+          method: 'PUT',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(businessDetails)
+        }),
+        
+        // Photos
+        businessPhotos.length > 0 ? apiRequest('/api/business/dashboard/photos', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            photos: businessPhotos
+          })
+        }) : Promise.resolve({})
+      ]);
+
+      return updates;
+    },
+    onSuccess: () => {
+      // Invalidate all related queries
+      queryClient.invalidateQueries({ queryKey: ['/api/business/dashboard/business'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/business/dashboard/categories'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/business/dashboard/profile-status'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/business/metrics'] });
+      
+      toast({
+        title: "Negócio ativado com sucesso!",
+        description: "Todas as informações foram salvas e seu negócio está agora ativo na plataforma.",
+      });
+    },
+    onError: (error) => {
+      console.error('Error saving business:', error);
+      toast({
+        title: "Erro ao salvar",
+        description: "Ocorreu um erro ao salvar as informações. Tente novamente.",
+        variant: "destructive"
+      });
+    }
+  });
+
+  // Handle saving all business data
+  const handleSaveAllBusinessData = () => {
+    if (calculateCompletionPercentage() === 100) {
+      saveAllMutation.mutate();
+    } else {
+      toast({
+        title: "Perfil incompleto",
+        description: `Complete todos os campos obrigatórios para ativar seu negócio. Faltam: ${getMissingFields().join(', ')}`,
+        variant: "destructive"
+      });
+    }
+  };
+
 
 
   // Initialize form states with loaded data
@@ -622,15 +759,6 @@ export default function BusinessDashboard() {
           </div>
           
           <div className="flex items-center space-x-4">
-            <Button
-              onClick={() => setLocation('/business/setup')}
-              variant="outline"
-              size="sm"
-              className="border-miun-orange text-miun-orange hover:bg-miun-orange hover:text-white"
-            >
-              <Settings className="w-4 h-4 mr-2" />
-              Configurar Perfil
-            </Button>
             <Badge className={`${currentPlan.color} text-white`}>
               <Crown className="w-3 h-3 mr-1" />
               {currentPlan.name}
@@ -1518,18 +1646,7 @@ export default function BusinessDashboard() {
                       className="bg-miun-dark border-miun-border text-white mt-1"
                     />
                   </div>
-                  <Button 
-                    className="premium-gradient text-white"
-                    onClick={() => updateBusinessInfoMutation.mutate(businessInfo)}
-                    disabled={updateBusinessInfoMutation.isPending}
-                  >
-                    {updateBusinessInfoMutation.isPending ? (
-                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                    ) : (
-                      <Edit className="w-4 h-4 mr-2" />
-                    )}
-                    Salvar Alterações
-                  </Button>
+
                 </CardContent>
               </Card>
 
@@ -1616,18 +1733,7 @@ export default function BusinessDashboard() {
                     </div>
                   </div>
                   
-                  <Button 
-                    className="premium-gradient text-white w-full"
-                    onClick={() => updateCategoriesMutation.mutate(selectedCategories)}
-                    disabled={updateCategoriesMutation.isPending}
-                  >
-                    {updateCategoriesMutation.isPending ? (
-                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                    ) : (
-                      <Save className="w-4 h-4 mr-2" />
-                    )}
-                    Salvar Categorias
-                  </Button>
+
                 </CardContent>
               </Card>
             </div>
@@ -1741,20 +1847,7 @@ export default function BusinessDashboard() {
                   </div>
 
                   {/* Botão de ação */}
-                  <div className="flex justify-end">
-                    <Button 
-                      className="premium-gradient text-white"
-                      onClick={() => updateLocationMutation.mutate(businessLocation)}
-                      disabled={updateLocationMutation.isPending}
-                    >
-                      {updateLocationMutation.isPending ? (
-                        <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                      ) : (
-                        <MapPin className="w-4 h-4 mr-2" />
-                      )}
-                      Salvar Localização
-                    </Button>
-                  </div>
+
                 </CardContent>
               </Card>
             </div>
@@ -1809,18 +1902,7 @@ export default function BusinessDashboard() {
                     />
                   </div>
                 </div>
-                <Button 
-                  className="premium-gradient text-white"
-                  onClick={() => updateDetailsMutation.mutate(businessDetails)}
-                  disabled={updateDetailsMutation.isPending}
-                >
-                  {updateDetailsMutation.isPending ? (
-                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                  ) : (
-                    <Save className="w-4 h-4 mr-2" />
-                  )}
-                  Salvar Detalhes
-                </Button>
+
               </CardContent>
             </Card>
 
@@ -1867,18 +1949,7 @@ export default function BusinessDashboard() {
                       );
                     })}
                   </div>
-                  <Button 
-                    className="premium-gradient text-white w-full"
-                    onClick={() => updateAmenitiesMutation.mutate(businessAmenities)}
-                    disabled={updateAmenitiesMutation.isPending}
-                  >
-                    {updateAmenitiesMutation.isPending ? (
-                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                    ) : (
-                      <Save className="w-4 h-4 mr-2" />
-                    )}
-                    Salvar Amenidades
-                  </Button>
+
                 </CardContent>
               </Card>
 
@@ -1930,18 +2001,7 @@ export default function BusinessDashboard() {
                       className="bg-miun-dark border-miun-border text-white mt-1"
                     />
                   </div>
-                  <Button 
-                    className="premium-gradient text-white w-full"
-                    onClick={() => updatePoliciesMutation.mutate(businessPolicies)}
-                    disabled={updatePoliciesMutation.isPending}
-                  >
-                    {updatePoliciesMutation.isPending ? (
-                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                    ) : (
-                      <Save className="w-4 h-4 mr-2" />
-                    )}
-                    Salvar Políticas
-                  </Button>
+
                 </CardContent>
               </Card>
 
@@ -2006,18 +2066,7 @@ export default function BusinessDashboard() {
                     <Plus className="w-4 h-4 mr-2" />
                     Adicionar Pergunta
                   </Button>
-                  <Button 
-                    className="premium-gradient text-white w-full"
-                    onClick={() => updateFaqMutation.mutate(businessFaqs)}
-                    disabled={updateFaqMutation.isPending}
-                  >
-                    {updateFaqMutation.isPending ? (
-                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                    ) : (
-                      <Save className="w-4 h-4 mr-2" />
-                    )}
-                    Salvar FAQ
-                  </Button>
+
                 </CardContent>
               </Card>
 
@@ -2092,18 +2141,7 @@ export default function BusinessDashboard() {
                     />
                     <Label className="text-white">Elegível para Superhost</Label>
                   </div>
-                  <Button 
-                    className="premium-gradient text-white w-full"
-                    onClick={() => updateProprietorMutation.mutate(hostInfo)}
-                    disabled={updateProprietorMutation.isPending}
-                  >
-                    {updateProprietorMutation.isPending ? (
-                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                    ) : (
-                      <Save className="w-4 h-4 mr-2" />
-                    )}
-                    Salvar Informações do Anfitrião
-                  </Button>
+
                 </CardContent>
               </Card>
             </div>
@@ -2229,22 +2267,61 @@ export default function BusinessDashboard() {
                       <Upload className="w-4 h-4 mr-2" />
                       Adicionar
                     </Button>
-                    <Button 
-                      className="premium-gradient text-white"
-                      onClick={() => updatePhotosMutation.mutate(businessPhotos)}
-                      disabled={updatePhotosMutation.isPending}
-                    >
-                      {updatePhotosMutation.isPending ? (
-                        <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                      ) : (
-                        <Save className="w-4 h-4 mr-2" />
-                      )}
-                      Salvar Fotos
-                    </Button>
+
                   </div>
                 </div>
               </CardContent>
             </Card>
+
+            {/* Single Save Button with Validation */}
+            <div className="sticky bottom-0 bg-miun-black/95 backdrop-blur-sm border-t border-miun-border p-6 mt-6">
+              <div className="flex items-center justify-between mb-4">
+                <div>
+                  <h3 className="text-lg font-semibold text-white">Finalizar Configuração do Negócio</h3>
+                  <p className="text-sm text-miun-text-secondary">
+                    Complete todos os campos obrigatórios para ativar seu negócio na plataforma
+                  </p>
+                </div>
+                <div className="text-right">
+                  <div className="text-2xl font-bold text-white">
+                    {Math.round(calculateCompletionPercentage())}%
+                  </div>
+                  <p className="text-xs text-miun-text-secondary">Completude</p>
+                </div>
+              </div>
+              
+              <div className="space-y-2 mb-4">
+                <div className="w-full bg-miun-dark rounded-full h-2">
+                  <div 
+                    className="bg-gradient-to-r from-miun-orange to-miun-pink h-2 rounded-full transition-all duration-300"
+                    style={{ width: `${calculateCompletionPercentage()}%` }}
+                  ></div>
+                </div>
+                <div className="text-xs text-miun-text-secondary">
+                  {getMissingFields().length > 0 && (
+                    <span>Campos obrigatórios em falta: {getMissingFields().join(', ')}</span>
+                  )}
+                </div>
+              </div>
+              
+              <Button 
+                className="premium-gradient text-white w-full h-12 text-base font-semibold"
+                onClick={handleSaveAllBusinessData}
+                disabled={saveAllMutation.isPending || calculateCompletionPercentage() < 100}
+              >
+                {saveAllMutation.isPending ? (
+                  <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-2"></div>
+                ) : calculateCompletionPercentage() < 100 ? (
+                  <AlertCircle className="w-5 h-5 mr-2" />
+                ) : (
+                  <CheckCircle className="w-5 h-5 mr-2" />
+                )}
+                {calculateCompletionPercentage() < 100 ? 
+                  `Complete os campos obrigatórios (${Math.round(calculateCompletionPercentage())}%)` :
+                  'Salvar e Ativar Negócio'
+                }
+              </Button>
+            </div>
           </TabsContent>
 
           <TabsContent value="reviews" className="space-y-6">

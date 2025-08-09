@@ -9,7 +9,7 @@ import BusinessSignup from "./pages/business-signup";
 import BusinessLogin from "./pages/business-login";
 import BusinessRegister from "./pages/business-register";
 import BusinessDashboard from "./pages/business-dashboard";
-import BusinessSetupWizard from "./pages/business-setup-wizard";
+
 import Login from "./pages/login";
 import Register from "./pages/register";
 import Home from "./pages/home";
@@ -32,7 +32,7 @@ function Router() {
       <Route path="/business-login" component={BusinessLogin} />
       <Route path="/business-register" component={BusinessRegister} />
       <Route path="/business/dashboard" component={BusinessDashboard} />
-      <Route path="/business/setup" component={BusinessSetupWizard} />
+
       <Route path="/login" component={Login} />
       <Route path="/register" component={Register} />
       
