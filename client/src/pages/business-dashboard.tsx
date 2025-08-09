@@ -159,36 +159,39 @@ export default function BusinessDashboard() {
   // Calculate completion percentage for business profile
   const calculateCompletionPercentage = () => {
     const requiredFields = [
-      businessInfo.businessName,
-      businessInfo.ownerName,
-      businessInfo.email,
-      businessInfo.phone,
+      businessInfo.businessName?.trim(),
+      businessInfo.ownerName?.trim(),
+      businessInfo.email?.trim(),
+      businessInfo.phone?.trim(),
       selectedCategories.length > 0,
-      businessLocation.neighborhood,
-      businessLocation.city,
-      businessLocation.state,
-      businessDetails.description,
-      businessDetails.workingHours,
+      businessLocation.neighborhood?.trim(),
+      businessLocation.city?.trim(),
+      businessLocation.state?.trim(),
+      businessDetails.description?.trim(),
+      businessDetails.workingHours?.trim(),
       businessPhotos.length > 0
     ];
     
-    const completedFields = requiredFields.filter(Boolean).length;
+    const completedFields = requiredFields.filter(field => {
+      if (typeof field === 'boolean') return field;
+      return field && field.length > 0;
+    }).length;
     return (completedFields / requiredFields.length) * 100;
   };
 
   // Get missing required fields
   const getMissingFields = () => {
     const missing = [];
-    if (!businessInfo.businessName) missing.push('Nome do Negócio');
-    if (!businessInfo.ownerName) missing.push('Nome do Proprietário');
-    if (!businessInfo.email) missing.push('Email');
-    if (!businessInfo.phone) missing.push('Telefone');
+    if (!businessInfo.businessName?.trim()) missing.push('Nome do Negócio');
+    if (!businessInfo.ownerName?.trim()) missing.push('Nome do Proprietário');
+    if (!businessInfo.email?.trim()) missing.push('Email');
+    if (!businessInfo.phone?.trim()) missing.push('Telefone');
     if (selectedCategories.length === 0) missing.push('Categoria');
-    if (!businessLocation.neighborhood) missing.push('Bairro');
-    if (!businessLocation.city) missing.push('Cidade');
-    if (!businessLocation.state) missing.push('Estado');
-    if (!businessDetails.description) missing.push('Descrição');
-    if (!businessDetails.workingHours) missing.push('Horário de Funcionamento');
+    if (!businessLocation.neighborhood?.trim()) missing.push('Bairro');
+    if (!businessLocation.city?.trim()) missing.push('Cidade');
+    if (!businessLocation.state?.trim()) missing.push('Estado');
+    if (!businessDetails.description?.trim()) missing.push('Descrição');
+    if (!businessDetails.workingHours?.trim()) missing.push('Horário de Funcionamento');
     if (businessPhotos.length === 0) missing.push('Fotos');
     return missing;
   };
@@ -472,64 +475,26 @@ export default function BusinessDashboard() {
   // Single save mutation for all business data
   const saveAllMutation = useMutation({
     mutationFn: async () => {
-      const token = localStorage.getItem('businessAuthToken');
-      if (!token) throw new Error('Token não encontrado');
-
-      // Execute all updates in parallel
+      // Execute all updates in parallel using the correct apiRequest format
       const updates = await Promise.all([
-        // Basic info
-        apiRequest('/api/business/dashboard/business', {
-          method: 'PUT',
-          headers: {
-            'Authorization': `Bearer ${token}`,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify(businessInfo)
-        }),
+        // Basic business info
+        apiRequest('PUT', '/api/business/dashboard/info', businessInfo),
         
-        // Categories
-        selectedCategories.length > 0 ? apiRequest('/api/business/dashboard/categories', {
-          method: 'PUT',
-          headers: {
-            'Authorization': `Bearer ${token}`,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            categoryId: selectedCategories[0]
-          })
-        }) : Promise.resolve({}),
+        // Categories  
+        selectedCategories.length > 0 ? 
+          apiRequest('PUT', '/api/business/dashboard/categories', { categoryIds: selectedCategories }) :
+          Promise.resolve(new Response('{}', { status: 200 })),
         
         // Location
-        apiRequest('/api/business/dashboard/location', {
-          method: 'PUT',
-          headers: {
-            'Authorization': `Bearer ${token}`,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify(businessLocation)
-        }),
+        apiRequest('PUT', '/api/business/dashboard/location', businessLocation),
         
         // Details
-        apiRequest('/api/business/dashboard/details', {
-          method: 'PUT',
-          headers: {
-            'Authorization': `Bearer ${token}`,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify(businessDetails)
-        }),
+        apiRequest('PUT', '/api/business/dashboard/details', businessDetails),
         
         // Photos
-        businessPhotos.length > 0 ? apiRequest('/api/business/dashboard/photos', {
-          method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${token}`,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            photos: businessPhotos
-          })
-        }) : Promise.resolve({})
+        businessPhotos.length > 0 ? 
+          apiRequest('PUT', '/api/business/dashboard/photos', { photos: businessPhotos }) :
+          Promise.resolve(new Response('{}', { status: 200 }))
       ]);
 
       return updates;
@@ -558,12 +523,14 @@ export default function BusinessDashboard() {
 
   // Handle saving all business data
   const handleSaveAllBusinessData = () => {
-    if (calculateCompletionPercentage() === 100) {
+    const completionPercentage = calculateCompletionPercentage();
+    if (completionPercentage === 100) {
       saveAllMutation.mutate();
     } else {
+      const missingFields = getMissingFields();
       toast({
         title: "Perfil incompleto",
-        description: `Complete todos os campos obrigatórios para ativar seu negócio. Faltam: ${getMissingFields().join(', ')}`,
+        description: `Complete todos os campos obrigatórios para ativar seu negócio. Faltam: ${missingFields.join(', ')}`,
         variant: "destructive"
       });
     }

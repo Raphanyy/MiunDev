@@ -415,9 +415,6 @@ export type UpdateBusinessLocationData = z.infer<typeof updateBusinessLocationSc
 export type UpdateBusinessDetailsData = z.infer<typeof updateBusinessDetailsSchema>;
 export type BusinessPhotoUploadData = z.infer<typeof businessPhotoUploadSchema>;
 
-export type InsertReview = typeof reviews.$inferInsert;
-export type Review = typeof reviews.$inferSelect;
-
 // Enhanced review type with user information
 export type ReviewWithUser = Review & {
   userName?: string;

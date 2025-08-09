@@ -572,7 +572,8 @@ router.get('/dashboard/proprietor', authenticateBusinessUser, async (req: Authen
       return res.status(404).json({ message: 'Negócio não encontrado' });
     }
     
-    const proprietorInfo = await storage.getBusinessProprietorInfo(business.id);
+    // Get proprietor info from business hostInfo field
+    const proprietorInfo = business.hostInfo || {};
     
     res.json({
       success: true,
