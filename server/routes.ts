@@ -114,6 +114,97 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Advanced search endpoint with intelligent filtering
+  app.get("/api/businesses/search", async (req, res) => {
+    try {
+      const {
+        q,
+        categories,
+        subcategories,
+        minRating,
+        minReviews,
+        priceRange,
+        openNow,
+        hasPhotos,
+        verified,
+        superhost,
+        amenities,
+        sortBy = 'distance',
+        sortOrder = 'asc',
+        userId,
+        preferredOnly,
+        // Location filters
+        neighborhood,
+        city,
+        state,
+        latitude,
+        longitude,
+        radius = 10,
+        // Pagination
+        page = 1,
+        limit = 20
+      } = req.query;
+
+      // Parse array parameters
+      const categoryArray = categories ? (categories as string).split(',') : undefined;
+      const subcategoryArray = subcategories ? (subcategories as string).split(',') : undefined;
+      const amenityArray = amenities ? (amenities as string).split(',') : undefined;
+
+      const searchParams = {
+        query: q as string,
+        categories: categoryArray,
+        subcategories: subcategoryArray,
+        minRating: minRating ? parseFloat(minRating as string) : undefined,
+        minReviews: minReviews ? parseInt(minReviews as string) : undefined,
+        priceRange: priceRange as string,
+        openNow: openNow === 'true',
+        hasPhotos: hasPhotos === 'true',
+        verified: verified === 'true',
+        superhost: superhost === 'true',
+        amenities: amenityArray,
+        sortBy: sortBy as string,
+        sortOrder: sortOrder as string,
+        userId: userId ? parseInt(userId as string) : undefined,
+        preferredOnly: preferredOnly === 'true',
+        location: {
+          neighborhood: neighborhood as string,
+          city: city as string,
+          state: state as string,
+          latitude: latitude ? parseFloat(latitude as string) : undefined,
+          longitude: longitude ? parseFloat(longitude as string) : undefined,
+          radius: parseInt(radius as string),
+        },
+        pagination: {
+          page: parseInt(page as string),
+          limit: Math.min(parseInt(limit as string), 50), // Max 50 results per page
+        }
+      };
+
+      const results = await storage.searchBusinessesAdvanced(searchParams);
+      res.json(results);
+    } catch (error) {
+      console.error("Error in advanced business search:", error);
+      res.status(500).json({ error: "Erro interno do servidor" });
+    }
+  });
+
+  // Location suggestions endpoint
+  app.get("/api/locations/suggestions", async (req, res) => {
+    try {
+      const { q } = req.query;
+      
+      if (!q || (q as string).length < 2) {
+        return res.json([]);
+      }
+
+      const suggestions = await storage.getLocationSuggestions(q as string);
+      res.json(suggestions);
+    } catch (error) {
+      console.error("Error fetching location suggestions:", error);
+      res.status(500).json({ error: "Erro interno do servidor" });
+    }
+  });
+
   // Businesses (with optional user preference filtering)
   app.get("/api/businesses", async (req, res) => {
     try {
@@ -152,19 +243,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/businesses/search", async (req, res) => {
-    try {
-      const { q, category, priceRange, sortBy } = req.query;
-      const categoryRecord = category ? await storage.getCategoryBySlug(category as string) : undefined;
-      const businesses = await storage.searchBusinesses(
-        q as string || "",
-        categoryRecord?.id
-      );
-      res.json(businesses);
-    } catch (error) {
-      res.status(500).json({ message: "Failed to search businesses" });
-    }
-  });
+
 
   app.get("/api/businesses/:id", async (req, res) => {
     try {

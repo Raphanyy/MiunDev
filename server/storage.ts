@@ -41,6 +41,58 @@ import {
   type UpdateBusinessDetailsData,
   type BusinessPhotoUploadData,
 } from "@shared/schema";
+
+// Advanced search types
+export interface AdvancedSearchParams {
+  query?: string;
+  categories?: string[];
+  subcategories?: string[];
+  minRating?: number;
+  minReviews?: number;
+  priceRange?: string;
+  openNow?: boolean;
+  hasPhotos?: boolean;
+  verified?: boolean;
+  superhost?: boolean;
+  amenities?: string[];
+  sortBy?: string;
+  sortOrder?: string;
+  userId?: number;
+  preferredOnly?: boolean;
+  location?: {
+    neighborhood?: string;
+    city?: string;
+    state?: string;
+    latitude?: number;
+    longitude?: number;
+    radius?: number;
+  };
+  pagination?: {
+    page: number;
+    limit: number;
+  };
+}
+
+export interface AdvancedSearchResult {
+  businesses: (Business & { 
+    categoryName?: string; 
+    distance?: number; 
+    proximityScore?: number; 
+    isFavorited?: boolean;
+  })[];
+  total: number;
+  page: number;
+  limit: number;
+  hasMore: boolean;
+}
+
+export interface LocationSuggestion {
+  id: string;
+  name: string;
+  type: 'neighborhood' | 'city' | 'state';
+  fullAddress: string;
+  businessCount?: number;
+}
 import { drizzle } from "drizzle-orm/neon-http";
 import { neon } from "@neondatabase/serverless";
 import { eq, ilike, desc, sql, and, or, isNotNull } from "drizzle-orm";
@@ -123,6 +175,11 @@ export interface IStorage {
   // Extended business details
   updateBusinessExtendedDetails(businessUserId: number, data: any): Promise<Business | undefined>;
   getBusinessAmenities(businessId: number): Promise<any[]>;
+  
+  // Advanced search and filtering
+  searchBusinessesAdvanced(params: AdvancedSearchParams): Promise<AdvancedSearchResult>;
+  getLocationSuggestions(query: string): Promise<LocationSuggestion[]>;
+  getCategory(id: number): Promise<Category | undefined>;
   updateBusinessAmenities(businessUserId: number, amenities: string[]): Promise<void>;
 }
 
@@ -1740,6 +1797,330 @@ export class DatabaseStorage implements IStorage {
         visibilityUpdate: null
       };
     }
+  }
+
+  // Advanced search implementation
+  async searchBusinessesAdvanced(params: AdvancedSearchParams): Promise<AdvancedSearchResult> {
+    try {
+      console.log('=== INICIANDO BUSCA AVANÇADA DE NEGÓCIOS ===');
+      console.log('Parâmetros recebidos:', JSON.stringify(params, null, 2));
+
+      let query = db.select({
+        business: businesses,
+        category: categories,
+      })
+      .from(businesses)
+      .leftJoin(categories, eq(businesses.categoryId, categories.id))
+      .where(eq(businesses.isActive, true));
+
+      // Text search
+      if (params.query && params.query.trim().length > 0) {
+        const searchTerm = `%${params.query.toLowerCase()}%`;
+        query = query.where(
+          or(
+            sql`LOWER(${businesses.name}) LIKE ${searchTerm}`,
+            sql`LOWER(${businesses.description}) LIKE ${searchTerm}`,
+            sql`LOWER(${businesses.address}) LIKE ${searchTerm}`,
+            sql`LOWER(${categories.name}) LIKE ${searchTerm}`
+          )
+        );
+      }
+
+      // Category filtering
+      if (params.categories && params.categories.length > 0) {
+        const categoryIds = [];
+        for (const categorySlug of params.categories) {
+          const category = await this.getCategoryBySlug(categorySlug);
+          if (category) {
+            categoryIds.push(category.id);
+          }
+        }
+        if (categoryIds.length > 0) {
+          query = query.where(sql`${businesses.categoryId} IN (${categoryIds.join(',')})`);
+        }
+      }
+
+      // Rating filtering
+      if (params.minRating && params.minRating > 0) {
+        query = query.where(sql`CAST(${businesses.rating} AS DECIMAL) >= ${params.minRating}`);
+      }
+
+      // Review count filtering
+      if (params.minReviews && params.minReviews > 0) {
+        query = query.where(sql`${businesses.reviewCount} >= ${params.minReviews}`);
+      }
+
+      // Price range filtering
+      if (params.priceRange) {
+        query = query.where(eq(businesses.priceRange, params.priceRange));
+      }
+
+      // Photo filtering
+      if (params.hasPhotos) {
+        query = query.where(sql`${businesses.photos} IS NOT NULL AND array_length(${businesses.photos}, 1) > 0`);
+      }
+
+      // Verification filtering
+      if (params.verified) {
+        query = query.where(eq(businesses.isVerified, true));
+      }
+
+      // Superhost filtering
+      if (params.superhost) {
+        query = query.where(eq(businesses.isSuperhostEligible, true));
+      }
+
+      // Execute query
+      const results = await query;
+      console.log(`Encontrados ${results.length} negócios na busca base`);
+
+      // Location-based proximity scoring
+      let businessesWithScore = results.map(row => {
+        const business = row.business;
+        const category = row.category;
+        let proximityScore = 0;
+        let distance = null;
+
+        if (params.location) {
+          // Location matching logic
+          if (params.location.neighborhood && business.neighborhood) {
+            if (business.neighborhood.toLowerCase().includes(params.location.neighborhood.toLowerCase()) ||
+                params.location.neighborhood.toLowerCase().includes(business.neighborhood.toLowerCase())) {
+              proximityScore = 100; // Perfect neighborhood match
+            }
+          }
+          
+          if (proximityScore === 0 && params.location.city && business.city) {
+            if (business.city.toLowerCase().includes(params.location.city.toLowerCase()) ||
+                params.location.city.toLowerCase().includes(business.city.toLowerCase())) {
+              proximityScore = 50; // City match
+            }
+          }
+          
+          if (proximityScore === 0 && params.location.state && business.state) {
+            if (business.state.toLowerCase().includes(params.location.state.toLowerCase()) ||
+                params.location.state.toLowerCase().includes(business.state.toLowerCase())) {
+              proximityScore = 25; // State match
+            }
+          }
+
+          // GPS distance calculation (if coordinates available)
+          if (params.location.latitude && params.location.longitude && 
+              business.latitude && business.longitude) {
+            const lat1 = params.location.latitude;
+            const lng1 = params.location.longitude;
+            const lat2 = parseFloat(business.latitude.toString());
+            const lng2 = parseFloat(business.longitude.toString());
+            
+            distance = this.calculateDistance(lat1, lng1, lat2, lng2);
+            
+            if (distance <= (params.location.radius || 10)) {
+              proximityScore = Math.max(proximityScore, 100 - (distance * 5)); // Closer = higher score
+            } else {
+              proximityScore = 0; // Outside radius
+            }
+          }
+        }
+
+        return {
+          ...business,
+          categoryName: category?.name || null,
+          proximityScore,
+          distance,
+          isFavorited: false, // Will be populated if userId provided
+        };
+      });
+
+      // Filter by location proximity if location provided
+      if (params.location) {
+        businessesWithScore = businessesWithScore.filter(b => b.proximityScore > 0);
+      }
+
+      // Add favorite status if user provided
+      if (params.userId) {
+        const userFavorites = await this.getUserFavorites(params.userId);
+        const favoriteIds = new Set(userFavorites.map(f => f.id));
+        
+        businessesWithScore = businessesWithScore.map(business => ({
+          ...business,
+          isFavorited: favoriteIds.has(business.id)
+        }));
+      }
+
+      // Sorting
+      const sortBy = params.sortBy || 'distance';
+      const sortOrder = params.sortOrder || 'asc';
+      
+      businessesWithScore.sort((a, b) => {
+        let comparison = 0;
+        
+        switch (sortBy) {
+          case 'distance':
+            comparison = (b.proximityScore || 0) - (a.proximityScore || 0);
+            break;
+          case 'rating':
+            comparison = parseFloat(b.rating) - parseFloat(a.rating);
+            break;
+          case 'reviews':
+            comparison = (b.reviewCount || 0) - (a.reviewCount || 0);
+            break;
+          case 'newest':
+            comparison = new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+            break;
+          case 'popular':
+            // Combine rating and review count for popularity
+            const aPopularity = parseFloat(a.rating) * (a.reviewCount || 1);
+            const bPopularity = parseFloat(b.rating) * (b.reviewCount || 1);
+            comparison = bPopularity - aPopularity;
+            break;
+        }
+        
+        return sortOrder === 'desc' ? comparison : -comparison;
+      });
+
+      // Pagination
+      const page = params.pagination?.page || 1;
+      const limit = params.pagination?.limit || 20;
+      const offset = (page - 1) * limit;
+      
+      const total = businessesWithScore.length;
+      const paginatedBusinesses = businessesWithScore.slice(offset, offset + limit);
+      
+      console.log(`Retornando ${paginatedBusinesses.length} de ${total} resultados (página ${page})`);
+      console.log('=== BUSCA AVANÇADA FINALIZADA ===');
+
+      return {
+        businesses: paginatedBusinesses,
+        total,
+        page,
+        limit,
+        hasMore: offset + limit < total
+      };
+    } catch (error) {
+      console.error('Erro na busca avançada:', error);
+      throw error;
+    }
+  }
+
+  async getLocationSuggestions(query: string): Promise<LocationSuggestion[]> {
+    try {
+      const searchTerm = `%${query.toLowerCase()}%`;
+      
+      // Get unique neighborhoods, cities, and states from businesses
+      const neighborhoodResults = await db.select({
+        neighborhood: businesses.neighborhood,
+        city: businesses.city,
+        state: businesses.state,
+        count: sql`COUNT(*)`.as('count')
+      })
+      .from(businesses)
+      .where(
+        and(
+          eq(businesses.isActive, true),
+          sql`LOWER(${businesses.neighborhood}) LIKE ${searchTerm}`
+        )
+      )
+      .groupBy(businesses.neighborhood, businesses.city, businesses.state)
+      .limit(5);
+
+      const cityResults = await db.select({
+        city: businesses.city,
+        state: businesses.state,
+        count: sql`COUNT(*)`.as('count')
+      })
+      .from(businesses)
+      .where(
+        and(
+          eq(businesses.isActive, true),
+          sql`LOWER(${businesses.city}) LIKE ${searchTerm}`
+        )
+      )
+      .groupBy(businesses.city, businesses.state)
+      .limit(5);
+
+      const stateResults = await db.select({
+        state: businesses.state,
+        count: sql`COUNT(*)`.as('count')
+      })
+      .from(businesses)
+      .where(
+        and(
+          eq(businesses.isActive, true),
+          sql`LOWER(${businesses.state}) LIKE ${searchTerm}`
+        )
+      )
+      .groupBy(businesses.state)
+      .limit(3);
+
+      const suggestions: LocationSuggestion[] = [];
+
+      // Process neighborhoods
+      neighborhoodResults.forEach((row, index) => {
+        if (row.neighborhood) {
+          suggestions.push({
+            id: `neighborhood-${index}`,
+            name: row.neighborhood,
+            type: 'neighborhood',
+            fullAddress: `${row.neighborhood}, ${row.city}, ${row.state}`,
+            businessCount: parseInt(row.count as string)
+          });
+        }
+      });
+
+      // Process cities
+      cityResults.forEach((row, index) => {
+        if (row.city) {
+          suggestions.push({
+            id: `city-${index}`,
+            name: row.city,
+            type: 'city',
+            fullAddress: `${row.city}, ${row.state}`,
+            businessCount: parseInt(row.count as string)
+          });
+        }
+      });
+
+      // Process states
+      stateResults.forEach((row, index) => {
+        if (row.state) {
+          suggestions.push({
+            id: `state-${index}`,
+            name: row.state,
+            type: 'state',
+            fullAddress: row.state,
+            businessCount: parseInt(row.count as string)
+          });
+        }
+      });
+
+      return suggestions.slice(0, 10); // Limit to 10 suggestions
+    } catch (error) {
+      console.error('Erro ao obter sugestões de localização:', error);
+      return [];
+    }
+  }
+
+  async getCategory(id: number): Promise<Category | undefined> {
+    const result = await db.select().from(categories).where(eq(categories.id, id)).limit(1);
+    return result[0];
+  }
+
+  // Helper method to calculate distance between coordinates
+  private calculateDistance(lat1: number, lng1: number, lat2: number, lng2: number): number {
+    const R = 6371; // Earth's radius in kilometers
+    const dLat = this.toRadians(lat2 - lat1);
+    const dLng = this.toRadians(lng2 - lng1);
+    const a = 
+      Math.sin(dLat/2) * Math.sin(dLat/2) +
+      Math.cos(this.toRadians(lat1)) * Math.cos(this.toRadians(lat2)) * 
+      Math.sin(dLng/2) * Math.sin(dLng/2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+    const distance = R * c;
+    return distance;
+  }
+
+  private toRadians(degrees: number): number {
+    return degrees * (Math.PI / 180);
   }
 }
 
