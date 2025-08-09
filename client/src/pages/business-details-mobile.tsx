@@ -391,7 +391,7 @@ export default function BusinessDetailsMobile() {
             <div className="w-1 h-5 bg-gradient-to-b from-orange-500 to-pink-500 rounded-full"></div>
             Sobre este lugar
           </h2>
-          <p className="text-miun-text-secondary leading-relaxed">{String(business.description)}</p>
+          <p className="text-miun-text-secondary leading-relaxed">{business.description}</p>
         </div>
 
         {/* Working Hours */}
