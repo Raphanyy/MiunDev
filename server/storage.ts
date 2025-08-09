@@ -1018,17 +1018,19 @@ export class DatabaseStorage implements IStorage {
       .where(eq(businessUsers.id, businessUserId))
       .returning();
     
-    // Atualiza também o nome na tabela businesses
+    // Atualiza também os dados na tabela businesses (sincronização importante!)
     const business = await this.getBusinessByOwnerId(businessUserId);
     if (business) {
       await db.update(businesses)
         .set({ 
           name: data.businessName,
           email: data.email,
-          phone: data.phone,
+          phone: data.phone, // Telefone sincronizado - crítico para ativação automática!
           updatedAt: new Date()
         })
         .where(eq(businesses.id, business.id));
+      
+      console.log(`[SYNC] Dados do negócio "${data.businessName}" sincronizados: telefone = ${data.phone}`);
     }
     
     return result[0];
