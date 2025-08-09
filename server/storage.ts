@@ -1035,6 +1035,7 @@ export class DatabaseStorage implements IStorage {
         city: data.city || null,
         state: data.state || null,
         zipCode: data.zipCode || null,
+        phone: data.phone || null, // Adicionar suporte a telefone na localização
         updatedAt: new Date()
       })
       .where(eq(businesses.id, business.id))
@@ -1050,10 +1051,12 @@ export class DatabaseStorage implements IStorage {
 
     const result = await db.update(businesses)
       .set({
+        name: data.name || business.name,
         description: data.description,
         instagram: data.instagram || null,
         priceRange: data.priceRange || null,
         workingHours: data.workingHours || null,
+        phone: data.phone || business.phone, // Adicionar suporte ao telefone nos detalhes
         updatedAt: new Date()
       })
       .where(eq(businesses.id, business.id))
@@ -1511,7 +1514,7 @@ export class DatabaseStorage implements IStorage {
         rating: 0,
         reviewCount: 0,
         priceRange: '',
-        isActive: true,
+        isActive: false, // Inicia desativado - será ativado automaticamente quando perfil estiver completo
         ownerId: ownerId,
         planType: businessUser.planType || 'basic',
         verificationStatus: 'pending',
@@ -1545,6 +1548,197 @@ export class DatabaseStorage implements IStorage {
     } catch (error) {
       console.error('Error creating initial business:', error);
       throw error;
+    }
+  }
+
+  // === SISTEMA DE COMPLETUDE E ATIVAÇÃO AUTOMÁTICA DE PERFIL ===
+  
+  /**
+   * Verifica se um perfil de negócio está completo com base nos critérios obrigatórios
+   * para estar visível na plataforma para os usuários
+   */
+  async checkBusinessProfileCompleteness(businessId: number): Promise<{
+    isComplete: boolean;
+    missingFields: string[];
+    completionPercentage: number;
+  }> {
+    try {
+      const business = await this.getBusiness(businessId);
+      if (!business) {
+        return { isComplete: false, missingFields: ['Negócio não encontrado'], completionPercentage: 0 };
+      }
+
+      const missingFields: string[] = [];
+      let totalFields = 0;
+      let completedFields = 0;
+
+      // Campos obrigatórios básicos
+      const requiredFields = [
+        { field: 'name', label: 'Nome do negócio', value: business.name },
+        { field: 'description', label: 'Descrição', value: business.description },
+        { field: 'categoryId', label: 'Categoria principal', value: business.categoryId },
+        { field: 'address', label: 'Endereço completo', value: business.address },
+        { field: 'neighborhood', label: 'Bairro', value: business.neighborhood },
+        { field: 'city', label: 'Cidade', value: business.city },
+        { field: 'state', label: 'Estado', value: business.state },
+        { field: 'phone', label: 'Telefone de contato', value: business.phone },
+        { field: 'workingHours', label: 'Horário de funcionamento', value: business.workingHours }
+      ];
+
+      // Validar campos obrigatórios
+      for (const field of requiredFields) {
+        totalFields++;
+        if (field.value && field.value.toString().trim() !== '') {
+          completedFields++;
+        } else {
+          missingFields.push(field.label);
+        }
+      }
+
+      // Validar fotos (pelo menos 1 foto obrigatória)
+      totalFields++;
+      if (business.photos && business.photos.length > 0 && business.photos[0].trim() !== '') {
+        completedFields++;
+      } else {
+        missingFields.push('Pelo menos uma foto do negócio');
+      }
+
+      const completionPercentage = Math.round((completedFields / totalFields) * 100);
+      const isComplete = missingFields.length === 0;
+
+      console.log(`[PROFILE CHECK] Negócio ${business.name} (ID: ${businessId}): ${completionPercentage}% completo`);
+      if (!isComplete) {
+        console.log(`[PROFILE CHECK] Campos pendentes: ${missingFields.join(', ')}`);
+      }
+
+      return {
+        isComplete,
+        missingFields,
+        completionPercentage
+      };
+    } catch (error) {
+      console.error('Erro ao verificar completude do perfil:', error);
+      return { isComplete: false, missingFields: ['Erro na verificação'], completionPercentage: 0 };
+    }
+  }
+
+  /**
+   * Atualiza automaticamente o status isActive do negócio baseado na completude do perfil
+   * e disponibiliza/remove da plataforma conforme necessário
+   */
+  async updateBusinessVisibilityStatus(businessId: number): Promise<{
+    success: boolean;
+    isActive: boolean;
+    wasActivated: boolean;
+    wasDeactivated: boolean;
+    message: string;
+  }> {
+    try {
+      const business = await this.getBusiness(businessId);
+      if (!business) {
+        return { 
+          success: false, 
+          isActive: false, 
+          wasActivated: false, 
+          wasDeactivated: false, 
+          message: 'Negócio não encontrado' 
+        };
+      }
+
+      const profileCheck = await this.checkBusinessProfileCompleteness(businessId);
+      const shouldBeActive = profileCheck.isComplete;
+      const currentlyActive = business.isActive;
+
+      // Determinar se houve mudança de status
+      const wasActivated = !currentlyActive && shouldBeActive;
+      const wasDeactivated = currentlyActive && !shouldBeActive;
+
+      if (currentlyActive !== shouldBeActive) {
+        // Atualizar status no banco de dados
+        await db.update(businesses)
+          .set({ 
+            isActive: shouldBeActive,
+            updatedAt: new Date()
+          })
+          .where(eq(businesses.id, businessId));
+
+        let message = '';
+        if (wasActivated) {
+          message = `🎉 Parabéns! Seu negócio "${business.name}" agora está visível na plataforma para todos os usuários!`;
+          console.log(`[AUTO ACTIVATION] Negócio "${business.name}" (ID: ${businessId}) foi ATIVADO automaticamente - perfil completo`);
+        } else if (wasDeactivated) {
+          message = `⚠️ Seu negócio "${business.name}" foi temporariamente removido da plataforma. Complete os dados pendentes: ${profileCheck.missingFields.join(', ')}`;
+          console.log(`[AUTO DEACTIVATION] Negócio "${business.name}" (ID: ${businessId}) foi DESATIVADO automaticamente - perfil incompleto`);
+        }
+
+        return {
+          success: true,
+          isActive: shouldBeActive,
+          wasActivated,
+          wasDeactivated,
+          message
+        };
+      } else {
+        // Sem mudança de status
+        return {
+          success: true,
+          isActive: currentlyActive,
+          wasActivated: false,
+          wasDeactivated: false,
+          message: currentlyActive 
+            ? `Seu negócio "${business.name}" está ativo e visível na plataforma`
+            : `Seu negócio "${business.name}" ainda não está visível. Campos pendentes: ${profileCheck.missingFields.join(', ')}`
+        };
+      }
+    } catch (error) {
+      console.error('Erro ao atualizar status de visibilidade:', error);
+      return { 
+        success: false, 
+        isActive: false, 
+        wasActivated: false, 
+        wasDeactivated: false, 
+        message: 'Erro interno ao verificar status do perfil' 
+      };
+    }
+  }
+
+  /**
+   * Função auxiliar que deve ser chamada após QUALQUER atualização do perfil do negócio
+   * para verificar e atualizar automaticamente a visibilidade
+   */
+  async triggerBusinessProfileUpdate(businessId: number): Promise<{
+    success: boolean;
+    profileStatus: any;
+    visibilityUpdate: any;
+  }> {
+    try {
+      console.log(`[PROFILE UPDATE TRIGGER] Verificando perfil do negócio ID: ${businessId}`);
+      
+      // Verificar completude
+      const profileStatus = await this.checkBusinessProfileCompleteness(businessId);
+      
+      // Atualizar visibilidade automaticamente
+      const visibilityUpdate = await this.updateBusinessVisibilityStatus(businessId);
+      
+      // Log da ação realizada
+      if (visibilityUpdate.wasActivated) {
+        console.log(`✅ [AUTO PUBLISH] Negócio ID: ${businessId} foi publicado automaticamente na plataforma!`);
+      } else if (visibilityUpdate.wasDeactivated) {
+        console.log(`❌ [AUTO UNPUBLISH] Negócio ID: ${businessId} foi removido automaticamente da plataforma por dados incompletos`);
+      }
+
+      return {
+        success: true,
+        profileStatus,
+        visibilityUpdate
+      };
+    } catch (error) {
+      console.error('Erro no trigger de atualização do perfil:', error);
+      return {
+        success: false,
+        profileStatus: null,
+        visibilityUpdate: null
+      };
     }
   }
 }

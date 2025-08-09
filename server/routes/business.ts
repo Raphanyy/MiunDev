@@ -208,6 +208,13 @@ router.put('/dashboard/info', authenticateBusinessUser, async (req: Authenticate
       return res.status(404).json({ message: 'Negócio não encontrado' });
     }
 
+    // Trigger automatic profile completeness check and activation
+    const business = await storage.getBusinessByOwnerId(businessUserId);
+    if (business) {
+      const profileUpdate = await storage.triggerBusinessProfileUpdate(business.id);
+      console.log('[INFO UPDATE] Profile check triggered:', profileUpdate.success);
+    }
+
     res.json({ 
       success: true, 
       message: 'Informações atualizadas com sucesso',
@@ -229,6 +236,13 @@ router.put('/dashboard/categories', authenticateBusinessUser, async (req: Authen
     const businessUserId = req.businessUser!.userId;
     
     await storage.updateBusinessCategories(businessUserId, data);
+
+    // Trigger automatic profile completeness check and activation
+    const business = await storage.getBusinessByOwnerId(businessUserId);
+    if (business) {
+      const profileUpdate = await storage.triggerBusinessProfileUpdate(business.id);
+      console.log('[CATEGORIES UPDATE] Profile check triggered:', profileUpdate.success);
+    }
 
     res.json({ 
       success: true, 
@@ -268,6 +282,10 @@ router.put('/dashboard/location', authenticateBusinessUser, async (req: Authenti
       return res.status(404).json({ message: 'Negócio não encontrado' });
     }
 
+    // Trigger automatic profile completeness check and activation
+    const profileUpdate = await storage.triggerBusinessProfileUpdate(updatedBusiness.id);
+    console.log('[LOCATION UPDATE] Profile check triggered:', profileUpdate.success);
+
     res.json({ 
       success: true, 
       message: 'Localização atualizada com sucesso',
@@ -292,6 +310,10 @@ router.put('/dashboard/details', authenticateBusinessUser, async (req: Authentic
     if (!updatedBusiness) {
       return res.status(404).json({ message: 'Negócio não encontrado' });
     }
+
+    // Trigger automatic profile completeness check and activation
+    const profileUpdate = await storage.triggerBusinessProfileUpdate(updatedBusiness.id);
+    console.log('[DETAILS UPDATE] Profile check triggered:', profileUpdate.success);
 
     res.json({ 
       success: true, 
@@ -318,9 +340,19 @@ router.put('/dashboard/photos', authenticateBusinessUser, async (req: Authentica
       return res.status(404).json({ message: 'Negócio não encontrado' });
     }
 
+    // Trigger automatic profile completeness check and activation - Critical for photos!
+    const profileUpdate = await storage.triggerBusinessProfileUpdate(updatedBusiness.id);
+    console.log('[PHOTOS UPDATE] Profile check triggered:', profileUpdate.success);
+    
+    // Check if business was just activated due to photos being added
+    let message = 'Fotos atualizadas com sucesso';
+    if (profileUpdate.success && profileUpdate.visibilityUpdate?.wasActivated) {
+      message = `🎉 Fotos atualizadas com sucesso! Seu negócio agora está visível na plataforma!`;
+    }
+
     res.json({ 
       success: true, 
-      message: 'Fotos atualizadas com sucesso',
+      message: message,
       business: updatedBusiness
     });
   } catch (error) {
@@ -344,6 +376,9 @@ router.get('/dashboard/business', authenticateBusinessUser, async (req: Authenti
     if (!business) {
       console.log(`Business not found for user ${businessUserId}, creating initial business...`);
       business = await storage.createInitialBusinessForUser(businessUserId, businessUser);
+      
+      // Trigger initial profile check for newly created business
+      await storage.triggerBusinessProfileUpdate(business.id);
     }
 
     res.json(business);
@@ -380,6 +415,10 @@ router.put('/dashboard/extended-details', authenticateBusinessUser, async (req: 
     if (!updatedBusiness) {
       return res.status(404).json({ message: 'Negócio não encontrado' });
     }
+
+    // Trigger automatic profile completeness check and activation
+    const profileUpdate = await storage.triggerBusinessProfileUpdate(updatedBusiness.id);
+    console.log('[EXTENDED DETAILS UPDATE] Profile check triggered:', profileUpdate.success);
     
     res.json({ 
       success: true, 
@@ -592,6 +631,65 @@ router.get('/dashboard/reviews', authenticateBusinessUser, async (req: Authentic
     res.json(reviewsWithUserData);
   } catch (error) {
     console.error('Get business reviews error:', error);
+    res.status(500).json({ message: 'Erro interno do servidor' });
+  }
+});
+
+// New endpoint for checking profile completeness status in real-time
+router.get('/dashboard/profile-status', authenticateBusinessUser, async (req: AuthenticatedBusinessRequest, res) => {
+  try {
+    const businessUserId = req.businessUser!.userId;
+    const business = await storage.getBusinessByOwnerId(businessUserId);
+    
+    if (!business) {
+      return res.status(404).json({ message: 'Negócio não encontrado' });
+    }
+
+    // Get current profile completeness status
+    const profileCheck = await storage.checkBusinessProfileCompleteness(business.id);
+    
+    res.json({
+      success: true,
+      businessId: business.id,
+      businessName: business.name,
+      isActive: business.isActive,
+      profileCompleteness: {
+        isComplete: profileCheck.isComplete,
+        completionPercentage: profileCheck.completionPercentage,
+        missingFields: profileCheck.missingFields
+      },
+      visibilityStatus: business.isActive 
+        ? 'Seu negócio está visível na plataforma' 
+        : `Seu negócio não está visível. Complete: ${profileCheck.missingFields.join(', ')}`
+    });
+  } catch (error) {
+    console.error('Get profile status error:', error);
+    res.status(500).json({ message: 'Erro interno do servidor' });
+  }
+});
+
+// Manual trigger endpoint for profile verification (for testing/debugging)
+router.post('/dashboard/verify-profile', authenticateBusinessUser, async (req: AuthenticatedBusinessRequest, res) => {
+  try {
+    const businessUserId = req.businessUser!.userId;
+    const business = await storage.getBusinessByOwnerId(businessUserId);
+    
+    if (!business) {
+      return res.status(404).json({ message: 'Negócio não encontrado' });
+    }
+
+    // Force profile verification and activation check
+    const result = await storage.triggerBusinessProfileUpdate(business.id);
+    
+    res.json({
+      success: result.success,
+      businessId: business.id,
+      profileCheck: result.profileStatus,
+      visibilityUpdate: result.visibilityUpdate,
+      message: result.visibilityUpdate?.message || 'Verificação concluída'
+    });
+  } catch (error) {
+    console.error('Manual profile verification error:', error);
     res.status(500).json({ message: 'Erro interno do servidor' });
   }
 });

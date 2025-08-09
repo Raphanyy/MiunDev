@@ -16,7 +16,7 @@ import Search from "./pages/search";
 import Favorites from "./pages/favorites";
 import Profile from "./pages/profile";
 import ProfileAdvanced from "./pages/profile-advanced";
-import BusinessDetailsResponsive from "./pages/business-details-responsive";
+import BusinessDetailsResponsive from "./pages/business-details-mobile";
 import Explorar from "./pages/explorar";
 import NotFound from "./pages/not-found";
 
