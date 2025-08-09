@@ -5,29 +5,30 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { BusinessCard } from '@/components/business-card';
 import { SmartFilters } from '@/components/smart-filters';
+import { RealTimeSearch } from '@/components/real-time-search';
 import { Navbar } from '@/components/navbar';
 import { BottomNavigation } from '@/components/bottom-navigation';
 import { AdvancedSearchFilters, BusinessWithDistance } from '@/lib/types';
-import { useSmartLocation } from '@/hooks/use-smart-location';
+import { usePreciseLocation } from '@/hooks/use-precise-location';
 import { useIsMobile } from '@/hooks/use-mobile';
 
 export default function SmartSearch() {
   const isMobile = useIsMobile();
-  const { effectiveLocation } = useSmartLocation();
+  const { location: userLocation, hasPermission } = usePreciseLocation();
   const [searchQuery, setSearchQuery] = useState('');
   const [isFiltersOpen, setIsFiltersOpen] = useState(false);
   const [filters, setFilters] = useState<AdvancedSearchFilters & { query?: string; page?: number; limit?: number }>({
-    location: effectiveLocation || undefined,
+    location: userLocation || undefined,
     sortBy: 'distance',
     sortOrder: 'asc',
   });
 
   // Update filters when location changes
   useEffect(() => {
-    if (effectiveLocation) {
-      setFilters(prev => ({ ...prev, location: effectiveLocation }));
+    if (userLocation) {
+      setFilters(prev => ({ ...prev, location: userLocation }));
     }
-  }, [effectiveLocation]);
+  }, [userLocation]);
 
   // Build query string for API call
   const buildQueryString = (searchFilters: AdvancedSearchFilters & { query?: string; page?: number; limit?: number }) => {
@@ -142,24 +143,26 @@ export default function SmartSearch() {
           </div>
 
           {/* Current Location Display */}
-          {filters.location && (
+          {userLocation && (
             <div className="mt-3 flex items-center gap-2 text-sm text-miun-text-secondary">
               <MapPin className="w-4 h-4" />
-              {filters.location.formatted || `${filters.location.city}, ${filters.location.state}`}
+              <span className="text-white">{userLocation.formatted || `${userLocation.city}, ${userLocation.state}`}</span>
             </div>
           )}
         </div>
       </div>
 
-      {/* Smart Filters */}
-      <SmartFilters
-        filters={filters}
-        onFiltersChange={handleFiltersChange}
-        onLocationChange={handleLocationChange}
-        isOpen={isFiltersOpen}
-        onToggle={() => setIsFiltersOpen(!isFiltersOpen)}
-        appliedFiltersCount={getAppliedFiltersCount()}
-      />
+      {/* Smart Filters - Only show when we have location or active search */}
+      {(userLocation || filters.query || filters.categories?.length) && (
+        <SmartFilters
+          filters={filters}
+          onFiltersChange={handleFiltersChange}
+          onLocationChange={handleLocationChange}
+          isOpen={isFiltersOpen}
+          onToggle={() => setIsFiltersOpen(!isFiltersOpen)}
+          appliedFiltersCount={getAppliedFiltersCount()}
+        />
+      )}
 
       {/* Results */}
       <div className="max-w-4xl mx-auto px-4 py-6">
@@ -259,25 +262,17 @@ export default function SmartSearch() {
         )}
 
         {/* Getting Started Message */}
-        {!filters.location && !filters.query && !filters.categories?.length && (
+        {!userLocation && !filters.query && !filters.categories?.length && (
           <div className="text-center py-12">
             <div className="w-16 h-16 bg-gradient-to-br from-orange-500 to-pink-500 rounded-full flex items-center justify-center mx-auto mb-4">
               <Search className="w-8 h-8 text-white" />
             </div>
-            <h3 className="text-xl font-semibold text-white mb-2">Busca Inteligente</h3>
+            <h3 className="text-xl font-semibold text-white mb-2">Sistema de Busca Inteligente</h3>
             <p className="text-miun-text-secondary mb-4 max-w-md mx-auto">
-              Use nossa busca avançada para encontrar exatamente o que procura. 
-              Filtre por localização, categoria, avaliação e muito mais.
+              Sistema avançado com localização precisa em tempo real. 
+              Ativando GPS para melhor experiência...
             </p>
-            <div className="flex flex-col sm:flex-row gap-3 justify-center">
-              <Button
-                onClick={() => setIsFiltersOpen(true)}
-                className="bg-orange-500 hover:bg-orange-600"
-              >
-                <Filter className="w-4 h-4 mr-2" />
-                Abrir filtros
-              </Button>
-            </div>
+            <div className="animate-pulse bg-miun-border h-2 w-48 rounded mx-auto"></div>
           </div>
         )}
       </div>

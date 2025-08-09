@@ -41,6 +41,7 @@ import {
   type UpdateBusinessDetailsData,
   type BusinessPhotoUploadData,
 } from "@shared/schema";
+import { calculateLocationScore, sortBusinessesByRelevance, filterBusinessesByLocation } from './lib/geo-utils';
 
 // Advanced search types
 export interface AdvancedSearchParams {
@@ -1873,6 +1874,59 @@ export class DatabaseStorage implements IStorage {
       // Execute query
       const results = await query;
       console.log(`Encontrados ${results.length} negócios na busca base`);
+
+      // Apply precise geographic filtering if location is provided
+      let filteredBusinesses = results.map(r => ({
+        ...r.business,
+        categoryName: r.category?.name || null,
+      }));
+
+      if (params.location && (params.location.latitude || params.location.city)) {
+        const userLoc = {
+          lat: params.location.latitude || 0,
+          lng: params.location.longitude || 0,
+          neighborhood: params.location.neighborhood,
+          city: params.location.city,
+          state: params.location.state,
+        };
+
+        const radiusKm = params.location.radius || 10;
+        const strictMode = params.strictLocation || false;
+
+        // Use precise geographic filtering
+        const businessesWithLocation = sortBusinessesByRelevance(
+          filteredBusinesses,
+          userLoc,
+          radiusKm
+        );
+
+        // Filter by location relevance if in strict mode
+        if (strictMode) {
+          filteredBusinesses = businessesWithLocation.filter(business => 
+            business.locationScore.withinRadius || 
+            business.locationScore.matchType === 'neighborhood' ||
+            business.locationScore.relevanceScore >= 70
+          ).map(business => ({
+            ...business,
+            proximityScore: business.locationScore.relevanceScore,
+            distance: business.locationScore.distance < Infinity ? business.locationScore.distance : null,
+          }));
+        } else {
+          // Include businesses with minimum relevance score
+          filteredBusinesses = businessesWithLocation.filter(business => 
+            business.locationScore.relevanceScore >= 30
+          ).map(business => ({
+            ...business,
+            proximityScore: business.locationScore.relevanceScore,
+            distance: business.locationScore.distance < Infinity ? business.locationScore.distance : null,
+          }));
+        }
+
+        console.log(`Após filtragem geográfica: ${filteredBusinesses.length} negócios`);
+        filteredBusinesses.forEach(business => {
+          console.log(`- ${business.name}: Score ${business.proximityScore || 'N/A'}, Distância ${business.distance || 'N/A'}km`);
+        });
+      }
 
       // Location-based proximity scoring
       let businessesWithScore = results.map(row => {

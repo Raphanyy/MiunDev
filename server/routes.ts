@@ -42,6 +42,80 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Real-time business search with precise location filtering
+  app.get("/api/businesses/search", async (req, res) => {
+    try {
+      console.log('=== BUSCA EM TEMPO REAL INICIADA ===');
+      const {
+        q: query,
+        categories,
+        minRating,
+        priceRange,
+        openNow,
+        hasPhotos,
+        verified,
+        sortBy = 'distance',
+        sortOrder = 'asc',
+        latitude,
+        longitude,
+        neighborhood,
+        city,
+        state,
+        radius = '10',
+        strictLocation = 'false',
+        userId,
+        page = '1',
+        limit = '20'
+      } = req.query as any;
+
+      const searchParams = {
+        query: query?.trim() || undefined,
+        categories: categories ? String(categories).split(',').filter(Boolean) : undefined,
+        minRating: minRating ? parseFloat(String(minRating)) : undefined,
+        priceRange: priceRange ? String(priceRange) : undefined,
+        openNow: openNow === 'true',
+        hasPhotos: hasPhotos === 'true',
+        verified: verified === 'true',
+        sortBy: String(sortBy) as any,
+        sortOrder: String(sortOrder) as any,
+        location: (latitude || longitude || neighborhood || city || state) ? {
+          latitude: latitude ? parseFloat(String(latitude)) : undefined,
+          longitude: longitude ? parseFloat(String(longitude)) : undefined,
+          neighborhood: neighborhood ? String(neighborhood) : undefined,
+          city: city ? String(city) : undefined,
+          state: state ? String(state) : undefined,
+          radius: parseInt(String(radius)),
+        } : undefined,
+        strictLocation: strictLocation === 'true',
+        userId: userId ? parseInt(String(userId)) : undefined,
+        pagination: {
+          page: parseInt(String(page)),
+          limit: parseInt(String(limit)),
+        },
+      };
+
+      const result = await storage.searchBusinessesAdvanced(searchParams);
+      
+      const response = {
+        ...result,
+        metadata: {
+          searchTime: new Date().toISOString(),
+          strictLocationMode: searchParams.strictLocation,
+          appliedFilters: {
+            hasLocation: !!searchParams.location,
+            hasQuery: !!searchParams.query,
+            hasCategories: !!searchParams.categories?.length,
+          }
+        }
+      };
+
+      res.json(response);
+    } catch (error) {
+      console.error('Erro na busca em tempo real:', error);
+      res.status(500).json({ error: 'Erro interno do servidor' });
+    }
+  });
+
   // Featured businesses (with optional user preference filtering)
   app.get("/api/businesses/featured", async (req, res) => {
     try {
