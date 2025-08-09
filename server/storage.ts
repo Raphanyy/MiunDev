@@ -1562,32 +1562,33 @@ export class DatabaseStorage implements IStorage {
   // Auto-initialize business for new business users
   async createInitialBusinessForUser(ownerId: number, businessUser: any): Promise<Business> {
     try {
-      console.log(`Creating initial business for user ${ownerId}: ${businessUser.businessName}`);
+      console.log(`Creating empty business profile for new user ${ownerId} - all fields must be filled by user`);
       
+      // Create completely empty business profile - NO pre-filled data
       const [newBusiness] = await db.insert(businesses).values({
-        name: businessUser.businessName || 'Meu Negócio',
-        description: '',
-        categoryId: null, // Sem categoria inicial - será definida pelo usuário
-        address: '',
-        phone: businessUser.phone || '',
-        email: businessUser.email,
+        name: '', // Empty - user must fill
+        description: '', // Empty - user must fill
+        categoryId: null, // Empty - user must select
+        address: '', // Empty - user must fill
+        phone: '', // Empty - user must fill
+        email: '', // Empty - user must fill
         rating: 0,
         reviewCount: 0,
-        priceRange: '',
-        isActive: false, // Inicia desativado - será ativado automaticamente quando perfil estiver completo
+        priceRange: '', // Empty - user must fill
+        isActive: false, // Starts deactivated - will be activated when profile is complete
         ownerId: ownerId,
-        planType: businessUser.planType || 'basic',
+        planType: 'basic',
         verificationStatus: 'pending',
         isVerified: false,
-        street: '',
-        neighborhood: '',
-        city: '',
-        state: '',
-        zipCode: '',
-        local: '',
-        instagram: '',
-        workingHours: '',
-        photos: [],
+        street: '', // Empty - user must fill
+        neighborhood: '', // Empty - user must fill
+        city: '', // Empty - user must fill
+        state: '', // Empty - user must fill
+        zipCode: '', // Empty - user must fill
+        local: '', // Empty - optional
+        instagram: '', // Empty - optional
+        workingHours: '', // Empty - user must fill
+        photos: [], // Empty - user must add photos
         updatedAt: new Date()
       }).returning();
 

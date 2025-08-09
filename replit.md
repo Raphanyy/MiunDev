@@ -41,6 +41,7 @@ Preferred communication style: Simple, everyday language.
 - **Universal Business Username System**: Unique username for each business for identification and management.
 - **Standardized Business Details Pages**: Modular component system for rendering dynamic content based on business data, ensuring consistent branding and responsiveness across web and mobile.
 - **Automatic Business Page Generation System**: When businesses complete their profile (basic info, category, location, description, photos, working hours), the platform automatically activates their public page, making it visible to users without manual intervention. Real-time profile completeness validation ensures immediate activation upon completion.
+- **Empty New Business Profiles**: New business accounts are created with completely empty profiles (no pre-filled data) requiring users to fill all mandatory fields before activation. This prevents auto-deactivation issues and ensures data authenticity.
 
 ## External Dependencies
 
