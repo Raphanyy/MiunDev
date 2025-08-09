@@ -7,7 +7,7 @@ import { Navbar } from '@/components/navbar';
 import { BottomNavigation } from '@/components/bottom-navigation';
 import { usePreciseLocation } from '@/hooks/use-precise-location';
 import { useIsMobile } from '@/hooks/use-mobile';
-import type { Business } from '@/lib/types';
+import type { Business } from '@shared/schema';
 
 export default function SmartSearch() {
   const isMobile = useIsMobile();
@@ -20,36 +20,60 @@ export default function SmartSearch() {
     refreshLocation
   } = usePreciseLocation();
 
-  // Query for nearby businesses when location is available
+  // Get URL search parameters
+  const urlParams = new URLSearchParams(window.location.search);
+  const queryParam = urlParams.get('q');
+  const categoryParam = urlParams.get('category');
+  const subcategoryParam = urlParams.get('subcategory');
+
+  // Query for businesses based on search parameters or location
   const {
-    data: nearbyBusinesses,
+    data: searchResults,
     isLoading: isBusinessLoading,
     error: businessError,
     refetch
   } = useQuery({
-    queryKey: ['businesses', 'nearby', userLocation?.neighborhood, userLocation?.city, userLocation?.state],
+    queryKey: ['businesses', 'search', queryParam, categoryParam, subcategoryParam, userLocation?.neighborhood, userLocation?.city, userLocation?.state],
     queryFn: async () => {
-      if (!userLocation) return [];
+      const params = new URLSearchParams();
       
-      const params = new URLSearchParams({
-        neighborhood: userLocation.neighborhood || '',
-        city: userLocation.city || '',
-        state: userLocation.state || '',
-        userId: '1' // TODO: Get from auth context
-      });
-
-      const response = await fetch(`/api/businesses/nearby?${params}`);
-      if (!response.ok) {
-        throw new Error('Failed to fetch nearby businesses');
+      // Add search parameters
+      if (queryParam) params.append('q', queryParam);
+      if (categoryParam) params.append('category', categoryParam);
+      if (subcategoryParam) params.append('subcategory', subcategoryParam);
+      
+      // Add location parameters
+      if (userLocation) {
+        if (userLocation.neighborhood) params.append('neighborhood', userLocation.neighborhood);
+        if (userLocation.city) params.append('city', userLocation.city);
+        if (userLocation.state) params.append('state', userLocation.state);
       }
-      return response.json();
+
+      // Add user ID for personalization
+      const token = localStorage.getItem('auth_token');
+      if (token) {
+        try {
+          const tokenPayload = JSON.parse(atob(token.split('.')[1]));
+          params.append('userId', tokenPayload.userId.toString());
+        } catch (error) {
+          console.error('Error parsing token:', error);
+        }
+      }
+
+      const endpoint = params.toString() ? `/api/businesses/search?${params}` : '/api/businesses/nearby';
+      const response = await fetch(endpoint);
+      if (!response.ok) {
+        throw new Error('Failed to fetch businesses');
+      }
+      const data = await response.json();
+      return data.businesses || data; // Handle both formats
     },
-    enabled: !!userLocation,
+    enabled: !!(queryParam || categoryParam || subcategoryParam || userLocation),
     refetchOnWindowFocus: false,
     staleTime: 300000, // 5 minutes
   });
 
-  const businesses: Business[] = nearbyBusinesses || [];
+  const businesses: Business[] = searchResults || [];
   const hasResults = businesses.length > 0;
   const isLoading = isLocationLoading || isBusinessLoading;
 
@@ -164,7 +188,6 @@ export default function SmartSearch() {
                 <BusinessCard
                   key={business.id}
                   business={business}
-                  showDistance={false}
                   showFavorite={true}
                 />
               ))}

@@ -224,9 +224,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const subcategoryArray = subcategories ? (subcategories as string).split(',') : undefined;
       const amenityArray = amenities ? (amenities as string).split(',') : undefined;
 
+      // Handle category parameter - can be a single category slug
+      let finalCategories = categoryArray;
+      if (!finalCategories && req.query.category) {
+        finalCategories = [req.query.category as string];
+      }
+
       const searchParams = {
         query: q as string,
-        categories: categoryArray,
+        categories: finalCategories,
         subcategories: subcategoryArray,
         minRating: minRating ? parseFloat(minRating as string) : undefined,
         minReviews: minReviews ? parseInt(minReviews as string) : undefined,
@@ -343,7 +349,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           categoryName = category?.name;
         }
       } catch (e) {
-        console.log('Error fetching category:', e.message);
+        console.log('Error fetching category:', (e as Error).message);
       }
 
       const response = {
@@ -355,7 +361,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(response);
     } catch (error) {
       console.error("Error fetching business:", error);
-      res.status(500).json({ message: "Failed to fetch business", error: error.message });
+      res.status(500).json({ message: "Failed to fetch business", error: (error as Error).message });
     }
   });
 

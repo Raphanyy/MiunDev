@@ -58,14 +58,14 @@ export default function Search() {
         }
       }
       
-      const url = params.toString() ? `/api/businesses?${params.toString()}` : '/api/businesses';
+      const url = params.toString() ? `/api/businesses/search?${params.toString()}` : '/api/businesses/search';
       const response = await fetch(url);
       if (!response.ok) {
         throw new Error('Failed to fetch businesses');
       }
       return response.json();
     },
-    enabled: searchQuery.length > 0 || selectedCategory.length > 0 || preferredOnly,
+    enabled: searchQuery.length > 0 || (selectedCategory && selectedCategory !== 'all') || preferredOnly,
   });
 
   const handleSearch = (query: string) => {

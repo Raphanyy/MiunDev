@@ -125,10 +125,8 @@ export default function Home() {
   };
 
   const handleCategoryClick = (categorySlug: string) => {
-    const category = categories.find(cat => cat.slug === categorySlug);
-    if (category) {
-      setSubcategoryModal({ isOpen: true, category });
-    }
+    // Navigate directly to search with category filter
+    setLocation(`/app/search?category=${categorySlug}`);
   };
 
   const handleSubcategorySelect = (subcategory: Subcategory) => {
