@@ -26,19 +26,36 @@ interface AdvancedSearchBarProps {
   };
 }
 
+// Amenities that actually exist in the backend database
 const commonAmenities = [
-  'Wi-Fi Gratuito',
-  'Estacionamento',
-  'Acessibilidade',
-  'Pet Friendly',
-  'Ar Condicionado',
+  'Wi-Fi gratuito',
+  'Acessibilidade', 
+  'Cartão de crédito',
+  'TV',
+  'Área fumante',
+  'Serviço de mesa'
+];
+
+// Additional searchable terms that map to existing amenities via synonyms
+const searchableAmenities = [
+  // Existing amenities (exact names from database)
+  'Wi-Fi gratuito',
+  'Acessibilidade', 
+  'Cartão de crédito',
+  'TV',
+  'Área fumante',
+  'Serviço de mesa',
+  
+  // Common search terms that map to existing amenities
+  'Wi-Fi',
+  'Internet',
   'Aceita Cartão',
-  'Delivery',
-  'Ambiente Familiar',
-  'Música Ao Vivo',
-  'Terraço',
-  'Jardim',
-  'Playground'
+  'Cartão',
+  'Crédito', 
+  'Televisão',
+  'Fumante',
+  'Garçom',
+  'Atendimento'
 ];
 
 export function AdvancedSearchBar({ onResults, onLoading, userLocation }: AdvancedSearchBarProps) {
@@ -73,14 +90,50 @@ export function AdvancedSearchBar({ onResults, onLoading, userLocation }: Advanc
       cat.name.toLowerCase().includes(query) || 
       cat.slug.toLowerCase().includes(query)
     );
-    
+
+    // Check if it's an amenity (exact match or synonym)
+    const amenity = searchableAmenities.find(amenity => {
+      const normalizedAmenity = amenity.toLowerCase();
+      const normalizedQuery = query;
+      
+      // Exact match or contains
+      return normalizedAmenity === normalizedQuery || 
+             normalizedAmenity.includes(normalizedQuery) ||
+             normalizedQuery.includes(normalizedAmenity);
+    });
+
     // Check if it's a city
     const city = cities.find(c => c.toLowerCase().includes(query));
     
-    // Check if it's an amenity
-    const amenity = commonAmenities.find(a => a.toLowerCase().includes(query));
+    // Map synonym to actual database amenity
+    const getActualAmenity = (searchTerm: string): string | null => {
+      const synonymMap: Record<string, string> = {
+        'wi-fi': 'Wi-Fi gratuito',
+        'internet': 'Wi-Fi gratuito',
+        'aceita cartão': 'Cartão de crédito',
+        'cartão': 'Cartão de crédito',
+        'crédito': 'Cartão de crédito',
+        'televisão': 'TV',
+        'fumante': 'Área fumante',
+        'garçom': 'Serviço de mesa',
+        'atendimento': 'Serviço de mesa'
+      };
+      
+      // Check if it's a direct synonym
+      const directMatch = synonymMap[searchTerm.toLowerCase()];
+      if (directMatch) return directMatch;
+      
+      // Check if it's already an exact database amenity
+      const exactMatch = commonAmenities.find(a => a.toLowerCase() === searchTerm.toLowerCase());
+      if (exactMatch) return exactMatch;
+      
+      return null;
+    };
     
-    return { category, city, amenity };
+    // Get the actual amenity for the query
+    const actualAmenity = amenity ? getActualAmenity(amenity) : null;
+    
+    return { category, city, amenity: actualAmenity };
   }, [categories, cities]);
 
   // Perform search
