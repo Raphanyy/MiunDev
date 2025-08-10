@@ -475,6 +475,18 @@ export default function BusinessDashboard() {
   // Single save mutation for all business data
   const saveAllMutation = useMutation({
     mutationFn: async () => {
+      console.log('=== SALVANDO TODOS OS DADOS DO NEGÓCIO ===');
+      console.log('Business Info:', businessInfo);
+      console.log('Business Location:', businessLocation);
+      console.log('Business Details:', businessDetails);
+      console.log('Selected Categories:', selectedCategories);
+      console.log('Business Amenities:', businessAmenities);
+      console.log('Business Policies:', businessPolicies);
+      console.log('Business FAQs:', businessFaqs);
+      console.log('Host Info:', hostInfo);
+      console.log('Location Details:', locationDetails);
+      console.log('Business Photos count:', businessPhotos.length);
+      
       // Execute all updates in parallel using the correct apiRequest format
       const updates = await Promise.all([
         // Basic business info
@@ -502,6 +514,15 @@ export default function BusinessDashboard() {
           apiRequest('PUT', '/api/business/dashboard/faq', { faqs: businessFaqs }) :
           Promise.resolve(new Response('{}', { status: 200 })),
         
+        // Host/Proprietor Information
+        apiRequest('PUT', '/api/business/dashboard/proprietor', hostInfo),
+        
+        // Extended Details (including locationDetails)
+        apiRequest('PUT', '/api/business/dashboard/extended-details', { 
+          locationDetails,
+          hostInfo
+        }),
+        
         // Photos
         businessPhotos.length > 0 ? 
           apiRequest('PUT', '/api/business/dashboard/photos', { photos: businessPhotos }) :
@@ -517,6 +538,8 @@ export default function BusinessDashboard() {
       queryClient.invalidateQueries({ queryKey: ['/api/business/dashboard/amenities'] });
       queryClient.invalidateQueries({ queryKey: ['/api/business/dashboard/policies'] });
       queryClient.invalidateQueries({ queryKey: ['/api/business/dashboard/faq'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/business/dashboard/proprietor'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/business/dashboard/extended-details'] });
       queryClient.invalidateQueries({ queryKey: ['/api/business/dashboard/profile-status'] });
       queryClient.invalidateQueries({ queryKey: ['/api/business/metrics'] });
       

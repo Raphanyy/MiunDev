@@ -410,6 +410,10 @@ router.put('/dashboard/extended-details', authenticateBusinessUser, async (req: 
     const businessUserId = req.businessUser!.userId;
     const data = updateBusinessExtendedDetailsSchema.parse(req.body);
     
+    console.log('=== SALVANDO DETALHES ESTENDIDOS ===');
+    console.log('User ID:', businessUserId);
+    console.log('Extended Details:', data);
+    
     const updatedBusiness = await storage.updateBusinessExtendedDetails(businessUserId, data);
     
     if (!updatedBusiness) {
@@ -419,6 +423,7 @@ router.put('/dashboard/extended-details', authenticateBusinessUser, async (req: 
     // Trigger automatic profile completeness check and activation
     const profileUpdate = await storage.triggerBusinessProfileUpdate(updatedBusiness.id);
     console.log('[EXTENDED DETAILS UPDATE] Profile check triggered:', profileUpdate.success);
+    console.log('✅ Detalhes estendidos salvos!');
     
     res.json({ 
       success: true, 
@@ -426,7 +431,7 @@ router.put('/dashboard/extended-details', authenticateBusinessUser, async (req: 
       business: updatedBusiness
     });
   } catch (error) {
-    console.error('Update extended details error:', error);
+    console.error('❌ Erro ao salvar detalhes estendidos:', error);
     if (error instanceof z.ZodError) {
       return res.status(400).json({ message: 'Dados inválidos', errors: error.errors });
     }
@@ -597,6 +602,10 @@ router.put('/dashboard/proprietor', authenticateBusinessUser, async (req: Authen
     const businessUserId = req.businessUser!.userId;
     const hostInfo = req.body;
     
+    console.log('=== SALVANDO INFORMAÇÕES DO PROPRIETÁRIO ===');
+    console.log('User ID:', businessUserId);
+    console.log('Host Info:', hostInfo);
+    
     const business = await storage.getBusinessByOwnerId(businessUserId);
     if (!business) {
       return res.status(404).json({ message: 'Negócio não encontrado' });
@@ -604,12 +613,14 @@ router.put('/dashboard/proprietor', authenticateBusinessUser, async (req: Authen
     
     await storage.updateBusinessProprietorInfo(business.id, hostInfo);
     
+    console.log('✅ Informações do proprietário salvas!');
+    
     res.json({ 
       success: true, 
       message: 'Informações do proprietário atualizadas com sucesso!'
     });
   } catch (error) {
-    console.error('Update proprietor info error:', error);
+    console.error('❌ Erro ao salvar informações do proprietário:', error);
     res.status(500).json({ message: 'Erro interno do servidor' });
   }
 });
