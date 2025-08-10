@@ -1931,19 +1931,30 @@ export class DatabaseStorage implements IStorage {
           const businessAmenityNames = businessAmenitiesResult.map(a => a.name.toLowerCase());
           console.log(`Negócio ${business.name} tem amenidades: [${businessAmenityNames.join(', ')}]`);
           
-          // STRICT matching: business must have ALL requested amenities or exact matches
+          // INTELLIGENT matching: business must have ALL requested amenities with smart mapping
           const hasAllAmenities = params.amenities.every(requestedAmenity => {
+            const normalizedRequested = this.normalizeAmenity(requestedAmenity);
+            
             const found = businessAmenityNames.some(businessAmenity => {
-              const match = businessAmenity.includes(requestedAmenity.toLowerCase()) || 
-                           requestedAmenity.toLowerCase().includes(businessAmenity) ||
-                           businessAmenity === requestedAmenity.toLowerCase();
+              const normalizedBusiness = this.normalizeAmenity(businessAmenity);
+              
+              // Multiple matching strategies
+              const exactMatch = normalizedBusiness === normalizedRequested;
+              const containsMatch = normalizedBusiness.includes(normalizedRequested) || normalizedRequested.includes(normalizedBusiness);
+              const synonymMatch = this.areAmenitiesSynonyms(normalizedRequested, normalizedBusiness);
+              
+              const match = exactMatch || containsMatch || synonymMatch;
+              
               if (match) {
-                console.log(`✅ Match encontrado: "${requestedAmenity}" ↔ "${businessAmenity}"`);
+                console.log(`✅ Match encontrado: "${requestedAmenity}" ↔ "${businessAmenity}" (${exactMatch ? 'exato' : containsMatch ? 'contém' : 'sinônimo'})`);
               }
               return match;
             });
+            
             if (!found) {
               console.log(`❌ Amenidade "${requestedAmenity}" NÃO encontrada no negócio ${business.name}`);
+              console.log(`   Normalizada: "${normalizedRequested}"`);
+              console.log(`   Amenidades do negócio: [${businessAmenityNames.map(a => this.normalizeAmenity(a)).join(', ')}]`);
             }
             return found;
           });
@@ -2136,6 +2147,73 @@ export class DatabaseStorage implements IStorage {
       console.error('Erro na busca avançada:', error);
       throw error;
     }
+  }
+
+  // Normalize amenity names for better matching
+  private normalizeAmenity(amenity: string): string {
+    return amenity
+      .toLowerCase()
+      .trim()
+      .replace(/[àáâãäå]/g, 'a')
+      .replace(/[èéêë]/g, 'e')
+      .replace(/[ìíîï]/g, 'i')
+      .replace(/[òóôõö]/g, 'o')
+      .replace(/[ùúûü]/g, 'u')
+      .replace(/[ç]/g, 'c')
+      .replace(/[ñ]/g, 'n')
+      .replace(/[\s\-_\.]/g, '')
+      .replace(/[^\w]/g, '');
+  }
+
+  // Check if two amenities are synonyms
+  private areAmenitiesSynonyms(amenity1: string, amenity2: string): boolean {
+    const synonymMap: Record<string, string[]> = {
+      // Cartão de crédito variations
+      'cartaodecredito': ['aceitacartao', 'cartao', 'credito', 'aceitacredito'],
+      'aceitacartao': ['cartaodecredito', 'cartao', 'credito', 'aceitacredito'],
+      
+      // Wi-Fi variations
+      'wifigratuito': ['wifi', 'wifilivre', 'internetgratuita', 'internet'],
+      'wifi': ['wifigratuito', 'wifilivre', 'internetgratuita', 'internet'],
+      
+      // Pet friendly variations
+      'petfriendly': ['aceitaanimais', 'animaisdemestimacao', 'pets', 'aceitapet'],
+      'aceitaanimais': ['petfriendly', 'animaisdemestimacao', 'pets', 'aceitapet'],
+      
+      // Accessibility variations
+      'acessibilidade': ['acessivel', 'cadeirante', 'rampa', 'acessoadaptado'],
+      'acessivel': ['acessibilidade', 'cadeirante', 'rampa', 'acessoadaptado'],
+      
+      // Parking variations
+      'estacionamento': ['vaga', 'parking', 'estacionar', 'garagem'],
+      'vaga': ['estacionamento', 'parking', 'estacionar', 'garagem'],
+      
+      // Air conditioning variations
+      'arcondicionado': ['climatizado', 'refrigerado', 'ac', 'clima'],
+      'climatizado': ['arcondicionado', 'refrigerado', 'ac', 'clima'],
+      
+      // Delivery variations
+      'delivery': ['entrega', 'tele', 'delivey', 'entregadomicilio'],
+      'entrega': ['delivery', 'tele', 'delivey', 'entregadomicilio'],
+      
+      // TV variations
+      'tv': ['televisao', 'televisor', 'tela', 'monitor'],
+      'televisao': ['tv', 'televisor', 'tela', 'monitor'],
+      
+      // Service variations
+      'servicodemesa': ['garcom', 'atendimento', 'servico', 'mesa'],
+      'garcom': ['servicodemesa', 'atendimento', 'servico', 'mesa'],
+      
+      // Smoking area variations
+      'areafumante': ['fumante', 'cigarro', 'fumar', 'tabaco'],
+      'fumante': ['areafumante', 'cigarro', 'fumar', 'tabaco'],
+    };
+
+    // Check if amenity1 maps to amenity2 as synonym
+    const synonyms1 = synonymMap[amenity1] || [];
+    const synonyms2 = synonymMap[amenity2] || [];
+    
+    return synonyms1.includes(amenity2) || synonyms2.includes(amenity1);
   }
 
   async getLocationSuggestions(query: string): Promise<LocationSuggestion[]> {
