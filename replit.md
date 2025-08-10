@@ -42,6 +42,7 @@ Preferred communication style: Simple, everyday language.
 - **Standardized Business Details Pages**: Modular component system for rendering dynamic content based on business data, ensuring consistent branding and responsiveness across web and mobile.
 - **Automatic Business Page Generation System**: When businesses complete their profile (basic info, category, location, description, photos, working hours), the platform automatically activates their public page, making it visible to users without manual intervention. Real-time profile completeness validation ensures immediate activation upon completion.
 - **Empty New Business Profiles**: New business accounts are created with completely empty profiles (no pre-filled data) requiring users to fill all mandatory fields before activation. This prevents auto-deactivation issues and ensures data authenticity.
+- **Rigorous Search Filtering System**: Implemented strict category and amenity filtering logic that ensures businesses only appear in search results if they exactly match the specified criteria. Businesses must belong to the exact category searched and possess all requested amenities for inclusion in results.
 
 ## External Dependencies
 

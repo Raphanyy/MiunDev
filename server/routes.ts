@@ -58,7 +58,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log('=== BUSCA EM TEMPO REAL INICIADA ===');
       const {
         q: query,
+        category, // Single category parameter
         categories,
+        amenities, // Amenities parameter
         minRating,
         priceRange,
         openNow,
@@ -78,9 +80,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
         limit = '20'
       } = req.query as any;
 
+      console.log('=== BUSCA AVANÇADA REQUEST RECEBIDO ===');
+      console.log('URL completa:', req.url);
+      console.log('Query params:', JSON.stringify(req.query, null, 2));
+      console.log('========================================');
+
+      // Handle category parameter - can be a single category slug
+      let finalCategories = categories ? String(categories).split(',').filter(Boolean) : undefined;
+      if (!finalCategories && category) {
+        finalCategories = [String(category)];
+        console.log(`Convertendo categoria única '${category}' para array: [${finalCategories.join(', ')}]`);
+      }
+
+      // Handle amenities parameter
+      const amenityArray = amenities ? String(amenities).split(',').filter(Boolean) : undefined;
+
+      console.log('=== PARÂMETROS DE BUSCA RECEBIDOS ===');
+      console.log(`Query (q): ${query || 'nenhuma'}`);
+      console.log(`Category: ${category || 'nenhuma'}`);
+      console.log(`Categories array: ${finalCategories ? '[' + finalCategories.join(', ') + ']' : 'nenhuma'}`);
+      console.log(`Amenities: ${amenities || 'nenhuma'}`);
+      console.log('========================================');
+
       const searchParams = {
         query: query?.trim() || undefined,
-        categories: categories ? String(categories).split(',').filter(Boolean) : undefined,
+        categories: finalCategories,
+        amenities: amenityArray,
         minRating: minRating ? parseFloat(String(minRating)) : undefined,
         priceRange: priceRange ? String(priceRange) : undefined,
         openNow: openNow === 'true',
@@ -198,85 +223,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Advanced search endpoint with intelligent filtering
-  app.get("/api/businesses/search", async (req, res) => {
-    try {
-      const {
-        q,
-        categories,
-        subcategories,
-        minRating,
-        minReviews,
-        priceRange,
-        openNow,
-        hasPhotos,
-        verified,
-        superhost,
-        amenities,
-        sortBy = 'distance',
-        sortOrder = 'asc',
-        userId,
-        preferredOnly,
-        // Location filters
-        neighborhood,
-        city,
-        state,
-        latitude,
-        longitude,
-        radius = 10,
-        // Pagination
-        page = 1,
-        limit = 20
-      } = req.query;
-
-      // Parse array parameters
-      const categoryArray = categories ? (categories as string).split(',') : undefined;
-      const subcategoryArray = subcategories ? (subcategories as string).split(',') : undefined;
-      const amenityArray = amenities ? (amenities as string).split(',') : undefined;
-
-      // Handle category parameter - can be a single category slug
-      let finalCategories = categoryArray;
-      if (!finalCategories && req.query.category) {
-        finalCategories = [req.query.category as string];
-      }
-
-      const searchParams = {
-        query: q as string,
-        categories: finalCategories,
-        subcategories: subcategoryArray,
-        minRating: minRating ? parseFloat(minRating as string) : undefined,
-        minReviews: minReviews ? parseInt(minReviews as string) : undefined,
-        priceRange: priceRange as string,
-        openNow: openNow === 'true',
-        hasPhotos: hasPhotos === 'true',
-        verified: verified === 'true',
-        superhost: superhost === 'true',
-        amenities: amenityArray,
-        sortBy: sortBy as string,
-        sortOrder: sortOrder as string,
-        userId: userId ? parseInt(userId as string) : undefined,
-        preferredOnly: preferredOnly === 'true',
-        location: (neighborhood || city || state || latitude || longitude) ? {
-          neighborhood: neighborhood as string,
-          city: city as string || req.query.userCity as string,
-          state: state as string || req.query.userState as string,
-          latitude: latitude ? parseFloat(latitude as string) : undefined,
-          longitude: longitude ? parseFloat(longitude as string) : undefined,
-          radius: parseInt(radius as string),
-        } : undefined,
-        pagination: {
-          page: parseInt(page as string),
-          limit: Math.min(parseInt(limit as string), 50), // Max 50 results per page
-        }
-      };
-
-      const results = await storage.searchBusinessesAdvanced(searchParams);
-      res.json(results);
-    } catch (error) {
-      console.error("Error in advanced business search:", error);
-      res.status(500).json({ error: "Erro interno do servidor" });
-    }
-  });
+  // ROTA REMOVIDA - DUPLICADA COM A PRIMEIRA VERSÃO
 
   // Location suggestions endpoint
   app.get("/api/locations/suggestions", async (req, res) => {
