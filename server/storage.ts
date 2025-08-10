@@ -1849,17 +1849,32 @@ export class DatabaseStorage implements IStorage {
         );
       }
 
-      // Category filtering
+      // Category filtering - STRICT: only businesses in specified categories
       if (params.categories && params.categories.length > 0) {
+        console.log(`Aplicando filtro RIGOROSO de categoria: ${params.categories.join(', ')}`);
         const categoryIds = [];
         for (const categorySlug of params.categories) {
           const category = await this.getCategoryBySlug(categorySlug);
           if (category) {
             categoryIds.push(category.id);
+            console.log(`Categoria encontrada: ${category.name} (ID: ${category.id})`);
+          } else {
+            console.log(`Categoria não encontrada: ${categorySlug}`);
           }
         }
         if (categoryIds.length > 0) {
           query = query.where(sql`${businesses.categoryId} IN (${categoryIds.join(',')})`);
+          console.log(`Filtrando por category IDs: [${categoryIds.join(', ')}]`);
+        } else {
+          // Se nenhuma categoria válida foi encontrada, retornar resultados vazios
+          console.log(`Nenhuma categoria válida encontrada - retornando busca vazia`);
+          return {
+            businesses: [],
+            total: 0,
+            page: params.pagination?.page || 1,
+            limit: params.pagination?.limit || 20,
+            hasMore: false
+          };
         }
       }
 
@@ -1904,7 +1919,7 @@ export class DatabaseStorage implements IStorage {
       }));
 
       if (params.amenities && params.amenities.length > 0) {
-        console.log(`Aplicando filtro de amenidades: ${params.amenities.join(', ')}`);
+        console.log(`Aplicando filtro RIGOROSO de amenidades: ${params.amenities.join(', ')}`);
         const businessesWithAmenities = [];
         
         for (const business of filteredBusinesses) {
@@ -1914,22 +1929,35 @@ export class DatabaseStorage implements IStorage {
             .where(eq(businessAmenities.businessId, business.id));
           
           const businessAmenityNames = businessAmenitiesResult.map(a => a.name.toLowerCase());
+          console.log(`Negócio ${business.name} tem amenidades: [${businessAmenityNames.join(', ')}]`);
           
-          // Check if business has any of the requested amenities
-          const hasMatchingAmenity = params.amenities.some(amenity => 
-            businessAmenityNames.some(businessAmenity => 
-              businessAmenity.includes(amenity.toLowerCase()) || 
-              amenity.toLowerCase().includes(businessAmenity)
-            )
-          );
+          // STRICT matching: business must have ALL requested amenities or exact matches
+          const hasAllAmenities = params.amenities.every(requestedAmenity => {
+            const found = businessAmenityNames.some(businessAmenity => {
+              const match = businessAmenity.includes(requestedAmenity.toLowerCase()) || 
+                           requestedAmenity.toLowerCase().includes(businessAmenity) ||
+                           businessAmenity === requestedAmenity.toLowerCase();
+              if (match) {
+                console.log(`✅ Match encontrado: "${requestedAmenity}" ↔ "${businessAmenity}"`);
+              }
+              return match;
+            });
+            if (!found) {
+              console.log(`❌ Amenidade "${requestedAmenity}" NÃO encontrada no negócio ${business.name}`);
+            }
+            return found;
+          });
           
-          if (hasMatchingAmenity) {
+          if (hasAllAmenities) {
             businessesWithAmenities.push(business);
+            console.log(`✅ Negócio ${business.name} atende a TODAS as amenidades solicitadas`);
+          } else {
+            console.log(`❌ Negócio ${business.name} NÃO atende a todas as amenidades solicitadas`);
           }
         }
         
         filteredBusinesses = businessesWithAmenities;
-        console.log(`Após filtro de amenidades: ${filteredBusinesses.length} negócios`);
+        console.log(`Após filtro RIGOROSO de amenidades: ${filteredBusinesses.length} negócios`);
       }
 
       // Geographic filtering will be applied after amenities filtering
