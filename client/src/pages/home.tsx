@@ -180,9 +180,7 @@ export default function Home() {
     });
   }, []);
 
-  // Add real-time location input interface
-  const [showLocationInput, setShowLocationInput] = useState(false);
-  const [tempLocationData, setTempLocationData] = useState(userLocationData);
+
 
   return (
     <div className="min-h-screen bg-miun-black text-white pb-16 md:pb-0">
@@ -204,69 +202,9 @@ export default function Home() {
             userLocation={userLocationData}
           />
           
-          {/* Botão para configurar localização em tempo real */}
-          <div className="mt-4">
-            <button
-              onClick={() => setShowLocationInput(!showLocationInput)}
-              className="px-4 py-2 bg-gradient-to-r from-orange-500 to-pink-500 text-white rounded-lg font-medium hover:from-orange-600 hover:to-pink-600 transition-all duration-200"
-            >
-              {showLocationInput ? 'Ocultar' : 'Configurar Localização'}
-            </button>
-          </div>
 
-          {/* Interface de entrada de localização simplificada */}
-          {showLocationInput && (
-            <div className="mt-6 bg-miun-card/50 backdrop-blur-xl rounded-2xl p-6 border border-miun-border/30">
-              <h4 className="text-lg font-semibold text-white mb-4">Configure sua localização (Bairro, Cidade, Estado):</h4>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <input
-                  type="text"
-                  placeholder="Bairro (ex: Ilha do Governador)"
-                  value={tempLocationData.neighborhood || ''}
-                  onChange={(e) => setTempLocationData(prev => ({ ...prev, neighborhood: e.target.value }))}
-                  className="px-4 py-2 bg-miun-card border border-miun-border rounded-lg text-white placeholder-miun-text-secondary focus:border-orange-500 focus:outline-none"
-                />
-                <input
-                  type="text"
-                  placeholder="Cidade (ex: Rio de Janeiro)"
-                  value={tempLocationData.city || ''}
-                  onChange={(e) => setTempLocationData(prev => ({ ...prev, city: e.target.value }))}
-                  className="px-4 py-2 bg-miun-card border border-miun-border rounded-lg text-white placeholder-miun-text-secondary focus:border-orange-500 focus:outline-none"
-                />
-                <input
-                  type="text"
-                  placeholder="Estado (ex: Rio de Janeiro)"
-                  value={tempLocationData.state || ''}
-                  onChange={(e) => setTempLocationData(prev => ({ ...prev, state: e.target.value }))}
-                  className="px-4 py-2 bg-miun-card border border-miun-border rounded-lg text-white placeholder-miun-text-secondary focus:border-orange-500 focus:outline-none"
-                />
-              </div>
-              <div className="mt-3 text-sm text-miun-text-secondary">
-                Formato correto: "Ilha do Governador, Rio de Janeiro, Rio de Janeiro"
-              </div>
-              <div className="flex gap-3 mt-4">
-                <button
-                  onClick={() => {
-                    setUserLocationData(tempLocationData);
-                    setShowLocationInput(false);
-                  }}
-                  className="px-6 py-2 bg-gradient-to-r from-green-500 to-emerald-500 text-white rounded-lg font-medium hover:from-green-600 hover:to-emerald-600 transition-all duration-200"
-                >
-                  Buscar Negócios Próximos
-                </button>
-                <button
-                  onClick={() => {
-                    setUserLocationData({});
-                    setTempLocationData({});
-                    setShowLocationInput(false);
-                  }}
-                  className="px-6 py-2 bg-miun-card border border-miun-border text-miun-text-secondary rounded-lg font-medium hover:bg-miun-border/50 transition-all duration-200"
-                >
-                  Limpar
-                </button>
-              </div>
-            </div>
-          )}
+
+
         </div>
       </section>
 
@@ -278,15 +216,7 @@ export default function Home() {
               <h3 className="text-3xl font-bold gradient-text mb-2">Melhores Experiências</h3>
               <p className="text-miun-text-secondary">Negócios com as melhores avaliações da região</p>
             </div>
-            <button 
-              onClick={() => setLocation('/app/search')}
-              className="text-orange-500 hover:text-orange-400 font-medium text-sm transition-all duration-200 hover:underline flex items-center gap-1"
-            >
-              Ver todos
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-              </svg>
-            </button>
+
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
