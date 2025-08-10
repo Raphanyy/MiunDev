@@ -1896,12 +1896,43 @@ export class DatabaseStorage implements IStorage {
       // Execute query
       const results = await query;
       console.log(`Encontrados ${results.length} negócios na busca base`);
-
-      // Apply precise geographic filtering if location is provided
+      
+      // Apply amenities filtering (post-query since amenities are in separate table)
       let filteredBusinesses = results.map(r => ({
         ...r.business,
         categoryName: r.category?.name || null,
       }));
+
+      if (params.amenities && params.amenities.length > 0) {
+        console.log(`Aplicando filtro de amenidades: ${params.amenities.join(', ')}`);
+        const businessesWithAmenities = [];
+        
+        for (const business of filteredBusinesses) {
+          // Get business amenities
+          const businessAmenitiesResult = await db.select()
+            .from(businessAmenities)
+            .where(eq(businessAmenities.businessId, business.id));
+          
+          const businessAmenityNames = businessAmenitiesResult.map(a => a.name.toLowerCase());
+          
+          // Check if business has any of the requested amenities
+          const hasMatchingAmenity = params.amenities.some(amenity => 
+            businessAmenityNames.some(businessAmenity => 
+              businessAmenity.includes(amenity.toLowerCase()) || 
+              amenity.toLowerCase().includes(businessAmenity)
+            )
+          );
+          
+          if (hasMatchingAmenity) {
+            businessesWithAmenities.push(business);
+          }
+        }
+        
+        filteredBusinesses = businessesWithAmenities;
+        console.log(`Após filtro de amenidades: ${filteredBusinesses.length} negócios`);
+      }
+
+      // Geographic filtering will be applied after amenities filtering
 
       if (params.location && (params.location.latitude || params.location.city)) {
         const userLoc = {
@@ -1951,9 +1982,7 @@ export class DatabaseStorage implements IStorage {
       }
 
       // Location-based proximity scoring
-      let businessesWithScore = results.map(row => {
-        const business = row.business;
-        const category = row.category;
+      let businessesWithScore = filteredBusinesses.map(business => {
         let proximityScore = 0;
         let distance = null;
 
@@ -2000,7 +2029,6 @@ export class DatabaseStorage implements IStorage {
 
         return {
           ...business,
-          categoryName: category?.name || null,
           proximityScore,
           distance,
           isFavorited: false, // Will be populated if userId provided

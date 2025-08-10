@@ -96,8 +96,25 @@ export function AdvancedSearchBar({ onResults, onLoading, userLocation }: Advanc
     try {
       const params = new URLSearchParams();
       
-      // Add main query
+      // Smart detection and automatic filtering
       if (searchQuery.trim()) {
+        const { category, city, amenity } = detectSearchType(searchQuery);
+        
+        // Auto-apply detected filters if not manually set
+        if (category && !currentFilters.category) {
+          setFilters(prev => ({ ...prev, category: category.slug }));
+          currentFilters.category = category.slug;
+        }
+        if (city && !currentFilters.city) {
+          setFilters(prev => ({ ...prev, city: city }));
+          currentFilters.city = city;
+        }
+        if (amenity && !currentFilters.amenities?.includes(amenity)) {
+          const newAmenities = [...(currentFilters.amenities || []), amenity];
+          setFilters(prev => ({ ...prev, amenities: newAmenities }));
+          currentFilters.amenities = newAmenities;
+        }
+        
         params.append('q', searchQuery);
       }
       
