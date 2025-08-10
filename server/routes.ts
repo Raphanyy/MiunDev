@@ -42,6 +42,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Listar cidades disponíveis para busca
+  app.get("/api/businesses/cities", async (req, res) => {
+    try {
+      const cities = await storage.getBusinessCities();
+      res.json(cities);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch cities" });
+    }
+  });
+
   // Real-time business search with precise location filtering
   app.get("/api/businesses/search", async (req, res) => {
     try {

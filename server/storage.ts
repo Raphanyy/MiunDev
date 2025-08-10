@@ -152,6 +152,9 @@ export interface IStorage {
     totalCities: number;
   }>;
 
+  // Business Cities
+  getBusinessCities(): Promise<string[]>;
+
   // Business Users
   getBusinessUser(id: number): Promise<BusinessUser | undefined>;
   getBusinessUserByEmail(email: string): Promise<BusinessUser | undefined>;
@@ -427,6 +430,12 @@ export class MemStorage implements IStorage {
       averageRating,
       totalCities,
     };
+  }
+
+  async getBusinessCities(): Promise<string[]> {
+    const businesses = Array.from(this.businesses.values());
+    const cities = new Set(businesses.map(b => b.city).filter(Boolean));
+    return Array.from(cities).sort();
   }
 
   // User Categories methods
@@ -940,6 +949,16 @@ export class DatabaseStorage implements IStorage {
       averageRating: Number(avgRating.avg) || 0,
       totalCities: Number(cityCount.count) || 0,
     };
+  }
+
+  async getBusinessCities(): Promise<string[]> {
+    const result = await db
+      .select({ city: businesses.city })
+      .from(businesses)
+      .where(isNotNull(businesses.city))
+      .groupBy(businesses.city);
+    
+    return result.map(row => row.city).filter(Boolean).sort();
   }
 
   // Business Users

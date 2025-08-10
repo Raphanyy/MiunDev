@@ -7,10 +7,11 @@ import {
   Bed,
   Heart,
   Wrench,
+  X,
 } from 'lucide-react';
 import { Navbar } from '@/components/navbar';
 import { BottomNavigation } from '@/components/bottom-navigation';
-import { SearchBar } from '@/components/search-bar';
+import { AdvancedSearchBar } from '@/components/advanced-search-bar';
 import { CategoryCard } from '@/components/category-card';
 import { BusinessCard } from '@/components/business-card';
 import { SubcategoryModal } from '@/components/subcategory-modal';
@@ -36,6 +37,9 @@ export default function Home() {
     isOpen: boolean;
     category: Category | null;
   }>({ isOpen: false, category: null });
+  const [searchResults, setSearchResults] = useState<Business[]>([]);
+  const [isSearching, setIsSearching] = useState(false);
+  const [showSearchResults, setShowSearchResults] = useState(false);
 
   // Fetch categories
   const { data: categories = [] } = useQuery<Category[]>({
@@ -120,8 +124,13 @@ export default function Home() {
     queryKey: ['/api/stats'],
   });
 
-  const handleSearch = (query: string) => {
-    setLocation(`/app/search?q=${encodeURIComponent(query)}`);
+  const handleSearchResults = (results: Business[]) => {
+    setSearchResults(results);
+    setShowSearchResults(results.length > 0);
+  };
+  
+  const handleSearchLoading = (loading: boolean) => {
+    setIsSearching(loading);
   };
 
   const handleCategoryClick = (categorySlug: string) => {
@@ -180,12 +189,10 @@ export default function Home() {
             Encontre restaurantes, lazer, serviços e muito mais. Tudo em um só lugar, próximo de você.
           </p>
 
-          <SearchBar
-            onSearch={handleSearch}
-            location={userLocationData.city && userLocationData.state ? 
-              `${userLocationData.neighborhood || userLocationData.city}, ${userLocationData.state}` : 
-              'São Paulo, SP'}
-            onLocationChange={getCurrentLocation}
+          <AdvancedSearchBar
+            onResults={handleSearchResults}
+            onLoading={handleSearchLoading}
+            userLocation={userLocationData}
           />
           
           {/* Botão para configurar localização em tempo real */}
@@ -285,6 +292,57 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {/* Search Results Section */}
+      {showSearchResults && (
+        <section className="py-12 px-4 sm:px-6 lg:px-8">
+          <div className="max-w-7xl mx-auto">
+            <div className="flex justify-between items-center mb-8">
+              <h3 className="text-2xl font-bold">
+                Resultados da busca 
+                <span className="text-orange-500">({searchResults.length})</span>
+              </h3>
+              <button
+                onClick={() => setShowSearchResults(false)}
+                className="text-miun-text-secondary hover:text-white transition-colors"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {isSearching ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {[...Array(6)].map((_, i) => (
+                  <div key={i} className="bg-miun-card rounded-2xl p-6 animate-pulse">
+                    <div className="aspect-[4/3] bg-miun-dark rounded-xl mb-4"></div>
+                    <div className="h-4 bg-miun-dark rounded mb-2"></div>
+                    <div className="h-3 bg-miun-dark rounded w-3/4"></div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {searchResults.map((business) => (
+                  <BusinessCard
+                    key={business.id}
+                    business={business}
+                    onClick={() => handleBusinessClick(business.id)}
+                    onToggleFavorite={() => handleToggleFavorite(business.id)}
+                  />
+                ))}
+              </div>
+            )}
+
+            {!isSearching && searchResults.length === 0 && (
+              <div className="text-center py-12">
+                <p className="text-miun-text-secondary">
+                  Nenhum resultado encontrado para sua busca.
+                </p>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
 
       {/* Categories Section */}
       <section className="py-12 px-4 sm:px-6 lg:px-8">
