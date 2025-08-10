@@ -13,8 +13,7 @@ import BusinessDashboard from "./pages/business-dashboard";
 import Login from "./pages/login";
 import Register from "./pages/register";
 import Home from "./pages/home";
-import Search from "./pages/search";
-import SmartSearch from "./pages/smart-search";
+
 import Favorites from "./pages/favorites";
 import Profile from "./pages/profile";
 import ProfileAdvanced from "./pages/profile-advanced";
@@ -42,11 +41,7 @@ function Router() {
           <Home />
         </ProtectedRoute>
       </Route>
-      <Route path="/app/search">
-        <ProtectedRoute>
-          <SmartSearch />
-        </ProtectedRoute>
-      </Route>
+
       <Route path="/app/favorites">
         <ProtectedRoute>
           <Favorites />

@@ -141,12 +141,14 @@ export default function Home() {
   };
 
   const handleCategoryClick = (categorySlug: string) => {
-    // Navigate directly to search with category filter
-    setLocation(`/app/search?category=${categorySlug}`);
+    // Search functionality now integrated on this page - filter by category
+    setSelectedCategory(categorySlug);
+    setShowSearchResults(true);
   };
 
   const handleSubcategorySelect = (subcategory: Subcategory) => {
-    setLocation(`/app/search?subcategory=${subcategory.slug}`);
+    // Search functionality now integrated on this page
+    console.log('Subcategory selected:', subcategory.slug);
   };
 
   const handleBusinessClick = (businessId: number) => {
@@ -356,15 +358,7 @@ export default function Home() {
         <div className="max-w-7xl mx-auto">
           <div className="flex justify-between items-center mb-8">
             <h3 className="text-2xl font-bold">Explore por categoria</h3>
-            <button
-              onClick={() => setLocation('/app/search')}
-              className="text-orange-500 hover:text-orange-400 font-medium text-sm transition-all duration-200 hover:underline flex items-center gap-1"
-            >
-              Ver todas
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-              </svg>
-            </button>
+
           </div>
 
           <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
@@ -393,15 +387,6 @@ export default function Home() {
               <h3 className="text-3xl font-bold gradient-text mb-2">Principais Destaques</h3>
               <p className="text-miun-text-secondary">Negócios em destaque na sua região</p>
             </div>
-            <button 
-              onClick={() => setLocation('/app/search')}
-              className="text-orange-500 hover:text-orange-400 font-medium text-sm transition-all duration-200 hover:underline flex items-center gap-1"
-            >
-              Ver todos
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-              </svg>
-            </button>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -655,15 +640,6 @@ export default function Home() {
                   Negócios próximos à sua localização • {nearbyBusinesses.length} encontrados
                 </p>
               </div>
-              <button 
-                onClick={() => setLocation('/app/search')}
-                className="text-orange-500 hover:text-orange-400 font-medium text-sm transition-all duration-200 hover:underline flex items-center gap-1"
-              >
-                Ver todos
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                </svg>
-              </button>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">

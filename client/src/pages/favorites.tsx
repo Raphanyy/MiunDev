@@ -89,7 +89,7 @@ export default function Favorites() {
                 Explore estabelecimentos e adicione-os aos seus favoritos para encontrá-los facilmente depois.
               </p>
               <Button
-                onClick={() => setLocation('/app/search')}
+                onClick={() => setLocation('/app')}
                 className="gradient-bg text-white hover:opacity-90"
               >
                 Descobrir estabelecimentos

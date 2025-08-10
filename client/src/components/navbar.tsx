@@ -25,11 +25,7 @@ export function Navbar() {
             }`}>
               Início
             </Link>
-            <Link href="/app/search" className={`transition-colors ${
-              location === '/app/search' ? 'text-white' : 'text-miun-text-secondary hover:text-orange-500'
-            }`}>
-              Buscar
-            </Link>
+
             <Link href="/app/favorites" className={`transition-colors ${
               location === '/app/favorites' ? 'text-white' : 'text-miun-text-secondary hover:text-orange-500'
             }`}>

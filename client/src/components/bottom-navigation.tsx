@@ -10,7 +10,6 @@ export function BottomNavigation() {
 
   const navItems = [
     { href: '/app', icon: Home, label: 'Início' },
-    { href: '/app/search', icon: Search, label: 'Buscar' },
     { href: '/app/favorites', icon: Heart, label: 'Favoritos' },
     { href: '/app/profile', icon: User, label: 'Perfil' },
   ];
