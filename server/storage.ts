@@ -2177,7 +2177,7 @@ export class DatabaseStorage implements IStorage {
       'wifi': ['wifigratuito', 'wifilivre', 'internetgratuita', 'internet'],
       
       // Pet friendly variations
-      'petfriendly': ['aceitaanimais', 'animaisdemestimacao', 'pets', 'aceitapet'],
+      'petfriendly': ['aceitaanimais', 'animaisdemestimacao', 'pets', 'aceitapet', 'pet', 'animal'],
       'aceitaanimais': ['petfriendly', 'animaisdemestimacao', 'pets', 'aceitapet'],
       
       // Accessibility variations
@@ -2191,6 +2191,7 @@ export class DatabaseStorage implements IStorage {
       // Air conditioning variations
       'arcondicionado': ['climatizado', 'refrigerado', 'ac', 'clima'],
       'climatizado': ['arcondicionado', 'refrigerado', 'ac', 'clima'],
+      'ambienteclimatizado': ['climatizado', 'arcondicionado', 'refrigerado'],
       
       // Delivery variations
       'delivery': ['entrega', 'tele', 'delivey', 'entregadomicilio'],
@@ -2207,6 +2208,26 @@ export class DatabaseStorage implements IStorage {
       // Smoking area variations
       'areafumante': ['fumante', 'cigarro', 'fumar', 'tabaco'],
       'fumante': ['areafumante', 'cigarro', 'fumar', 'tabaco'],
+      
+      // Music variations
+      'musicaaovivo': ['musica', 'show', 'aovivo', 'apresentacao'],
+      'musica': ['musicaaovivo', 'show', 'aovivo', 'apresentacao'],
+      
+      // External area variations
+      'areaexterna': ['externa', 'terraco', 'jardim', 'quintal'],
+      'externa': ['areaexterna', 'terraco', 'jardim', 'quintal'],
+      
+      // VIP area variations
+      'areavip': ['vip', 'premium', 'exclusiva'],
+      'vip': ['areavip', 'premium', 'exclusiva'],
+      
+      // Bathroom variations
+      'banheiro': ['toalete', 'sanitario', 'wc'],
+      'toalete': ['banheiro', 'sanitario', 'wc'],
+      
+      // Playground variations
+      'playground': ['brinquedos', 'parquinho', 'kids', 'criancas'],
+      'brinquedos': ['playground', 'parquinho', 'kids', 'criancas'],
     };
 
     // Check if amenity1 maps to amenity2 as synonym

@@ -26,36 +26,48 @@ interface AdvancedSearchBarProps {
   };
 }
 
-// Amenities that actually exist in the backend database
+// All 16 amenities available in the system (based on the image provided)
 const commonAmenities = [
   'Wi-Fi gratuito',
-  'Acessibilidade', 
+  'Ar condicionado', 
+  'Estacionamento',
+  'Acessibilidade',
+  'Pet friendly',
+  'Delivery',
   'Cartão de crédito',
+  'Ambiente climatizado',
+  'Música ao vivo',
   'TV',
+  'Banheiro',
+  'Área externa',
   'Área fumante',
+  'Playground',
+  'Área VIP',
   'Serviço de mesa'
 ];
 
 // Additional searchable terms that map to existing amenities via synonyms
 const searchableAmenities = [
-  // Existing amenities (exact names from database)
-  'Wi-Fi gratuito',
-  'Acessibilidade', 
-  'Cartão de crédito',
-  'TV',
-  'Área fumante',
-  'Serviço de mesa',
+  // All existing amenities (exact names from database)
+  ...commonAmenities,
   
   // Common search terms that map to existing amenities
   'Wi-Fi',
   'Internet',
   'Aceita Cartão',
   'Cartão',
-  'Crédito', 
+  'Crédito',
+  'Climatizado',
+  'Ar condicionado',
   'Televisão',
   'Fumante',
   'Garçom',
-  'Atendimento'
+  'Atendimento',
+  'Animais',
+  'Pets',
+  'Mesa',
+  'Música',
+  'Show'
 ];
 
 export function AdvancedSearchBar({ onResults, onLoading, userLocation }: AdvancedSearchBarProps) {
@@ -108,15 +120,55 @@ export function AdvancedSearchBar({ onResults, onLoading, userLocation }: Advanc
     // Map synonym to actual database amenity
     const getActualAmenity = (searchTerm: string): string | null => {
       const synonymMap: Record<string, string> = {
+        // Wi-Fi variations
         'wi-fi': 'Wi-Fi gratuito',
         'internet': 'Wi-Fi gratuito',
+        'wifi': 'Wi-Fi gratuito',
+        
+        // Payment variations  
         'aceita cartão': 'Cartão de crédito',
         'cartão': 'Cartão de crédito',
         'crédito': 'Cartão de crédito',
+        'aceita cartao': 'Cartão de crédito',
+        
+        // Climate variations
+        'ar condicionado': 'Ar condicionado',
+        'climatizado': 'Ambiente climatizado',
+        'clima': 'Ambiente climatizado',
+        
+        // TV variations
         'televisão': 'TV',
+        'televisao': 'TV',
+        
+        // Smoking variations
         'fumante': 'Área fumante',
+        'fumar': 'Área fumante',
+        
+        // Service variations
         'garçom': 'Serviço de mesa',
-        'atendimento': 'Serviço de mesa'
+        'atendimento': 'Serviço de mesa',
+        'mesa': 'Serviço de mesa',
+        
+        // Pet variations
+        'pet': 'Pet friendly',
+        'animais': 'Pet friendly',
+        'pets': 'Pet friendly',
+        'animal': 'Pet friendly',
+        
+        // Parking variations
+        'vaga': 'Estacionamento',
+        'parking': 'Estacionamento',
+        
+        // Music variations
+        'musica': 'Música ao vivo',
+        'música': 'Música ao vivo',
+        'show': 'Música ao vivo',
+        'ao vivo': 'Música ao vivo',
+        
+        // External area variations
+        'externa': 'Área externa',
+        'terraço': 'Área externa',
+        'jardim': 'Área externa'
       };
       
       // Check if it's a direct synonym
