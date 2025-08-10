@@ -256,14 +256,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         sortOrder: sortOrder as string,
         userId: userId ? parseInt(userId as string) : undefined,
         preferredOnly: preferredOnly === 'true',
-        location: {
+        location: (neighborhood || city || state || latitude || longitude) ? {
           neighborhood: neighborhood as string,
-          city: city as string,
-          state: state as string,
+          city: city as string || req.query.userCity as string,
+          state: state as string || req.query.userState as string,
           latitude: latitude ? parseFloat(latitude as string) : undefined,
           longitude: longitude ? parseFloat(longitude as string) : undefined,
           radius: parseInt(radius as string),
-        },
+        } : undefined,
         pagination: {
           page: parseInt(page as string),
           limit: Math.min(parseInt(limit as string), 50), // Max 50 results per page

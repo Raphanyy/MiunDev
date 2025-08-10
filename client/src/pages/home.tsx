@@ -133,6 +133,13 @@ export default function Home() {
     setIsSearching(loading);
   };
 
+  // Reset search results when user interacts with categories
+  const handleCategoryClickWithReset = (categorySlug: string) => {
+    setShowSearchResults(false);
+    setSearchResults([]);
+    handleCategoryClick(categorySlug);
+  };
+
   const handleCategoryClick = (categorySlug: string) => {
     // Navigate directly to search with category filter
     setLocation(`/app/search?category=${categorySlug}`);
@@ -370,7 +377,7 @@ export default function Home() {
                   icon={IconComponent}
                   businessCount={category.businessCount || 0}
                   isActive={selectedCategory === category.slug}
-                  onClick={() => handleCategoryClick(category.slug)}
+                  onClick={() => handleCategoryClickWithReset(category.slug)}
                 />
               );
             })}

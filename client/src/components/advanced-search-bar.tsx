@@ -7,7 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { useDebounce } from '@/hooks/use-debounce';
+import { useDebounce } from '../hooks/use-debounce';
 import type { Business, Category } from '@shared/schema';
 
 interface SearchFilters {
@@ -64,7 +64,7 @@ export function AdvancedSearchBar({ onResults, onLoading, userLocation }: Advanc
     },
   });
 
-  // Smart detection of search type
+  // Smart detection of search type - memoized for performance
   const detectSearchType = useCallback((searchQuery: string) => {
     const query = searchQuery.toLowerCase().trim();
     
@@ -84,7 +84,7 @@ export function AdvancedSearchBar({ onResults, onLoading, userLocation }: Advanc
   }, [categories, cities]);
 
   // Perform search
-  const performSearch = useCallback(async (searchQuery: string, currentFilters: SearchFilters) => {
+  const performSearch = async (searchQuery: string, currentFilters: SearchFilters) => {
     if (!searchQuery.trim() && Object.keys(currentFilters).length === 0) {
       setSearchResults([]);
       onResults([]);
@@ -98,23 +98,6 @@ export function AdvancedSearchBar({ onResults, onLoading, userLocation }: Advanc
       
       // Add main query
       if (searchQuery.trim()) {
-        // Smart detection for multiple terms
-        const terms = searchQuery.split(' ').filter(term => term.length > 2);
-        
-        for (const term of terms) {
-          const { category, city, amenity } = detectSearchType(term);
-          
-          if (category && !currentFilters.category) {
-            currentFilters.category = category.slug;
-          }
-          if (city && !currentFilters.city) {
-            currentFilters.city = city;
-          }
-          if (amenity && !currentFilters.amenities?.includes(amenity)) {
-            currentFilters.amenities = [...(currentFilters.amenities || []), amenity];
-          }
-        }
-        
         params.append('q', searchQuery);
       }
       
@@ -126,6 +109,7 @@ export function AdvancedSearchBar({ onResults, onLoading, userLocation }: Advanc
       }
       
       // Add user location for proximity
+      if (userLocation?.neighborhood) params.append('neighborhood', userLocation.neighborhood);
       if (userLocation?.city) params.append('userCity', userLocation.city);
       if (userLocation?.state) params.append('userState', userLocation.state);
       
@@ -155,12 +139,21 @@ export function AdvancedSearchBar({ onResults, onLoading, userLocation }: Advanc
     } finally {
       onLoading(false);
     }
-  }, [detectSearchType, onResults, onLoading, userLocation]);
+  };
 
-  // Effect for real-time search
+  // Effect for real-time search - only trigger when query or filters change
   useEffect(() => {
-    performSearch(debouncedQuery, filters);
-  }, [debouncedQuery, filters, performSearch]);
+    const searchQuery = debouncedQuery?.trim() || '';
+    const hasFilters = Object.keys(filters).length > 0;
+    
+    if (searchQuery || hasFilters) {
+      performSearch(searchQuery, filters);
+    } else {
+      // Clear results when no query and no filters
+      setSearchResults([]);
+      onResults([]);
+    }
+  }, [debouncedQuery, filters]);
 
   const updateFilter = (key: keyof SearchFilters, value: any) => {
     setFilters(prev => ({ ...prev, [key]: value }));
