@@ -684,7 +684,18 @@ export default function BusinessDetails() {
                     )}
                     
                     {business.instagram && (
-                      <div className="flex items-center gap-3">
+                      <div 
+                        className="flex items-center gap-3 cursor-pointer hover:text-orange-400 transition-colors"
+                        onClick={() => {
+                          if (!business.instagram) return;
+                          const instagramUrl = business.instagram.startsWith('@') 
+                            ? `https://instagram.com/${business.instagram.substring(1)}`
+                            : business.instagram.startsWith('http') 
+                            ? business.instagram
+                            : `https://instagram.com/${business.instagram}`;
+                          window.open(instagramUrl, '_blank');
+                        }}
+                      >
                         <Instagram className="w-4 h-4 text-orange-400" />
                         <span className="text-miun-text-secondary">Instagram</span>
                       </div>

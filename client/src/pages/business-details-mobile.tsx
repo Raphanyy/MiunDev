@@ -776,11 +776,24 @@ export default function BusinessDetailsMobile() {
                     <Instagram className="w-5 h-5 text-orange-400" />
                   </div>
                   <div>
-                    <p className="text-white font-medium">Eventos</p>
+                    <p className="text-white font-medium">Instagram</p>
                     <p className="text-miun-text-secondary text-sm">Ver no Instagram</p>
                   </div>
                 </div>
-                <Button size="sm" variant="outline" className="border-miun-border text-white hover:bg-miun-card/50">
+                <Button 
+                  size="sm" 
+                  variant="outline" 
+                  className="border-miun-border text-white hover:bg-miun-card/50"
+                  onClick={() => {
+                    if (!business.instagram) return;
+                    const instagramUrl = business.instagram.startsWith('@') 
+                      ? `https://instagram.com/${business.instagram.substring(1)}`
+                      : business.instagram.startsWith('http') 
+                      ? business.instagram
+                      : `https://instagram.com/${business.instagram}`;
+                    window.open(instagramUrl, '_blank');
+                  }}
+                >
                   Ver
                 </Button>
               </div>
