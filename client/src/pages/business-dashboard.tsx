@@ -491,6 +491,17 @@ export default function BusinessDashboard() {
         // Details
         apiRequest('PUT', '/api/business/dashboard/details', businessDetails),
         
+        // Amenities
+        apiRequest('PUT', '/api/business/dashboard/amenities', { amenities: businessAmenities }),
+        
+        // Business Policies
+        apiRequest('PUT', '/api/business/dashboard/policies', { policies: businessPolicies }),
+        
+        // Business FAQs
+        businessFaqs.length > 0 ?
+          apiRequest('PUT', '/api/business/dashboard/faq', { faqs: businessFaqs }) :
+          Promise.resolve(new Response('{}', { status: 200 })),
+        
         // Photos
         businessPhotos.length > 0 ? 
           apiRequest('PUT', '/api/business/dashboard/photos', { photos: businessPhotos }) :
@@ -503,6 +514,9 @@ export default function BusinessDashboard() {
       // Invalidate all related queries
       queryClient.invalidateQueries({ queryKey: ['/api/business/dashboard/business'] });
       queryClient.invalidateQueries({ queryKey: ['/api/business/dashboard/categories'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/business/dashboard/amenities'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/business/dashboard/policies'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/business/dashboard/faq'] });
       queryClient.invalidateQueries({ queryKey: ['/api/business/dashboard/profile-status'] });
       queryClient.invalidateQueries({ queryKey: ['/api/business/metrics'] });
       

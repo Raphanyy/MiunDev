@@ -502,18 +502,25 @@ router.put('/dashboard/amenities', authenticateBusinessUser, async (req: Authent
     const businessUserId = req.businessUser!.userId;
     const { amenities } = req.body;
     
+    console.log('=== SALVANDO AMENIDADES ===');
+    console.log('User ID:', businessUserId);
+    console.log('Amenidades recebidas:', amenities);
+    console.log('Tipo:', typeof amenities, 'Array?', Array.isArray(amenities));
+    
     if (!Array.isArray(amenities)) {
       return res.status(400).json({ message: 'Amenidades devem ser um array' });
     }
     
     await storage.updateBusinessAmenities(businessUserId, amenities);
     
+    console.log('✅ Amenidades salvas com sucesso!');
+    
     res.json({
       success: true,
       message: 'Amenidades atualizadas com sucesso!'
     });
   } catch (error) {
-    console.error('Update amenities error:', error);
+    console.error('❌ Erro ao salvar amenidades:', error);
     res.status(500).json({ message: 'Erro interno do servidor' });
   }
 });
