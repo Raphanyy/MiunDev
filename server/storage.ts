@@ -2035,9 +2035,13 @@ export class DatabaseStorage implements IStorage {
         };
       });
 
-      // Filter by location proximity if location provided
-      if (params.location) {
+      // Filter by location proximity if location provided and in strict mode
+      if (params.location && params.strictLocation) {
         businessesWithScore = businessesWithScore.filter(b => b.proximityScore > 0);
+        console.log(`Modo estrito ativado: ${businessesWithScore.length} negócios após filtro de proximidade`);
+      } else if (params.location) {
+        // In non-strict mode, show all businesses but prioritize those with higher proximity scores
+        console.log(`Modo flexível: mantendo todos os ${businessesWithScore.length} negócios, priorizando por proximidade`);
       }
 
       // Add favorite status if user provided
