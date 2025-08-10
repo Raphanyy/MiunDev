@@ -1496,22 +1496,40 @@ export class DatabaseStorage implements IStorage {
   // Extended Business Data Methods
   async updateBusinessPolicies(businessId: number, policies: any): Promise<void> {
     try {
+      console.log(`=== STORAGE: Updating policies for business ${businessId} ===`);
+      console.log('Políticas recebidas no storage:', policies);
+      console.log('Tipo:', typeof policies, 'É objeto:', typeof policies === 'object' && policies !== null);
+      
       // Delete existing policies
       await db.delete(businessPolicies).where(eq(businessPolicies.businessId, businessId));
+      console.log('✅ Políticas antigas removidas');
       
-      // Insert new policies if provided
-      if (policies && Object.keys(policies).length > 0) {
-        await db.insert(businessPolicies).values({
-          businessId,
-          agePolicy: policies.agePolicy || null,
-          cancellationPolicy: policies.cancellationPolicy || null,
-          houseRules: policies.houseRules || null,
-          safetyPolicy: policies.safetyPolicy || null,
-        });
+      // Insert new policies if provided and not empty
+      if (policies && typeof policies === 'object' && Object.keys(policies).length > 0) {
+        const hasValidPolicy = policies.agePolicy || policies.cancellationPolicy || policies.houseRules || policies.safetyPolicy;
+        
+        if (hasValidPolicy) {
+          const policyData = {
+            businessId,
+            agePolicy: policies.agePolicy || null,
+            cancellationPolicy: policies.cancellationPolicy || null,
+            houseRules: policies.houseRules || null,
+            safetyPolicy: policies.safetyPolicy || null,
+          };
+          
+          console.log('Dados das políticas a serem inseridos:', policyData);
+          await db.insert(businessPolicies).values(policyData);
+          console.log('✅ Novas políticas inseridas');
+        } else {
+          console.log('⚠️ Nenhuma política válida encontrada, não inserindo dados vazios');
+        }
+      } else {
+        console.log('⚠️ Políticas vazias ou inválidas, pulando inserção');
       }
-      console.log(`Business policies updated for business ${businessId}`);
+      
+      console.log(`✅ Business policies updated for business ${businessId}`);
     } catch (error) {
-      console.error('Error updating business policies:', error);
+      console.error('❌ Error updating business policies:', error);
       throw error;
     }
   }

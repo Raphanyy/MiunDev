@@ -534,7 +534,12 @@ router.put('/dashboard/amenities', authenticateBusinessUser, async (req: Authent
 router.put('/dashboard/policies', authenticateBusinessUser, async (req: AuthenticatedBusinessRequest, res) => {
   try {
     const businessUserId = req.businessUser!.userId;
-    const policies = req.body;
+    const { policies } = req.body;
+    
+    console.log('=== SALVANDO POLÍTICAS ===');
+    console.log('User ID:', businessUserId);
+    console.log('Políticas recebidas:', policies);
+    console.log('Tipo do objeto:', typeof policies, 'Keys:', Object.keys(policies || {}));
     
     const business = await storage.getBusinessByOwnerId(businessUserId);
     if (!business) {
@@ -543,12 +548,14 @@ router.put('/dashboard/policies', authenticateBusinessUser, async (req: Authenti
     
     await storage.updateBusinessPolicies(business.id, policies);
     
+    console.log('✅ Políticas salvas com sucesso!');
+    
     res.json({ 
       success: true, 
       message: 'Políticas atualizadas com sucesso!'
     });
   } catch (error) {
-    console.error('Update policies error:', error);
+    console.error('❌ Erro ao salvar políticas:', error);
     res.status(500).json({ message: 'Erro interno do servidor' });
   }
 });
