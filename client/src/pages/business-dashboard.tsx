@@ -332,6 +332,14 @@ export default function BusinessDashboard() {
 
   const updateDetailsMutation = useMutation({
     mutationFn: async (data: typeof businessDetails) => {
+      // Validar descrição antes de enviar
+      if (data.description.length < 75) {
+        throw new Error(`Descrição deve ter pelo menos 75 caracteres (atual: ${data.description.length})`);
+      }
+      if (data.description.length > 110) {
+        throw new Error(`Descrição deve ter no máximo 110 caracteres (atual: ${data.description.length})`);
+      }
+      
       const response = await apiRequest('PUT', '/api/business/dashboard/details', data);
       return response.json();
     },
@@ -342,10 +350,10 @@ export default function BusinessDashboard() {
       });
       queryClient.invalidateQueries({ queryKey: ['/api/business/dashboard/business'] });
     },
-    onError: () => {
+    onError: (error: Error) => {
       toast({
         title: "Erro",
-        description: "Erro ao atualizar detalhes. Tente novamente.",
+        description: error.message || "Erro ao atualizar detalhes. Tente novamente.",
         variant: "destructive",
       });
     },
@@ -463,6 +471,14 @@ export default function BusinessDashboard() {
   // Single save mutation for all business data
   const saveAllMutation = useMutation({
     mutationFn: async () => {
+      // Validar descrição antes de qualquer operação
+      if (businessDetails.description.length < 75) {
+        throw new Error(`Descrição deve ter pelo menos 75 caracteres (atual: ${businessDetails.description.length})`);
+      }
+      if (businessDetails.description.length > 110) {
+        throw new Error(`Descrição deve ter no máximo 110 caracteres (atual: ${businessDetails.description.length})`);
+      }
+
       console.log('=== SALVANDO TODOS OS DADOS DO NEGÓCIO ===');
       console.log('Business Info:', businessInfo);
       console.log('Business Location:', businessLocation);
@@ -548,6 +564,24 @@ export default function BusinessDashboard() {
 
   // Handle saving all business data
   const handleSaveAllBusinessData = () => {
+    // Validar descrição primeiro
+    if (businessDetails.description.length < 75) {
+      toast({
+        title: "Descrição inválida",
+        description: `Descrição deve ter pelo menos 75 caracteres (atual: ${businessDetails.description.length})`,
+        variant: "destructive"
+      });
+      return;
+    }
+    if (businessDetails.description.length > 110) {
+      toast({
+        title: "Descrição inválida", 
+        description: `Descrição deve ter no máximo 110 caracteres (atual: ${businessDetails.description.length})`,
+        variant: "destructive"
+      });
+      return;
+    }
+
     const completionPercentage = calculateCompletionPercentage();
     if (completionPercentage === 100) {
       saveAllMutation.mutate();
@@ -1412,13 +1446,39 @@ export default function BusinessDashboard() {
               </CardHeader>
               <CardContent className="space-y-4">
                 <div>
-                  <Label className="text-white">Descrição do Negócio</Label>
+                  <div className="flex justify-between items-center">
+                    <Label className="text-white">Descrição do Negócio</Label>
+                    <span className={`text-xs ${
+                      businessDetails.description.length < 75 
+                        ? 'text-red-400' 
+                        : businessDetails.description.length > 110 
+                        ? 'text-red-400' 
+                        : 'text-green-400'
+                    }`}>
+                      {businessDetails.description.length}/110 caracteres
+                    </span>
+                  </div>
                   <Textarea 
                     value={businessDetails.description}
                     onChange={(e) => setBusinessDetails({...businessDetails, description: e.target.value})}
                     placeholder="Descreva seu negócio, serviços oferecidos, diferenciais..."
-                    className="bg-miun-dark border-miun-border text-white mt-1 min-h-[120px]"
+                    className={`bg-miun-dark border-miun-border text-white mt-1 min-h-[120px] ${
+                      businessDetails.description.length < 75 || businessDetails.description.length > 110
+                        ? 'border-red-500'
+                        : 'border-green-500'
+                    }`}
+                    maxLength={110}
                   />
+                  {businessDetails.description.length < 75 && (
+                    <p className="text-xs text-red-400 mt-1">
+                      Mínimo de 75 caracteres necessários (faltam {75 - businessDetails.description.length})
+                    </p>
+                  )}
+                  {businessDetails.description.length > 110 && (
+                    <p className="text-xs text-red-400 mt-1">
+                      Máximo de 110 caracteres (excedeu em {businessDetails.description.length - 110})
+                    </p>
+                  )}
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div>

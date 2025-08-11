@@ -319,7 +319,9 @@ export const updateBusinessLocationSchema = z.object({
 
 export const updateBusinessDetailsSchema = z.object({
   name: z.string().min(2, "Nome do negócio deve ter pelo menos 2 caracteres").optional(),
-  description: z.string().min(10, "Descrição deve ter pelo menos 10 caracteres"),
+  description: z.string()
+    .min(75, "Descrição deve ter pelo menos 75 caracteres")
+    .max(110, "Descrição deve ter no máximo 110 caracteres"),
   instagram: z.string().optional(),
   priceRange: z.string().optional(),
   workingHours: z.string().optional(),
