@@ -955,10 +955,29 @@ export class DatabaseStorage implements IStorage {
     const result = await db
       .select({ city: businesses.city })
       .from(businesses)
-      .where(isNotNull(businesses.city))
-      .groupBy(businesses.city);
+      .where(isNotNull(businesses.city));
     
-    return result.map(row => row.city).filter(Boolean).sort();
+    // Create a Set to store normalized cities and remove duplicates
+    const citySet = new Set<string>();
+    const cityMap = new Map<string, string>(); // normalized -> original
+    
+    result
+      .map(row => row.city)
+      .filter(Boolean)
+      .forEach(city => {
+        if (city) {
+          const normalized = city.toLowerCase().trim();
+          
+          // If we haven't seen this normalized version before, or if current version has better capitalization
+          if (!cityMap.has(normalized) || 
+              (city.charAt(0) === city.charAt(0).toUpperCase() && cityMap.get(normalized)!.charAt(0) !== cityMap.get(normalized)!.charAt(0).toUpperCase())) {
+            cityMap.set(normalized, city);
+          }
+        }
+      });
+    
+    // Return unique cities with proper capitalization, sorted
+    return Array.from(cityMap.values()).sort();
   }
 
   // Business Users

@@ -45,9 +45,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Listar cidades disponíveis para busca
   app.get("/api/businesses/cities", async (req, res) => {
     try {
+      console.log('=== BUSCANDO CIDADES PARA FILTRO ===');
       const cities = await storage.getBusinessCities();
+      console.log('Cidades encontradas:', cities);
+      console.log('Total de cidades únicas:', cities.length);
       res.json(cities);
     } catch (error) {
+      console.error('Erro ao buscar cidades:', error);
       res.status(500).json({ message: "Failed to fetch cities" });
     }
   });
