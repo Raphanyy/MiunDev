@@ -227,12 +227,62 @@ export class MemStorage implements IStorage {
     this.currentBusinessMetricsId = 1;
     this.currentUserCategoryId = 1;
 
-    this.seedData();
+    // Inicializar dados demo de forma assíncrona
+    this.seedData().catch(console.error);
   }
 
-  private seedData() {
-    // All seeding removed - platform starts completely clean
-    // Categories, users, and businesses will be created only through real user actions
+  private async seedData() {
+    // Criar usuários de demonstração para facilitar login
+    try {
+      const bcrypt = await import('bcryptjs');
+
+      // Usuários demo com senhas simples
+      const demoUsers = [
+        {
+          username: "demo",
+          email: "demo@miun.com",
+          password: "demo123",
+          fullName: "Usuário Demonstração",
+          displayName: "Demo User"
+        },
+        {
+          username: "teste",
+          email: "teste@teste.com",
+          password: "123456",
+          fullName: "Usuário Teste",
+          displayName: "Teste"
+        },
+        {
+          username: "user",
+          email: "user@miun.com",
+          password: "123456",
+          fullName: "Usuário Padrão",
+          displayName: "User"
+        }
+      ];
+
+      for (const userData of demoUsers) {
+        const hashedPassword = await bcrypt.hash(userData.password, 12);
+        const user: User = {
+          id: this.currentUserId++,
+          username: userData.username,
+          displayName: userData.displayName,
+          email: userData.email,
+          password: hashedPassword,
+          phone: null,
+          bio: `Usuário de demonstração da plataforma Miun`,
+          profilePicture: null,
+          fullName: userData.fullName,
+          location: "São Paulo, SP",
+          createdAt: new Date(),
+        };
+        this.users.set(user.id, user);
+        console.log(`✅ Usuário criado: ${userData.email} / ${userData.password}`);
+      }
+
+    } catch (error) {
+      console.error('Erro ao criar usuários demo:', error);
+    }
   }
 
 
@@ -2396,4 +2446,6 @@ export class DatabaseStorage implements IStorage {
   }
 }
 
-export const storage = new DatabaseStorage();
+// Temporariamente usando MemStorage porque o endpoint Neon está desabilitado
+// Para reativar o banco PostgreSQL, troque de volta para: new DatabaseStorage()
+export const storage = new MemStorage();

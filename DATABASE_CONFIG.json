@@ -1,0 +1,52 @@
+{
+  "database": {
+    "provider": "Neon PostgreSQL",
+    "connection": {
+      "url": "postgresql://neondb_owner:npg_9MvHdQYrw1lc@ep-square-sea-adzplcc5.c-2.us-east-1.aws.neon.tech/neondb?sslmode=require",
+      "host": "ep-square-sea-adzplcc5.c-2.us-east-1.aws.neon.tech",
+      "user": "neondb_owner",
+      "password": "npg_9MvHdQYrw1lc",
+      "database": "neondb",
+      "port": 5432,
+      "ssl": true
+    },
+    "region": "us-east-1",
+    "status": "Endpoint pode estar suspenso - reativar via Neon Console"
+  },
+  "server": {
+    "port": 5000,
+    "host": "0.0.0.0",
+    "environment": "development"
+  },
+  "auth": {
+    "jwtSecret": "your-super-secret-jwt-key",
+    "tokenExpiration": "7d"
+  },
+  "storage": {
+    "current": "MemStorage",
+    "fallback": "DatabaseStorage",
+    "note": "MemStorage usado temporariamente até reativar Neon"
+  },
+  "setup": {
+    "envFile": ".env.example",
+    "commands": [
+      "cp .env.example .env",
+      "npm run db:push",
+      "npm run dev"
+    ]
+  },
+  "troubleshooting": {
+    "endpointDisabled": {
+      "error": "The endpoint has been disabled",
+      "solution": "Conectar ao Neon via MCP e reativar endpoint"
+    },
+    "databaseUrlMissing": {
+      "error": "DATABASE_URL must be set",
+      "solution": "Configurar via DevServerControl"
+    },
+    "portInUse": {
+      "error": "Port already in use",
+      "solution": "PORT=3000 npm run dev"
+    }
+  }
+}

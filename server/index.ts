@@ -78,23 +78,29 @@ app.use((req, res, next) => {
     
     log('Configurando sistema de limpeza automática do banco de dados...');
     
-    // Executa a primeira limpeza após 5 minutos do início do servidor
+    // Executa a primeira limpeza após 5 minutos do início do servidor (só para DatabaseStorage)
     setTimeout(async () => {
       try {
-        log('Executando primeira limpeza automática do banco de dados...');
-        await storage.runOptimizedDatabaseCleanup();
-        log('Primeira limpeza automática concluída com sucesso');
+        if (typeof storage.runOptimizedDatabaseCleanup === 'function') {
+          log('Executando primeira limpeza automática do banco de dados...');
+          await storage.runOptimizedDatabaseCleanup();
+          log('Primeira limpeza automática concluída com sucesso');
+        } else {
+          log('Sistema usando MemStorage - limpeza automática não necessária');
+        }
       } catch (error) {
         console.error('Erro na primeira limpeza automática:', error);
       }
     }, 5 * 60 * 1000); // 5 minutos
-    
-    // Agenda limpezas automáticas regulares
+
+    // Agenda limpezas automáticas regulares (só para DatabaseStorage)
     setInterval(async () => {
       try {
-        log('Executando limpeza automática periódica do banco de dados...');
-        await storage.runOptimizedDatabaseCleanup();
-        log('Limpeza automática periódica concluída com sucesso');
+        if (typeof storage.runOptimizedDatabaseCleanup === 'function') {
+          log('Executando limpeza automática periódica do banco de dados...');
+          await storage.runOptimizedDatabaseCleanup();
+          log('Limpeza automática periódica concluída com sucesso');
+        }
       } catch (error) {
         console.error('Erro na limpeza automática periódica:', error);
       }
