@@ -233,12 +233,16 @@ export class MemStorage implements IStorage {
   private async seedData() {
     // Criar usuário de demonstração automático para facilitar login
     try {
+      // Importar hashPassword dinamicamente para evitar dependências circulares
+      const { hashPassword } = await import('../lib/auth.js');
+      const hashedPassword = await hashPassword('demo123');
+
       const demoUser: User = {
         id: this.currentUserId++,
         username: "demo",
         displayName: "Usuário Demo",
         email: "demo@miun.com",
-        password: "$2a$12$LNz4HXHmU9Qs1VlGM6Y9t.Wy7kqzF3jGlJ2NJHlQ8gCXnKF.1ZyBu", // senha: demo123
+        password: hashedPassword,
         phone: null,
         bio: "Usuário de demonstração da plataforma Miun",
         profilePicture: null,
@@ -250,6 +254,22 @@ export class MemStorage implements IStorage {
       console.log('✅ Usuário demo criado: demo@miun.com / demo123');
     } catch (error) {
       console.error('Erro ao criar usuário demo:', error);
+      // Fallback com hash pré-calculado se o import falhar
+      const demoUser: User = {
+        id: this.currentUserId++,
+        username: "demo",
+        displayName: "Usuário Demo",
+        email: "demo@miun.com",
+        password: "$2a$12$LNz4HXHmU9Qs1VlGM6Y9t.Wy7kqzF3jGlJ2NJHlQ8gCXnKF.1ZyBu", // demo123
+        phone: null,
+        bio: "Usuário de demonstração da plataforma Miun",
+        profilePicture: null,
+        fullName: "Usuário Demonstração",
+        location: "São Paulo, SP",
+        createdAt: new Date(),
+      };
+      this.users.set(demoUser.id, demoUser);
+      console.log('✅ Usuário demo criado (fallback): demo@miun.com / demo123');
     }
   }
 
