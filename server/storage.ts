@@ -2396,4 +2396,6 @@ export class DatabaseStorage implements IStorage {
   }
 }
 
-export const storage = new DatabaseStorage();
+// Temporariamente usando MemStorage porque o endpoint Neon está desabilitado
+// Para reativar o banco PostgreSQL, troque de volta para: new DatabaseStorage()
+export const storage = new MemStorage();
