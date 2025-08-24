@@ -18,7 +18,7 @@
 ### 🔗 Links Importantes
 - **[Design System](./docs/DESIGN_SYSTEM.md)** - Identidade visual completa
 - **[Tokens JSON](./docs/DESIGN_TOKENS.json)** - Para ferramentas de design  
-- **[Guia de Desenvolvimento](./DESENVOLVIMENTO.md)** - Diretrizes t��cnicas
+- **[Guia de Desenvolvimento](./DESENVOLVIMENTO.md)** - Diretrizes técnicas
 - **[Acesso Direto](./DESIGN.md)** - Referência rápida
 
 ---
@@ -32,12 +32,15 @@ cd miun
 npm install
 ```
 
-### Configuração
+### ⚙️ Configuração do Banco de Dados
 ```bash
-# Configure DATABASE_URL no ambiente
-export DATABASE_URL="postgresql://..."
+# 1. Copiar arquivo de configuração
+cp .env.example .env
 
-# Aplique o schema do banco
+# 2. Banco Neon já configurado:
+DATABASE_URL="postgresql://neondb_owner:npg_9MvHdQYrw1lc@ep-square-sea-adzplcc5.c-2.us-east-1.aws.neon.tech/neondb?sslmode=require"
+
+# 3. Aplicar schema (se banco ativo)
 npm run db:push
 ```
 
@@ -45,6 +48,12 @@ npm run db:push
 ```bash
 npm run dev  # Servidor na porta 5000
 ```
+
+### 🔐 Login na Plataforma
+Use qualquer uma das credenciais:
+- **Email**: `demo@miun.com` / **Senha**: `demo123`
+- **Email**: `teste@teste.com` / **Senha**: `123456`
+- **Email**: `user@miun.com` / **Senha**: `123456`
 
 ---
 
