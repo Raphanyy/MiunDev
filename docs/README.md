@@ -2,6 +2,13 @@
 
 ## 📚 Índice de Documentação
 
+### ⚙️ **CONFIGURAÇÃO** ⭐ **INÍCIO RÁPIDO**
+- **[INICIALIZACAO.md](../INICIALIZACAO.md)** - Guia rápido sem falhas
+- **[CONFIG.md](../CONFIG.md)** - Configuração completa do banco e servidor
+- **[DATABASE_CONFIG.json](../DATABASE_CONFIG.json)** - Dados estruturados
+- **[CREDENCIAIS_LOGIN.md](../CREDENCIAIS_LOGIN.md)** - Contas para login
+- **[.env.example](../.env.example)** - Template de variáveis
+
 ### 🎨 **DESIGN SYSTEM** ⭐ **OBRIGATÓRIO**
 - **[DESIGN_SYSTEM.md](./DESIGN_SYSTEM.md)** - Documentação completa da identidade visual
   - Cores, tipografia, animações, componentes
