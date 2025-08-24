@@ -231,45 +231,56 @@ export class MemStorage implements IStorage {
   }
 
   private async seedData() {
-    // Criar usuário de demonstração automático para facilitar login
+    // Criar usuários de demonstração para facilitar login
     try {
-      // Importar hashPassword dinamicamente para evitar dependências circulares
-      const { hashPassword } = await import('../lib/auth.js');
-      const hashedPassword = await hashPassword('demo123');
+      const bcrypt = await import('bcryptjs');
 
-      const demoUser: User = {
-        id: this.currentUserId++,
-        username: "demo",
-        displayName: "Usuário Demo",
-        email: "demo@miun.com",
-        password: hashedPassword,
-        phone: null,
-        bio: "Usuário de demonstração da plataforma Miun",
-        profilePicture: null,
-        fullName: "Usuário Demonstração",
-        location: "São Paulo, SP",
-        createdAt: new Date(),
-      };
-      this.users.set(demoUser.id, demoUser);
-      console.log('✅ Usuário demo criado: demo@miun.com / demo123');
+      // Usuários demo com senhas simples
+      const demoUsers = [
+        {
+          username: "demo",
+          email: "demo@miun.com",
+          password: "demo123",
+          fullName: "Usuário Demonstração",
+          displayName: "Demo User"
+        },
+        {
+          username: "teste",
+          email: "teste@teste.com",
+          password: "123456",
+          fullName: "Usuário Teste",
+          displayName: "Teste"
+        },
+        {
+          username: "user",
+          email: "user@miun.com",
+          password: "123456",
+          fullName: "Usuário Padrão",
+          displayName: "User"
+        }
+      ];
+
+      for (const userData of demoUsers) {
+        const hashedPassword = await bcrypt.hash(userData.password, 12);
+        const user: User = {
+          id: this.currentUserId++,
+          username: userData.username,
+          displayName: userData.displayName,
+          email: userData.email,
+          password: hashedPassword,
+          phone: null,
+          bio: `Usuário de demonstração da plataforma Miun`,
+          profilePicture: null,
+          fullName: userData.fullName,
+          location: "São Paulo, SP",
+          createdAt: new Date(),
+        };
+        this.users.set(user.id, user);
+        console.log(`✅ Usuário criado: ${userData.email} / ${userData.password}`);
+      }
+
     } catch (error) {
-      console.error('Erro ao criar usuário demo:', error);
-      // Fallback com hash pré-calculado se o import falhar
-      const demoUser: User = {
-        id: this.currentUserId++,
-        username: "demo",
-        displayName: "Usuário Demo",
-        email: "demo@miun.com",
-        password: "$2a$12$LNz4HXHmU9Qs1VlGM6Y9t.Wy7kqzF3jGlJ2NJHlQ8gCXnKF.1ZyBu", // demo123
-        phone: null,
-        bio: "Usuário de demonstração da plataforma Miun",
-        profilePicture: null,
-        fullName: "Usuário Demonstração",
-        location: "São Paulo, SP",
-        createdAt: new Date(),
-      };
-      this.users.set(demoUser.id, demoUser);
-      console.log('✅ Usuário demo criado (fallback): demo@miun.com / demo123');
+      console.error('Erro ao criar usuários demo:', error);
     }
   }
 
@@ -1819,7 +1830,7 @@ export class DatabaseStorage implements IStorage {
 
         let message = '';
         if (wasActivated) {
-          message = `🎉 Parabéns! Seu negócio "${business.name}" agora está visível na plataforma para todos os usuários!`;
+          message = `🎉 Parabéns! Seu negócio "${business.name}" agora est�� visível na plataforma para todos os usuários!`;
           console.log(`[AUTO ACTIVATION] Negócio "${business.name}" (ID: ${businessId}) foi ATIVADO automaticamente - perfil completo`);
         } else if (wasDeactivated) {
           message = `⚠️ Seu negócio "${business.name}" foi temporariamente removido da plataforma. Complete os dados pendentes: ${profileCheck.missingFields.join(', ')}`;
