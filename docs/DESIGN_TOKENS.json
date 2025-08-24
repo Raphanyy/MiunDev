@@ -1,0 +1,154 @@
+{
+  "colors": {
+    "brand": {
+      "orange": "#FF5E3A",
+      "pink": "#FD2062",
+      "gradient": "linear-gradient(to right, #FF5E3A, #FD2062)"
+    },
+    "premium": {
+      "purple": "#8B5CF6",
+      "blue": "#3B82F6", 
+      "cyan": "#06B6D4",
+      "green": "#10B981",
+      "multiGradient": "linear-gradient(135deg, #FF5E3A, #FD2062, #8B5CF6, #3B82F6)"
+    },
+    "interface": {
+      "background": "#000000",
+      "backgroundSoft": "#0A0A0A", 
+      "card": "#1A1A1A",
+      "border": "#262626",
+      "input": "#262626",
+      "foreground": "#FFFFFF",
+      "mutedForeground": "#A3A3A3",
+      "secondaryText": "#A6A6A6"
+    },
+    "semantic": {
+      "primary": "#FF5E3A",
+      "secondary": "#262626",
+      "accent": "#262626", 
+      "destructive": "#EF4444",
+      "success": "#10B981",
+      "warning": "#F59E0B"
+    }
+  },
+  "typography": {
+    "fontFamily": {
+      "brand": ["Nunito", "sans-serif"],
+      "body": ["Nunito", "sans-serif"]
+    },
+    "fontWeights": {
+      "regular": 400,
+      "semibold": 600,
+      "bold": 700
+    },
+    "classes": {
+      "brand": "font-nunito font-bold tracking-tight",
+      "heading": "font-nunito font-bold",
+      "body": "font-nunito font-semibold"
+    }
+  },
+  "spacing": {
+    "radius": {
+      "default": "0.75rem",
+      "sm": "calc(0.75rem - 4px)",
+      "md": "calc(0.75rem - 2px)", 
+      "lg": "0.75rem"
+    },
+    "padding": {
+      "component": ["1rem", "1.5rem", "2rem"],
+      "section": ["3rem", "4rem", "5rem"],
+      "container": ["1rem", "1.5rem", "2rem"]
+    }
+  },
+  "shadows": {
+    "default": "0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)",
+    "glow": {
+      "orange": "0 0 20px rgba(255, 94, 58, 0.3)",
+      "orangeIntense": "0 0 40px rgba(255, 94, 58, 0.6)",
+      "premium": "0 0 30px rgba(255, 94, 58, 0.3)"
+    }
+  },
+  "animations": {
+    "durations": {
+      "fast": "0.2s",
+      "normal": "0.3s", 
+      "slow": "0.5s",
+      "slower": "0.8s"
+    },
+    "easings": {
+      "default": "cubic-bezier(0.4, 0, 0.2, 1)",
+      "smooth": "cubic-bezier(0.4, 0, 0.2, 1)",
+      "bounce": "cubic-bezier(0.68, -0.55, 0.265, 1.55)"
+    },
+    "keyframes": {
+      "fadeIn": "opacity: 0 -> 1, translateY: 20px -> 0",
+      "fadeUp": "opacity: 0 -> 1, translateY: 40px -> 0", 
+      "float": "translateY: 0 -> -10px -> 0",
+      "pulseGlow": "box-shadow: low glow -> high glow -> low glow",
+      "shimmer": "background-position: 0% 50% -> 100% 50% -> 0% 50%",
+      "gradientShift": "background-position: 0% 50% -> 100% 50% -> 0% 50%"
+    }
+  },
+  "breakpoints": {
+    "sm": "640px",
+    "md": "768px", 
+    "lg": "1024px",
+    "xl": "1280px",
+    "2xl": "1536px"
+  },
+  "components": {
+    "card": {
+      "base": "rounded-lg border bg-card text-card-foreground shadow-sm",
+      "premium": "bg-miun-card backdrop-blur-sm border-miun-border rounded-2xl transition-all duration-300 hover:border-orange-500 hover:shadow-lg hover:shadow-orange-500/20",
+      "category": "bg-miun-card border-miun-border rounded-xl p-4 text-center transition-all duration-300 hover:border-orange-500 hover:bg-orange-500/10 cursor-pointer",
+      "business": "bg-card border border-border transition-all duration-300 hover:border-orange-500 hover:shadow-lg hover:shadow-orange-500/15"
+    },
+    "button": {
+      "primary": "bg-primary text-primary-foreground hover:bg-primary/90",
+      "secondary": "bg-secondary text-secondary-foreground hover:bg-secondary/80",
+      "outline": "border border-input bg-background hover:bg-accent hover:text-accent-foreground",
+      "ghost": "hover:bg-accent hover:text-accent-foreground",
+      "shimmer": "position-relative overflow-hidden with ::before shimmer effect"
+    },
+    "text": {
+      "gradient": "bg-gradient-to-r from-[#FF5E3A] to-[#FD2062] bg-clip-text text-transparent",
+      "premiumGradient": "bg-gradient-to-r from-[#FF5E3A] via-[#FD2062] via-[#8B5CF6] to-[#3B82F6] bg-clip-text text-transparent",
+      "shimmer": "animated gradient text with background-position animation"
+    },
+    "background": {
+      "dynamic": "multi-stop dark gradient with animation", 
+      "premium": "gradient with animated shimmer overlay",
+      "navbar": "backdrop-blur with smooth scroll transitions"
+    }
+  },
+  "effects": {
+    "blur": {
+      "sm": "blur(4px)",
+      "md": "blur(8px)", 
+      "xl": "blur(24px)"
+    },
+    "hover": {
+      "lift": "translateY(-2px)",
+      "scale": "scale(1.02)",
+      "glow": "box-shadow glow effect",
+      "shimmer": "sliding gradient overlay"
+    },
+    "states": {
+      "active": "orange border and background tint",
+      "loading": "opacity 0.6 + pointer-events none",
+      "disabled": "opacity 0.4 + cursor not-allowed"
+    }
+  },
+  "icons": {
+    "library": "lucide-react",
+    "sizes": {
+      "sm": "h-4 w-4",
+      "md": "h-5 w-5", 
+      "lg": "h-6 w-6"
+    },
+    "special": {
+      "sparkle": "multi-color animated gradient with drop-shadow",
+      "premium": "complex gradient animation with glow"
+    }
+  }
+}
