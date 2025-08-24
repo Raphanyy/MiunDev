@@ -227,7 +227,8 @@ export class MemStorage implements IStorage {
     this.currentBusinessMetricsId = 1;
     this.currentUserCategoryId = 1;
 
-    this.seedData();
+    // Inicializar dados demo de forma assíncrona
+    this.seedData().catch(console.error);
   }
 
   private async seedData() {
@@ -1830,7 +1831,7 @@ export class DatabaseStorage implements IStorage {
 
         let message = '';
         if (wasActivated) {
-          message = `🎉 Parabéns! Seu negócio "${business.name}" agora est�� visível na plataforma para todos os usuários!`;
+          message = `🎉 Parabéns! Seu negócio "${business.name}" agora está visível na plataforma para todos os usuários!`;
           console.log(`[AUTO ACTIVATION] Negócio "${business.name}" (ID: ${businessId}) foi ATIVADO automaticamente - perfil completo`);
         } else if (wasDeactivated) {
           message = `⚠️ Seu negócio "${business.name}" foi temporariamente removido da plataforma. Complete os dados pendentes: ${profileCheck.missingFields.join(', ')}`;
