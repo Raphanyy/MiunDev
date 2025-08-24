@@ -230,9 +230,27 @@ export class MemStorage implements IStorage {
     this.seedData();
   }
 
-  private seedData() {
-    // All seeding removed - platform starts completely clean
-    // Categories, users, and businesses will be created only through real user actions
+  private async seedData() {
+    // Criar usuário de demonstração automático para facilitar login
+    try {
+      const demoUser: User = {
+        id: this.currentUserId++,
+        username: "demo",
+        displayName: "Usuário Demo",
+        email: "demo@miun.com",
+        password: "$2a$12$LNz4HXHmU9Qs1VlGM6Y9t.Wy7kqzF3jGlJ2NJHlQ8gCXnKF.1ZyBu", // senha: demo123
+        phone: null,
+        bio: "Usuário de demonstração da plataforma Miun",
+        profilePicture: null,
+        fullName: "Usuário Demonstração",
+        location: "São Paulo, SP",
+        createdAt: new Date(),
+      };
+      this.users.set(demoUser.id, demoUser);
+      console.log('✅ Usuário demo criado: demo@miun.com / demo123');
+    } catch (error) {
+      console.error('Erro ao criar usuário demo:', error);
+    }
   }
 
 
